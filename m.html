@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>mobile 384 harness (임시 검증용)</title>
+<style>html,body{margin:0;padding:0;background:#dfe3ea;overflow:hidden}iframe{display:block;border:0;width:384px;height:820px;background:#fff}</style>
+</head>
+<body>
+<iframe id="f"></iframe>
+<script>
+var q = new URLSearchParams(location.search);
+var p = q.get("p") || "";
+var hh = parseInt(q.get("h") || "820", 10);
+var fr = document.getElementById("f");
+fr.style.height = hh + "px";
+fr.onload = function () {
+  var sy = parseInt(q.get("sy") || "0", 10);
+  var sel = q.get("sel") || "";
+  var chip = q.get("chip");
+  function scrollToSy() { try { if (sy) fr.contentWindow.scrollTo(0, sy); } catch (e) {} }
+  function act() {
+    try {
+      var d = fr.contentDocument;
+      if (chip !== null) {
+        var chips = d.querySelectorAll(".sub-chip");
+        var c = chips[parseInt(chip, 10)];
+        if (c) c.click();
+      }
+      if (sel === "slot") {
+        setTimeout(function () {
+          var d2 = fr.contentDocument;
+          var c2 = d2.querySelector(".cal-day.open");
+          if (c2) c2.click();
+          setTimeout(function () { var s = d2.querySelector(".slot.open"); if (s) s.click(); }, 160);
+          setTimeout(function () { var x = d2.querySelector("#sheetClose"); if (x) x.click(); }, 620);
+        }, chip !== null ? 500 : 0);
+      }
+    } catch (e) {}
+  }
+  setTimeout(act, 400);
+  [60, 250, 600, 1000, 1500, 2100].forEach(function (t) { setTimeout(scrollToSy, t); });
+};
+fr.src = "./?cb=" + Date.now() + (p ? "&" + p : "");
+</script>
+</body>
+</html>
