@@ -12,7 +12,10 @@ var q = new URLSearchParams(location.search);
 var p = q.get("p") || "";
 var hh = parseInt(q.get("h") || "820", 10);
 document.getElementById("f").style.height = hh + "px";
-document.getElementById("f").src = "./" + (p ? "?" + p : "");
+var fr = document.getElementById("f");
+fr.style.height = hh + "px";
+fr.onload = function () { var sy = parseInt(q.get("sy") || "0", 10); if (sy) { try { fr.contentWindow.scrollTo(0, sy); } catch (e) {} } };
+fr.src = "./" + (p ? "?" + p : "");
 </script>
 </body>
 </html>
