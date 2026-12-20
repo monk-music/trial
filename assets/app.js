@@ -968,6 +968,8 @@
       }
     });
     window.addEventListener("popstate", function () {
+      if (isLookupOpen()) closeLookup();
+      if (isSheetOpen()) closeSheet();
       var slug = currentSubjectFromURL();
       if (slug) transition(function () { renderBook(slug); });
       else transition(showHome);
