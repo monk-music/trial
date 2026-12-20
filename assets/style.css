@@ -515,7 +515,7 @@ body.hascta .toast{bottom:calc(92px + env(safe-area-inset-bottom))}
 }
 .sheet.on{visibility:visible;transform:none;opacity:1}
 @media (min-width:900px){
-  .sheet{left:50%;right:auto;bottom:auto;top:50%;width:458px;height:min(668px,88vh);border-radius:28px;
+  .sheet{left:50%;right:auto;bottom:auto;top:50%;width:458px;height:min(700px,90vh);border-radius:28px;
     padding:8px 24px 20px;transform:translate(-50%,-46%) scale(.98);}
   .sheet.on{transform:translate(-50%,-50%) scale(1)}
 }
@@ -669,35 +669,35 @@ body.hascta .toast{bottom:calc(92px + env(safe-area-inset-bottom))}
 .confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
 .confetti i{position:absolute;top:8px;width:7px;height:10px;border-radius:2px;opacity:0;animation:confettiFall 1.5s cubic-bezier(.2,.7,.4,1) forwards}
 .check-badge{
-  width:56px;height:56px;border-radius:50%;margin:2px auto 7px;flex:none;
+  width:48px;height:48px;border-radius:50%;margin:0 auto 4px;flex:none;
   background:var(--mint);border:1px solid var(--mint-line);color:var(--mint-ink);
   display:grid;place-items:center;animation:pop .5s cubic-bezier(.2,1.5,.45,1) both;
 }
-.check-badge svg{width:27px;height:27px;stroke-dasharray:40;stroke-dashoffset:40;animation:drawCheck .45s .16s ease-out forwards}
+.check-badge svg{width:24px;height:24px;stroke-dasharray:40;stroke-dashoffset:40;animation:drawCheck .45s .16s ease-out forwards}
 .success-kicker{font-family:var(--serif);font-size:10.5px;font-weight:600;letter-spacing:.22em;color:var(--purple);text-transform:uppercase}
-.success-title{margin-top:3px;font-size:21px;font-weight:800;letter-spacing:-.05em;color:var(--ink)}
-.success-sub{margin-top:4px;font-size:12px;font-weight:700;color:var(--soft);line-height:1.5;word-break:keep-all}
+.success-title{margin-top:2px;font-size:20px;font-weight:800;letter-spacing:-.05em;color:var(--ink)}
+.success-sub{margin-top:3px;font-size:12px;font-weight:700;color:var(--soft);line-height:1.45;word-break:keep-all}
 .pass{
-  position:relative;margin-top:10px;text-align:left;border:1px solid var(--line2);border-radius:18px;
+  position:relative;margin-top:8px;text-align:left;border:1px solid var(--line2);border-radius:18px;
   background:var(--paper);box-shadow:var(--shadow-sm);overflow:hidden;
 }
-.pass-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 14px;background:linear-gradient(135deg,var(--purple-soft),#f9f7ff);border-bottom:1px dashed var(--purple-line)}
+.pass-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 14px;background:linear-gradient(135deg,var(--purple-soft),#f9f7ff);border-bottom:1px dashed var(--purple-line)}
 .pass-top .l{font-family:var(--serif);font-size:10.5px;font-weight:700;letter-spacing:.15em;color:var(--purple-ink)}
 .pass-top .no{font-family:var(--serif);font-size:12px;font-weight:600;letter-spacing:.05em;color:var(--purple-ink)}
-.pass-when{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px 6px}
-.pass-when b{font-size:15.5px;font-weight:800;letter-spacing:-.04em;color:var(--ink)}
+.pass-when{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 14px 4px}
+.pass-when b{font-size:15px;font-weight:800;letter-spacing:-.04em;color:var(--ink)}
 .pass-when span{flex:none;font-size:11.5px;font-weight:800;color:var(--purple-ink)}
-.pass-rows{padding:0 14px 5px}
-.pass-row{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-top:1px solid var(--line);font-size:11.5px;line-height:1.45}
+.pass-rows{padding:0 14px 4px}
+.pass-row{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-top:1px solid var(--line);font-size:11px;line-height:1.4}
 .pass-row .k{flex:none;color:var(--muted);font-weight:600}
 .pass-row .v{font-weight:800;color:var(--ink);text-align:right;word-break:break-all}
-.pass-map{padding:8px 14px 10px;border-top:1px dashed var(--purple-line);background:#fbfaff}
+.pass-map{padding:6px 14px 8px;border-top:1px dashed var(--purple-line);background:#fbfaff}
 .pass-map b{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;color:var(--ink)}
 .pass-map b svg{width:13px;height:13px;color:var(--purple)}
 .pass-map p{margin-top:3px;font-size:11.5px;font-weight:600;color:var(--ink2);line-height:1.5}
-.map-btns{display:grid;grid-template-columns:1fr 1fr 1.12fr;gap:6px;margin-top:7px}
+.map-btns{display:grid;grid-template-columns:1fr 1fr 1.12fr;gap:6px;margin-top:6px}
 .map-btn{
-  min-height:40px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:3px;
+  min-height:36px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:3px;
   font-size:11.5px;font-weight:800;letter-spacing:-.03em;text-decoration:none;
   border:1px solid var(--line2);background:var(--paper);color:var(--ink2);white-space:nowrap;
   transition:transform .12s,filter .15s;
@@ -707,13 +707,13 @@ body.hascta .toast{bottom:calc(92px + env(safe-area-inset-bottom))}
 .map-btn.kakao{background:#fff7d6;border-color:#f0de9a;color:#765600}
 .map-btn.tel{background:var(--purple-soft);border-color:var(--purple-line);color:var(--purple-ink);font-variant-numeric:tabular-nums}
 .pass-note{
-  display:flex;gap:7px;align-items:flex-start;margin:8px 0 0;padding:8px 10px;border-radius:13px;
+  display:flex;gap:7px;align-items:flex-start;margin:6px 0 0;padding:6px 9px;border-radius:12px;
   background:var(--mint);border:1px solid var(--mint-line);color:#166b3b;
-  font-size:11.5px;font-weight:700;line-height:1.55;text-align:left;word-break:keep-all;
+  font-size:11px;font-weight:700;line-height:1.5;text-align:left;word-break:keep-all;
 }
-.pass-note svg{width:15px;height:15px;flex:none;margin-top:1px}
-.proto-note{margin:7px 0 0;padding:6px 10px;border:1px dashed var(--line2);border-radius:11px;font-size:10px;font-weight:600;color:var(--muted);line-height:1.5;text-align:center;word-break:keep-all}
-.success-actions{display:grid;grid-template-columns:1fr 1.25fr;gap:8px;margin-top:9px;padding-bottom:2px}
+.pass-note svg{width:14px;height:14px;flex:none;margin-top:1px}
+.proto-note{margin:5px 0 0;padding:5px 10px;border:1px dashed var(--line2);border-radius:11px;font-size:10px;font-weight:600;color:var(--muted);line-height:1.45;text-align:center;word-break:keep-all}
+.success-actions{display:grid;grid-template-columns:1fr 1.25fr;gap:8px;margin-top:7px;padding-bottom:2px}
 .success-actions .btn-secondary,.success-actions .btn-primary{min-height:46px;font-size:14px;border-radius:15px}
 
 /* ── 예약조회 모달 ─────────────────────────────────────────────── */
