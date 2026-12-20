@@ -544,6 +544,213 @@
     return "";
   }
 
+  /* ═══════════════════════════════════════════════════════════════════
+     몽크 웰컴 카드 테마 엔진 — 관리자 1번 카드에서 그대로 이식
+     · 40종 팔레트 [배경, 글자, 소프트, 액센트, 베이스]
+     · 30가지 악기 모티프 × 5가지 프레임 = 150가지 아트워크
+     · 포인트 색은 테마마다 딥 그린·플럼·골드·버건디·네이비·코코아로 다채롭게 매칭
+     ═══════════════════════════════════════════════════════════════════ */
+  var T_PALETTES = [["#302b40","#ffffff","#d4c9eb","#e9c88e","#493e61"],["#24483f","#fff9ed","#c7dccf","#e6c58e","#365b50"],["#cdbd9e","#40362d","#594936","#913f35","#e5d8be"],["#263d5b","#fff","#c5d5e7","#e5bf86","#354e70"],["#49313e","#fff7ee","#e8cbd8","#f5c1a2","#644454"],["#343d43","#f8f9f2","#c9d4d6","#eed1a0","#4c5960"],["#e5dfe9","#382d48","#5e4d74","#a54758","#f3edf6"],["#60483a","#fff8ed","#eddbcb","#edba90","#80604d"],["#334d52","#fff","#d1e5e7","#e8c8a0","#46656a"],["#e8ddd1","#49382f","#675345","#ac4948","#f4ede3"],["#392c58","#fff","#e0d7f5","#f2ce8e","#514375"],["#415b4b","#fffaf0","#dce9d9","#e7c894","#597762"],["#244355","#f7faff","#ccdde7","#b7e4db","#365d70"],["#6a3940","#fff8ef","#f2d6d3","#f0cf97","#874e55"],["#d9e3dd","#263d35","#4a665a","#a44349","#edf4ee"],["#F6E8C9","#49382f","#49382f","#a4493e","#e2d4b5"],["#DCECF8","#294763","#294763","#356a9c","#c8d8e4"],["#DDEFE3","#284b40","#284b40","#28755c","#c9dbcf"],["#F9DCD2","#723c3c","#723c3c","#a34b50","#e5c8be"],["#E9DFF5","#47375e","#47375e","#80539a","#d5cbe1"],["#FFF1B8","#594519","#594519","#956421","#ebdda4"],["#D5ECE8","#49382f","#49382f","#a4493e","#c1d8d4"],["#F3DDE9","#294763","#294763","#356a9c","#dfc9d5"],["#F7F1E5","#284b40","#284b40","#28755c","#e3ddd1"],["#DBE5FA","#723c3c","#723c3c","#a34b50","#c7d1e6"],["#F2D9BD","#47375e","#47375e","#80539a","#dec5a9"],["#E4EAD0","#594519","#594519","#956421","#d0d6bc"],["#E0EAF1","#49382f","#49382f","#a4493e","#ccd6dd"],["#F7E1E6","#294763","#294763","#356a9c","#e3cdd2"],["#E9E4D5","#284b40","#284b40","#28755c","#d5d0c1"],["#D7E4F0","#723c3c","#723c3c","#a34b50","#c3d0dc"],["#E3E7FA","#47375e","#47375e","#80539a","#cfd3e6"],["#FBE8CC","#594519","#594519","#956421","#e7d4b8"],["#D9E7D9","#49382f","#49382f","#a4493e","#c5d3c5"],["#EAD5CE","#294763","#294763","#356a9c","#d6c1ba"],["#253B49","#fff9ee","#d7d8e9","#e6ba90","#3d5361"],["#483451","#fff9ee","#d7d8e9","#f2cbab","#604c69"],["#6B374B","#fff9ee","#d7d8e9","#f6cedb","#834f63"],["#254B50","#fff9ee","#d7d8e9","#b6e4d9","#3d6368"],["#433A55","#fff9ee","#d7d8e9","#e4c4f4","#5b526d"]];
+  var T_HERO_MS = 3800;
+  /* 슬라이드별 아트 캡션 (영문 세리프 + 한글 한 줄) */
+  var T_PHRASES = [
+    ["Let Your Sound Shine.", "음악 속에서 새로운 가능성을 만나세요."],
+    ["More Than a Melody.", "오늘도 당신의 리듬으로 연주하세요."],
+    ["Create Something Beautiful.", "한 음 한 음, 당신의 하루를 채워 보세요."],
+    ["A New Sound Awaits.", "오늘의 감정을 음악으로 표현해 보세요."],
+    ["Music in the Air.", "음악으로 채워지는 오늘의 한 페이지."]
+  ];
+  /* 슬라이드별 악기 모티프 후보 (모티프 0~29) */
+  var T_MOTIFS = [
+    [24, 1, 14, 13, 5],
+    [8, 16, 18, 17, 25],
+    [28, 15, 19, 29, 0],
+    [4, 3, 6, 10, 11],
+    [15, 7, 26, 1, 13]
+  ];
+  /* 포인트(강조 줄) 색 — 딥 그린·딥 플럼·골드/브론즈·버건디/코랄·네이비/틸·코코아/코퍼 */
+  var T_ACCENT_FAMILIES = [
+    ["#2f6b4f", "#1f6b56", "#2e5d45", "#3a6a4f"],
+    ["#6d3f6e", "#74406a", "#5b3f78", "#7a4686"],
+    ["#8a6320", "#7c5a1c", "#8c6d1f", "#6f6426"],
+    ["#7b3350", "#8a3f4e", "#a04a3a", "#8f4a52"],
+    ["#2c4a74", "#2a6a70", "#3a4f7a", "#2f5d78"],
+    ["#6b4a2e", "#7a4a30", "#744f2a", "#6a4636"]
+  ];
+  /* 어두운 테마용 밝은 포인트 */
+  var T_ACCENT_DARK = [
+    ["#e9c88e", "#f0d39a", "#e6c58e"],
+    ["#b7e4db", "#a9dccf", "#9fd8c6"],
+    ["#d4c9eb", "#e0d7f5", "#c9b8f0"],
+    ["#f0b99a", "#eeb08f", "#f5c1a2"],
+    ["#c5d5e7", "#b9d4ef", "#cfe0f0"],
+    ["#e8cbd8", "#f1c2d4", "#e4bfd0"]
+  ];
+
+  function tRgb(hex) { var h = String(hex || "").replace("#", ""); if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2]; var n = parseInt(h, 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+  function tHex(r, g, b) { function c(v) { v = Math.max(0, Math.min(255, Math.round(v))); return (v < 16 ? "0" : "") + v.toString(16); } return "#" + c(r) + c(g) + c(b); }
+  function tLum(hex) { var c = tRgb(hex).map(function (v) { v /= 255; return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }
+  function tContrast(a, b) { var x = tLum(a), y = tLum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }
+  function tMix(a, b, t) { var A = tRgb(a), B = tRgb(b); return tHex(A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t); }
+  function tDarken(hex, t) { return tMix(hex, "#000000", t); }
+  function tLighten(hex, t) { return tMix(hex, "#ffffff", t); }
+  function tAlpha(hex, a) { var c = tRgb(hex); return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")"; }
+  function tReadableOn(bg, ratio) { /* 흰 글씨와 ratio 이상 대비 나오도록 어둡게 */
+    var c = bg;
+    for (var i = 0; i <= 40 && tContrast(c, "#ffffff") < ratio; i++) c = tDarken(bg, i / 40);
+    return tContrast(c, "#ffffff") >= ratio ? c : "#1a1620";
+  }
+  function tEnsureContrast(color, bg, ratio) { /* bg 위에서 글자 대비 확보 */
+    if (tContrast(color, bg) >= ratio) return color;
+    var lightBg = tContrast("#ffffff", bg) < 4.5;
+    for (var i = 1; i <= 30; i++) {
+      var c = lightBg ? tDarken(color, i / 30) : tLighten(color, i / 24);
+      if (tContrast(c, bg) >= ratio) return c;
+    }
+    return lightBg ? tReadableOn(bg, ratio) : "#ffffff";
+  }
+  function tShuffle(arr) { var a = arr.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function tPosterSeason() { var m = (new Date()).getMonth() + 1; if (m === 12) return "christmas"; if (m === 1) return "newyear"; return ""; }
+
+function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=id%30,layout=Math.floor(id/30);let art='';const path=(d,c=fg,w=4)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;const circ=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;switch(motif){case 0:art=circ(110,110,86,'#21212a')+Array.from({length:7},(_,i)=>`<circle cx="110" cy="110" r="${30+i*8}" fill="none" stroke="${soft}" stroke-opacity=".27"/>`).join('')+circ(110,110,23,'#d32f2f')+circ(110,110,3,fg)+path('M183 28l22 20-63 83',accent,5);break;case 1:art=`<rect x="14" y="62" width="192" height="98" rx="8" fill="#26232b"/>`+Array.from({length:14},(_,i)=>`<rect x="${20+i*13.2}" y="69" width="12" height="84" rx="2" fill="#fff9e8"/>`).join('')+[0,1,3,4,5,7,8,10,11,12].map(i=>`<rect x="${28+i*13.2}" y="69" width="8" height="49" rx="1" fill="#302b40"/>`).join('');break;case 2:art=[28,48,86,114,72,142,108,54,92,36,58].map((h,i)=>path(`M${30+i*16} ${110-h/2}v${h}`,i%3===0?accent:soft,8)).join('');break;case 3:art=`<g transform="rotate(32 110 110)"><path d="M93 97c-34-25-58 8-43 35-18 32 5 66 35 59 35 4 53-30 35-59 13-24 0-41-12-35Z" fill="${accent}" stroke="${fg}" stroke-width="2"/><rect x="92" y="19" width="13" height="111" rx="3" fill="${soft}"/><rect x="85" y="11" width="27" height="32" rx="5" fill="${soft}"/>${circ(99,139,13,'#302b40')}${path('M95 32v126m7-126v126','#302b40',1.2)}</g>`;break;case 4:art=`<rect x="78" y="20" width="64" height="110" rx="32" fill="${soft}"/>`+[0,1,2,3,4].map(i=>path(`M86 ${40+i*12}h48`,bg,2)).join('')+path('M64 91v9a46 46 0 0 0 92 0v-9M110 146v45m-32 0h64',accent,5);break;case 5:art=path('M42 121V95a68 68 0 0 1 136 0v26',soft,11)+`<rect x="27" y="105" width="39" height="65" rx="14" fill="${accent}"/><rect x="154" y="105" width="39" height="65" rx="14" fill="${accent}"/>`+[20,40,56,34].map((h,i)=>path(`M${86+i*16} ${110-h/2}v${h}`,fg,4)).join('');break;case 6:art=circ(110,133,55,accent)+circ(110,133,43,bg)+circ(110,133,32,base)+`<ellipse cx="50" cy="71" rx="40" ry="12" fill="${soft}"/><ellipse cx="170" cy="71" rx="40" ry="12" fill="${soft}"/>`+path('M50 71v118m120-118v118M40 189h20m100 0h20M78 65l64 76m0-76-64 76',fg,4);break;case 7:art=`<g transform="rotate(-9 110 110)"><rect x="14" y="49" width="192" height="122" rx="12" fill="${accent}"/><rect x="27" y="61" width="166" height="65" rx="5" fill="#302b40"/>${circ(65,94,24,soft)}${circ(155,94,24,soft)}${circ(65,94,8,bg)}${circ(155,94,8,bg)}<path d="M65 135h90l12 23H53Z" fill="${fg}"/></g>`;break;case 8:art=`<rect x="26" y="34" width="168" height="152" rx="10" fill="#302b40"/>`+[54,91,128,165].map((x,i)=>path(`M${x} 52v116`,soft,5)+`<rect x="${x-10}" y="${[70,120,90,145][i]}" width="20" height="15" rx="4" fill="${accent}"/>`).join('');break;case 9:art=[70,90,110,130,150].map(y=>path(`M22 ${y}h176`,soft,1.2)).join('')+`<g fill="${accent}"><ellipse cx="62" cy="129" rx="16" ry="10" transform="rotate(-20 62 129)"/><ellipse cx="135" cy="100" rx="16" ry="10" transform="rotate(-20 135 100)"/></g>`+path('M75 127V54l73-17v63',accent,6);break;case 10:art=path('M32 79h106l30-25v83l-30-25H32Z',accent,10)+path('M53 79V55m24 24V55m24 24V55M34 112q-25 39 22 42h64',fg,6);break;case 11:art=path('M116 25q55-12 45 35l-20 94q-9 48-58 30-38-14-12-50l27-16',accent,15)+path('M116 43l-19 75m25-58-9 26m5-16-9 26',fg,3)+circ(75,155,13,soft);break;case 12:art=`<g transform="rotate(35 110 110)"><ellipse cx="110" cy="151" rx="48" ry="53" fill="${accent}"/><rect x="101" y="18" width="18" height="146" rx="4" fill="${soft}"/><rect x="96" y="13" width="28" height="34" rx="4" fill="${fg}"/>${path('M106 24v155m8-155v155',bg,2)}<rect x="92" y="166" width="36" height="8" rx="2" fill="${fg}"/></g>`;break;case 13:art=`<rect x="48" y="16" width="124" height="188" rx="12" fill="${fg}"/>`+circ(110,63,27,base)+circ(110,148,43,accent)+circ(110,148,29,bg)+circ(110,148,12,soft);break;case 14:art=`<rect x="13" y="33" width="194" height="154" rx="12" fill="${accent}"/>`+circ(91,110,61,'#25232a')+circ(91,110,43,base)+circ(91,110,15,accent)+path('M181 53v52l-32 43',fg,7)+circ(181,53,8,soft);break;case 15:art=`<path d="M83 24h54l37 171H46Z" fill="${accent}" stroke="${fg}" stroke-width="2"/>`+path('M110 175V45m0 130 41-94',fg,5)+circ(151,81,8,soft)+circ(110,175,7,bg);break;case 16:art=`<rect x="20" y="38" width="180" height="144" rx="10" fill="${fg}"/>`+[48,88,128,168].map((x,i)=>path(`M${x} 58v100`,base,4)+`<rect x="${x-9}" y="${[80,125,62,105][i]}" width="18" height="18" rx="4" fill="${accent}"/>`).join('');break;case 17:art=Array.from({length:19},(_,i)=>{const n=12+Math.round(135*Math.abs(Math.sin(i*1.37))*Math.sin((i+1)*Math.PI/20));return path(`M${20+i*10} ${110-n/2}v${n}`,i%4===0?accent:fg,4)}).join('');break;case 18:art=`<rect x="22" y="52" width="176" height="120" rx="9" fill="${fg}"/><rect x="32" y="88" width="156" height="74" rx="5" fill="${base}"/>`+[44,70,96,122,148,174].map(x=>circ(x,70,5,accent)).join('')+[104,118,132,146].map(y=>path(`M40 ${y}h140`,soft,1)).join('');break;case 19:art=`<rect x="33" y="76" width="154" height="108" rx="8" fill="${accent}"/><path d="M37 76V39h146v37" fill="${base}" stroke="${fg}" stroke-width="3"/>`+circ(110,130,32,fg)+path('M110 130l36-43m-36 43-22-39',soft,4);break;case 20:art=[63,157].map(x=>circ(x,89,43,fg)+circ(x,89,29,accent)+circ(x,89,8,bg)+[0,120,240].map(a=>`<circle cx="${x}" cy="68" r="9" fill="${base}" transform="rotate(${a} ${x} 89)"/>`).join('')).join('')+path('M63 132l47 48 47-48',accent,5);break;case 21:art=`<path d="M24 164 75 39l21 125M124 164 145 39l51 125" fill="${base}"/>`+path('M24 164h172',fg,4)+circ(110,58,20,accent)+[44,77,110,143,176].map((x,i)=>circ(x,176,10+i%2*4,fg)).join('');break;case 22:art=[35,80,125,170].map((x,i)=>`<rect x="${x}" y="34" width="25" height="150" rx="8" fill="${i%2?accent:base}"/>`+[65,110,155].map((y,j)=>circ(x+12,y,5,(i+j)%2?fg:soft)).join('')).join('');break;case 23:art=path('M15 113h39l15-45 25 91 24-124 25 114 16-36h46',accent,6)+path('M15 183h190M15 38h190',soft,1);break;case 24:art=`<g transform="rotate(-8 110 110)"><rect x="24" y="24" width="143" height="172" rx="5" fill="${fg}"/>${circ(144,110,61,'#25232a')}${circ(144,110,16,accent)}<rect x="28" y="28" width="116" height="164" fill="${accent}"/>${circ(86,102,36,base)}${path('M45 155h82',fg,3)}</g>`;break;case 25:art=`<rect x="16" y="54" width="188" height="115" rx="9" fill="${fg}"/>`+[0,1,2,3,4,5,6,7,8,9].map(i=>`<rect x="${22+i*17.5}" y="104" width="16" height="57" fill="#fff9ed"/>`).join('')+[0,1,3,4,5,7,8].map(i=>`<rect x="${32+i*17.5}" y="104" width="10" height="35" fill="#25232a"/>`).join('')+path('M28 78h34m12 0h34m12 0h34',accent,8);break;case 26:art=circ(110,110,80,accent)+circ(110,110,65,base)+Array.from({length:8},(_,i)=>`<rect x="96" y="25" width="28" height="13" rx="4" fill="${fg}" transform="rotate(${i*45} 110 110)"/>`).join('');break;case 27:art=Array.from({length:8},(_,i)=>`<rect x="${24+i*22}" y="${30+i*6}" width="19" height="${160-i*12}" rx="5" fill="${i%2?accent:fg}"/>`).join('')+path('M27 57l149 93m-130 9L175 46',soft,4);break;case 28:art=`<path d="M40 22h140v176H40Z" fill="${base}" stroke="${fg}" stroke-width="2"/>`+[56,68,80,92,104,130,142,154,166,178].map(y=>path(`M53 ${y}h114`,fg,1)).join('')+circ(78,91,7,accent)+circ(124,154,7,accent)+path('M85 91V56m46 98v-36',accent,4);break;case 29:art=[0,1,2].map(i=>`<circle cx="${80+i*30}" cy="${85+i*20}" r="54" fill="none" stroke="${i===1?accent:fg}" stroke-width="${6-i}"/>`).join('')+circ(110,110,13,accent);break;}const frame=layout===0?circ(110,110,102,base):layout===3?`<path d="M110 5 215 110 110 215 5 110Z" fill="${base}"/>`:layout===4?`<rect x="7" y="26" width="206" height="168" rx="75" fill="${base}"/>`:layout===1?`<rect x="17" y="17" width="186" height="186" rx="17" fill="${base}" transform="rotate(-8 110 110)"/><rect x="10" y="10" width="200" height="200" rx="18" fill="none" stroke="${soft}" stroke-opacity=".5"/>`:`<circle cx="110" cy="110" r="103" fill="none" stroke="${soft}" stroke-dasharray="2 6"/><circle cx="110" cy="110" r="90" fill="${base}"/>`;const seasonal=season==='christmas'?`<g transform="translate(246 30)"><path d="M18 0 31 20H25l13 18H-2l13-18H5Z" fill="${soft}"/><path d="M18 38v7" stroke="${accent}" stroke-width="5"/><path d="M18 -5v9m-4.5-4.5h9" stroke="${accent}" stroke-width="2"/></g>`:season==='newyear'||season==='lunar'||season==='chuseok'?`<g transform="translate(254 36)">${circ(10,10,18,accent)}${path('M10 -14v48M-14 10h48',soft,1.5)}</g>`:'';return`<svg viewBox="0 0 320 280" aria-hidden="true" focusable="false"><g transform="translate(50 30)">${frame}${art}</g>${seasonal}${decor===1?path('M18 55h25m-12-12v25M272 217h25m-12-12v25',accent,1.6)+circ(33,220,5,soft)+circ(282,82,5,accent):decor===2?path('M16 50l20-10m-20 18 20-10M284 223l20-10m-20 18 20-10',accent,1.6)+circ(34,225,3,soft)+circ(284,77,3,accent):path('M24 49v14m-7-7h14M286 207v14m-7-7h14',accent,1.6)+circ(37,225,3,soft)+circ(282,80,3,accent)}</svg>`;}
+
+  /* 웰컴 카드 아트 — 관리자 카드와 같은 120×120 구성 (아트 + 영문/한글 캡션) */
+  function tHeroArt(d, p) {
+    var svg = tPosterArt(d.id, p, d.season, d.decor);
+    var inner = svg.replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "");
+    var ink = p[1], en = d.phrase[0], ko = d.phrase[1];
+    var enLen = Math.min(108, en.length * 3.7), koLen = Math.min(108, ko.length * 4.6);
+    return '<svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><g transform="translate(6 -4) scale(.3375)">' + inner + '</g>' +
+      '<text x="60" y="101" text-anchor="middle" fill="' + ink + '" font-family="Georgia,serif" font-style="italic" font-size="8" textLength="' + enLen + '" lengthAdjust="spacingAndGlyphs">' + esc(en) + '</text>' +
+      '<text x="60" y="112" text-anchor="middle" fill="' + ink + '" font-family="Arial,sans-serif" font-size="6" textLength="' + koLen + '" lengthAdjust="spacingAndGlyphs">' + esc(ko) + '</text></svg>';
+  }
+
+  function tBuildHeroDesigns() {
+    var light = [], dark = [];
+    T_PALETTES.forEach(function (p, i) { if (tContrast(p[0], "#ffffff") < 4.5) light.push(i); else dark.push(i); });
+    var nLight = Math.random() < .5 ? 2 : 3; /* 한 번에 5개 뽑을 때 밝은 테마 2~3개 + 어두운 테마 2~3개 */
+    var picks = tShuffle(light).slice(0, nLight).concat(tShuffle(dark).slice(0, 5 - nLight));
+    picks = tShuffle(picks);
+    var fams = tShuffle([0, 1, 2, 3, 4, 5]);
+    var season = tPosterSeason();
+    return picks.map(function (pal, k) {
+      var p = T_PALETTES[pal];
+      var isLight = tContrast(p[0], "#ffffff") < 4.5;
+      var fam = fams[k % fams.length];
+      var pool = isLight ? T_ACCENT_FAMILIES[fam] : T_ACCENT_DARK[fam];
+      var accent = tEnsureContrast(pool[Math.floor(Math.random() * pool.length)], p[0], 4.5);
+      var motifs = T_MOTIFS[k];
+      var motif = motifs[Math.floor(Math.random() * motifs.length)];
+      var layout = Math.floor(Math.random() * 5);
+      var decor = Math.floor(Math.random() * 3);
+      return { pal: pal, id: layout * 30 + motif, season: season, decor: decor, accent: accent, isLight: isLight, phrase: T_PHRASES[k] };
+    });
+  }
+
+  var heroDesigns = null, heroIdx = 0, heroTimer = null;
+
+  function tApplyHeroTheme(idx) {
+    if (!heroDesigns || !heroDesigns[idx]) return;
+    var d = heroDesigns[idx], p = T_PALETTES[d.pal];
+    var card = $("#heroCard"), home = $(".home");
+    if (!card || !home) return;
+    var bg = p[0], fg = p[1], accent = d.accent;
+    var btnInk = tContrast(accent, "#ffffff") >= 4.5 ? "#ffffff" : (tContrast(accent, "#16121e") >= 4.5 ? "#16121e" : bg);
+    var deep = tReadableOn(bg, 4.6);
+    var p1ink = d.isLight ? fg : tMix(bg, "#16121e", .55);
+    var p1accent = d.isLight ? accent : deep;
+    card.style.setProperty("--t-bg", bg);
+    card.style.setProperty("--t-fg", fg);
+    card.style.setProperty("--t-accent", accent);
+    card.style.setProperty("--t-btn-bg", accent);
+    card.style.setProperty("--t-btn-ink", btnInk);
+    card.style.setProperty("--t-sub", tAlpha(fg, .78));
+    card.style.setProperty("--t-line", tAlpha(fg, .16));
+    card.style.setProperty("--t-line2", tAlpha(fg, .34));
+    card.style.setProperty("--t-kicker-bg", tAlpha(fg, .08));
+    card.style.setProperty("--t-air", d.isLight ? "#1fa77e" : "#BCEFD7");
+    card.style.setProperty("--t-shadow", tAlpha(deep, .38));
+    /* 아래 과목 카드·섹션 틴트·보더·배지·번호·CTA 색감 연동 */
+    home.style.setProperty("--p1-page", tMix(bg, "#ffffff", .62));
+    home.style.setProperty("--p1-section", tMix(bg, "#ffffff", .84));
+    home.style.setProperty("--p1-card", tMix(bg, "#ffffff", .93));
+    home.style.setProperty("--p1-card-hover", tMix(bg, "#ffffff", .85));
+    home.style.setProperty("--p1-card-line", d.isLight ? tMix(bg, fg, .20) : tMix(bg, "#ffffff", .58));
+    home.style.setProperty("--p1-accent", p1accent);
+    home.style.setProperty("--p1-accent2", tLighten(p1accent, .22));
+    home.style.setProperty("--p1-badge-bg", p1accent);
+    home.style.setProperty("--p1-badge-dot", d.isLight ? "#ffe2a0" : accent);
+    home.style.setProperty("--p1-ink", p1ink);
+    home.style.setProperty("--p1-ink2", tMix(p1ink, "#ffffff", .28));
+    home.style.setProperty("--p1-sub", tMix(p1ink, "#ffffff", .48));
+    home.style.setProperty("--p1-muted", tMix(p1ink, "#ffffff", .58));
+    home.style.setProperty("--p1-shadow", tAlpha(p1accent, .32));
+  }
+
+  function tShowHeroSlide(idx) {
+    var slides = $$(".hero-slide");
+    if (!slides.length) return;
+    heroIdx = (idx + slides.length) % slides.length;
+    slides.forEach(function (el, i) { el.classList.toggle("on", i === heroIdx); });
+    tApplyHeroTheme(heroIdx);
+  }
+
+  function tInitHero() {
+    var slides = $$(".hero-slide");
+    if (!slides.length) return;
+    heroDesigns = tBuildHeroDesigns();
+    slides.forEach(function (el, i) {
+      var d = heroDesigns[i], art = el.querySelector(".hs-art");
+      if (art) art.innerHTML = tHeroArt(d, T_PALETTES[d.pal]);
+    });
+    tShowHeroSlide(0);
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (heroTimer) clearInterval(heroTimer);
+    heroTimer = setInterval(function () {
+      if (document.hidden) return;
+      tShowHeroSlide(heroIdx + 1);
+    }, T_HERO_MS);
+  }
+
+  /* ── 2페이지 테마 — 과목에 들어올 때마다 밝은 웰컴 테마에서 랜덤 1세트 ── */
+  var lastBookPal = -1;
+  function tApplyBookTheme() {
+    var lightPals = [];
+    T_PALETTES.forEach(function (p, i) { if (tContrast(p[0], "#ffffff") < 4.5) lightPals.push(i); });
+    var pal = lightPals[Math.floor(Math.random() * lightPals.length)];
+    if (lightPals.length > 1 && pal === lastBookPal) {
+      pal = lightPals[(lightPals.indexOf(pal) + 1 + Math.floor(Math.random() * (lightPals.length - 1))) % lightPals.length];
+    }
+    lastBookPal = pal;
+    var p = T_PALETTES[pal], bg = p[0], ink = p[1];
+    var fam = T_ACCENT_FAMILIES[Math.floor(Math.random() * T_ACCENT_FAMILIES.length)];
+    var cand = fam[Math.floor(Math.random() * fam.length)];
+    var deep = tReadableOn(cand, 5.2);        /* 선택 칩·날짜·시간·신청 버튼의 깊은 포인트 */
+    var deep2 = tLighten(deep, .08);
+    var deepDeep = tDarken(deep, .28);
+    var inkBrand = tReadableOn(cand, 6.2);    /* 밝은 배경 위 포인트 글씨 */
+    var page = tMix(bg, "#ffffff", .64);
+    var root = document.documentElement.style;
+    root.setProperty("--b-deep", deep);
+    root.setProperty("--b-deep2", deep2);
+    root.setProperty("--b-deep-deep", deepDeep);
+    root.setProperty("--b-ink-brand", inkBrand);
+    root.setProperty("--b-accent-soft", tMix(deep2, "#ffffff", .55));
+    root.setProperty("--b-ink", ink);
+    root.setProperty("--b-ink2", tMix(ink, bg, .30));
+    root.setProperty("--b-soft", tMix(ink, bg, .48));
+    root.setProperty("--b-muted", tMix(ink, bg, .62));
+    root.setProperty("--b-line", tMix(bg, ink, .14));
+    root.setProperty("--b-line2", tMix(bg, ink, .26));
+    root.setProperty("--b-page", page);
+    root.setProperty("--b-bg2", tMix(bg, "#ffffff", .52));
+    root.setProperty("--b-softbg", tMix(bg, "#ffffff", .32));
+    root.setProperty("--b-topbar", tAlpha(page, .9));
+    root.setProperty("--b-shadow", tAlpha(deepDeep, .52));
+    root.setProperty("--b-shadow-soft", tAlpha(deepDeep, .22));
+    root.setProperty("--b-ring", tAlpha(deep, .16));
+  }
+
   /* ── PAGE 1 · 메인 (사진 없는 디자인 카드) ────────────────────── */
   function renderHome() {
     var grid = $("#subjectGrid");
@@ -625,6 +832,7 @@
     home.classList.remove("anim-in");
     if (!supportsVT()) { void home.offsetWidth; home.classList.add("anim-in"); }
     document.title = BASE_TITLE;
+    document.body.classList.remove("book");
     renderCta();
     window.scrollTo(0, savedHomeScroll || 0);
   }
@@ -632,6 +840,8 @@
   /* ── PAGE 2 · 과목 상세 (블로그 배너 + 핵심 포인트 3) ─────────── */
   function renderSubject() {
     var s = bySlug(state.subject);
+    tApplyBookTheme(); /* 과목에 들어올 때마다 웰컴 테마 랜덤 1세트 */
+    document.body.classList.add("book");
     document.title = s.name + " 무료체험 예약 · 몽크실용음악학원";
     var img = $("#bannerImg");
     img.src = s.img;
@@ -800,12 +1010,13 @@
     var s = bySlug(state.subject);
     var f = fastestSlot(s);
     var btn = $("#quickBtn");
-    var bolt = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.2 2 4.4 13.6h6.5L9.8 22l8.8-11.6h-6.4L13.2 2Z"/></svg>';
+    /* 번개(⚡) 대신 깔끔한 라인 시계 아이콘 */
+    var clock = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.4V12l3.2 2"/></svg>';
     if (!f) {
       btn.disabled = true;
       btn.removeAttribute("data-date");
       btn.removeAttribute("data-time");
-      btn.innerHTML = '<span class="quick-ico" aria-hidden="true">' + bolt + '</span>' +
+      btn.innerHTML = '<span class="quick-ico" aria-hidden="true">' + clock + '</span>' +
         '<span class="quick-txt"><b>가장 빠른 체험</b><em>2주 안에 열린 시간이 없어요</em></span>';
       return;
     }
@@ -814,26 +1025,15 @@
     btn.dataset.time = f.time;
     var main = dayLabel(f.date) + " " + f.time + " 바로 예약";
     btn.setAttribute("aria-label", "가장 빠른 체험: " + main);
-    btn.innerHTML = '<span class="quick-ico" aria-hidden="true">' + bolt + '</span>' +
+    btn.innerHTML = '<span class="quick-ico" aria-hidden="true">' + clock + '</span>' +
       '<span class="quick-txt"><b>가장 빠른 체험</b><em>' + esc(main) + '</em></span>' +
       '<span class="quick-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span>';
   }
 
-  /* 날짜: 모바일 = 2주 스트립 / 데스크톱(860px~) = 한 달 달력 */
+  /* 날짜: 모바일·PC 모두 한 달 달력 뷰 */
   function renderDates() {
     var s = bySlug(state.subject);
-    var dates = stripDates();
-    var strip = $("#dateStrip");
-    strip.innerHTML = dates.map(function (d) {
-      var k = keyOf(d), open = dayHasSlots(s, k), diff = dayDiff(k), isTmr = diff <= 1;
-      var dwCls = "dw" + (isTmr ? " tmr" : "");
-      var dwTxt = diff === 0 ? "오늘" : diff === 1 ? "내일" : DOW[d.getDay()];
-      var al = open ? (openTimes(s, k).length ? " 예약가능" : " 당일 전화 문의") : " 예약가능 없음";
-      return '<button class="date-btn" type="button" data-date="' + k + '" aria-pressed="' + (k === state.date) + '" ' + (open ? "" : "disabled") +
-        ' aria-label="' + esc(fmtLong(k) + al) + '">' +
-        '<span class="' + dwCls + '">' + dwTxt + '</span><span class="dn">' + d.getDate() + '</span><span class="dot" aria-hidden="true"></span></button>';
-    }).join("");
-    renderCalendar(s, dates);
+    renderCalendar(s, stripDates());
   }
 
   function renderCalendar(s, dates) {
@@ -1691,6 +1891,7 @@
   /* ── 시작 ─────────────────────────────────────────────────────── */
   function init() {
     renderHome();
+    tInitHero();
     bindUI();
     var slug = currentSubjectFromURL();
     try {
