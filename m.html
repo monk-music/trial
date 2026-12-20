@@ -13,6 +13,19 @@ var p = q.get("p") || "";
 var hh = parseInt(q.get("h") || "820", 10);
 var fr = document.getElementById("f");
 fr.style.height = hh + "px";
+if (q.get("quick") === "1") {
+  fr.onload = function () {
+    [300, 800, 1500].forEach(function (t) {
+      setTimeout(function () {
+        try {
+          var w = fr.contentWindow, d = fr.contentDocument;
+          var el = d.querySelector(".quick");
+          if (el) w.scrollTo(0, el.getBoundingClientRect().top + w.scrollY - 70);
+        } catch (e) {}
+      }, t);
+    });
+  };
+}
 fr.src = "./?cb=" + Date.now() + (p ? "&" + p : "");
 </script>
 </body>

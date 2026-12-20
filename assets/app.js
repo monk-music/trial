@@ -1306,11 +1306,16 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
 
   function focusStep(step) {
     if (state.doneBooking || !isSheetOpen()) return;
+    if (step === 3) {
+      /* 4페이지(성별·목적·이메일)는 입력칸이 아래쪽이라 자동 포커스하지 않음 — 모바일 키보드가 화면을 가리지 않게. 이전 칸 Enter로 넘어온 포커스도 풀어 둔다 */
+      var ae = document.activeElement;
+      if (ae && ae.blur && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) ae.blur();
+      return;
+    }
     var el = null;
     if (step === 0) el = $("#inName");
     else if (step === 1) el = $("#inPhone");
     else if (step === 2) el = $("#inBirth");
-    /* 4페이지(성별·목적·이메일)는 입력칸이 아래쪽이라 자동 포커스하지 않음 — 모바일 키보드가 화면을 가리지 않게 */
     if (el) { try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } }
   }
 
