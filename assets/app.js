@@ -346,7 +346,7 @@
   function parseKey(k) { var p = String(k).split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
   function daysBetween(a, b) { return Math.round((b - a) / 86400000); }
   function dayDiff(k) { return daysBetween(today0(), parseKey(k)); }
-  function windowDates() { var t = today0(), arr = []; for (var i = 1; i <= 14; i++) arr.push(addDays(t, i)); return arr; }
+  function windowDates() { var t = today0(), arr = []; for (var i = 0; i <= 13; i++) arr.push(addDays(t, i)); return arr; }
   function stripDates() {
     return windowDates().filter(function (d) {
       var k = keyOf(d);
@@ -355,7 +355,12 @@
   }
   function fmtLong(k) { var d = parseKey(k); return (d.getMonth() + 1) + "월 " + d.getDate() + "일 (" + DOW[d.getDay()] + ")"; }
   function fmtDot(k, t) { var d = parseKey(k); return (d.getMonth() + 1) + "/" + d.getDate() + "(" + DOW[d.getDay()] + ")" + (t ? " " + t : ""); }
-  function dayLabel(k) { var d = parseKey(k); return dayDiff(k) === 1 ? "내일(" + DOW[d.getDay()] + ")" : ((d.getMonth() + 1) + "/" + d.getDate() + "(" + DOW[d.getDay()] + ")"); }
+  function dayLabel(k) {
+    var d = parseKey(k), df = dayDiff(k);
+    if (df === 0) return "오늘(" + DOW[d.getDay()] + ")";
+    if (df === 1) return "내일(" + DOW[d.getDay()] + ")";
+    return (d.getMonth() + 1) + "/" + d.getDate() + "(" + DOW[d.getDay()] + ")";
+  }
   function formatPhone(v) {
     var d = String(v || "").replace(/\D/g, "").slice(0, 11);
     if (d.length > 7) return d.slice(0, 3) + "-" + d.slice(3, 7) + "-" + d.slice(7);
@@ -427,7 +432,7 @@
 
   function buildSampleBooking() {
     var t = today0(), s = bySlug("guitar"), date = null, time = null;
-    outer: for (var i = 2; i < 14; i++) {
+    outer: for (var i = 1; i < 14; i++) {
       var k = keyOf(addDays(t, i));
       var base = baseAvail(s, k);
       for (var j = 0; j < TIMES.length; j++) {
@@ -463,6 +468,11 @@
     var idx = TIMES.indexOf(time);
     if (idx < 0 || !base[idx]) return "closed";
     if (isSlotBooked(subj.slug, key, time)) return "booked";
+    if (key === keyOf(today0())) {
+      var hm = time.split(":");
+      var slotAt = new Date(d.getFullYear(), d.getMonth(), d.getDate(), parseInt(hm[0], 10), parseInt(hm[1], 10), 0, 0);
+      if (slotAt.getTime() < Date.now() + 4 * 3600 * 1000) return "phone";
+    }
     return "open";
   }
   function openTimes(subj, key) {
@@ -470,6 +480,13 @@
     for (var i = 0; i < TIMES.length; i++) { if (slotState(subj, key, TIMES[i]) === "open") out.push(TIMES[i]); }
     return out;
   }
+  function phoneTimes(subj, key) {
+    var out = [];
+    if (key !== keyOf(today0())) return out;
+    for (var i = 0; i < TIMES.length; i++) { if (slotState(subj, key, TIMES[i]) === "phone") out.push(TIMES[i]); }
+    return out;
+  }
+  function dayHasSlots(subj, key) { return openTimes(subj, key).length > 0 || phoneTimes(subj, key).length > 0; }
   function nearestOpenDate(subj) {
     var arr = stripDates();
     for (var i = 0; i < arr.length; i++) { var k = keyOf(arr[i]); if (openTimes(subj, k).length > 0) return k; }
@@ -808,11 +825,12 @@
     var dates = stripDates();
     var strip = $("#dateStrip");
     strip.innerHTML = dates.map(function (d) {
-      var k = keyOf(d), open = openTimes(s, k).length > 0, isTmr = dayDiff(k) === 1;
+      var k = keyOf(d), open = dayHasSlots(s, k), diff = dayDiff(k), isTmr = diff <= 1;
       var dwCls = "dw" + (isTmr ? " tmr" : "");
-      var dwTxt = isTmr ? "내일" : DOW[d.getDay()];
+      var dwTxt = diff === 0 ? "오늘" : diff === 1 ? "내일" : DOW[d.getDay()];
+      var al = open ? (openTimes(s, k).length ? " 예약가능" : " 당일 전화 문의") : " 예약가능 없음";
       return '<button class="date-btn" type="button" data-date="' + k + '" aria-pressed="' + (k === state.date) + '" ' + (open ? "" : "disabled") +
-        ' aria-label="' + esc(fmtLong(k) + (open ? " 예약가능" : " 예약가능 없음")) + '">' +
+        ' aria-label="' + esc(fmtLong(k) + al) + '">' +
         '<span class="' + dwCls + '">' + dwTxt + '</span><span class="dn">' + d.getDate() + '</span><span class="dot" aria-hidden="true"></span></button>';
     }).join("");
     renderCalendar(s, dates);
@@ -832,15 +850,15 @@
     var startDow = new Date(y, m, 1).getDay();
     var canPrev = new Date(y, m - 1, 1) >= new Date(minD.getFullYear(), minD.getMonth(), 1);
     var canNext = new Date(y, m + 1, 1) <= new Date(maxD.getFullYear(), maxD.getMonth(), 1);
-    var openSet = {};
-    dates.forEach(function (d) { var k = keyOf(d); if (openTimes(s, k).length) openSet[k] = 1; });
+    var openSet = {}, hasSet = {};
+    dates.forEach(function (d) { var k = keyOf(d); if (openTimes(s, k).length) { openSet[k] = 1; hasSet[k] = 1; } else if (dayHasSlots(s, k)) hasSet[k] = 1; });
     var cells = "";
     for (var i = 0; i < startDow; i++) cells += '<span class="cal-pad" aria-hidden="true"></span>';
     for (var day = 1; day <= daysInMonth; day++) {
       var k2 = keyOf(new Date(y, m, day));
-      var open = !!openSet[k2], sel = state.date === k2;
-      cells += '<button class="cal-day' + (open ? " open" : "") + (sel ? " sel" : "") + '" type="button" data-date="' + k2 + '"' +
-        (open ? "" : " disabled") + ' aria-pressed="' + sel + '" aria-label="' + esc(fmtLong(k2) + (open ? " 예약가능" : " 예약불가")) + '">' +
+      var open = !!openSet[k2], has = !!hasSet[k2], sel = state.date === k2;
+      cells += '<button class="cal-day' + (open ? " open" : has ? " phone" : "") + (sel ? " sel" : "") + '" type="button" data-date="' + k2 + '"' +
+        (has ? "" : " disabled") + ' aria-pressed="' + sel + '" aria-label="' + esc(fmtLong(k2) + (open ? " 예약가능" : has ? " 당일 전화 문의" : " 예약불가")) + '">' +
         '<span class="cd">' + day + '</span>' + (open ? '<span class="cdot" aria-hidden="true"></span>' : '') + '</button>';
     }
     box.innerHTML =
@@ -867,9 +885,9 @@
       return;
     }
 
-    title.textContent = fmtLong(state.date) + (dayDiff(state.date) === 1 ? " · 내일" : "");
-    var open = openTimes(s, state.date);
-    count.textContent = open.length ? "예약가능 " + open.length + "칸" : "마감";
+    title.textContent = fmtLong(state.date) + (dayDiff(state.date) === 0 ? " · 오늘" : dayDiff(state.date) === 1 ? " · 내일" : "");
+    var open = openTimes(s, state.date), phone = phoneTimes(s, state.date);
+    count.textContent = open.length ? "예약가능 " + open.length + "칸" : (phone.length ? "당일 전화 문의" : "마감");
     count.className = "slot-count" + (open.length ? "" : " zero");
 
     box.innerHTML = TIMES.map(function (t) {
@@ -880,12 +898,15 @@
       if (st === "closed") {
         return '<div class="slot closed" aria-label="' + t + ' 마감"><span class="t">' + t + '</span><span class="s">마감</span></div>';
       }
+      if (st === "phone") {
+        return '<button class="slot phone" type="button" data-time="' + t + '" aria-label="' + t + ' 당일 4시간 전 마감, 전화 문의"><span class="t">' + t + '</span><span class="s">당일 전화</span></button>';
+      }
       var sel = state.time === t;
       return '<button class="slot open' + (sel ? " sel" : "") + '" type="button" data-time="' + t + '" aria-pressed="' + sel + '" aria-label="' + t + ' 예약가능, 이 시간으로 신청하기">' +
         '<span class="t">' + t + '</span><span class="s">' + (sel ? "선택됨" : "예약가능") + '</span></button>';
     }).join("");
 
-    note.innerHTML = esc(s.desc) + '<br>당일 예약은 전화로만 받아요 · <a href="tel:0312642233">031-264-2233</a>';
+    note.innerHTML = esc(s.desc) + '<br>당일은 4시간 전까지 온라인 예약이 가능해요 · 급하시면 전화 주세요 · <a href="tel:0312642233">031-264-2233</a>';
   }
 
   function renderCta() {
@@ -1349,12 +1370,16 @@
 
   /* ── 토스트 ───────────────────────────────────────────────────── */
   var toastTimer = null;
-  function toast(msg) {
+  function toast(msg, rich) {
     var el = $("#toast");
-    el.textContent = msg;
+    if (rich) { el.innerHTML = msg; } else { el.textContent = msg; }
+    el.classList.toggle("toast-link", !!rich);
     el.classList.add("on");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { el.classList.remove("on"); }, 2600);
+    toastTimer = setTimeout(function () { el.classList.remove("on"); }, rich ? 4600 : 2600);
+  }
+  function todayPhoneNotice() {
+    toast('당일은 4시간 전까지 온라인 예약이 가능해요!<br>급하시면 바로 전화해 주세요 · <a href="tel:0312642233">031-264-2233</a>', true);
   }
 
   /* ── 이벤트 바인딩 ────────────────────────────────────────────── */
@@ -1405,6 +1430,8 @@
       if (calDay && !calDay.disabled) { chooseDate(calDay.getAttribute("data-date")); return; }
       var dbtn = e.target.closest(".date-btn");
       if (dbtn && !dbtn.disabled) { chooseDate(dbtn.getAttribute("data-date")); return; }
+      var phSlot = e.target.closest(".slot.phone");
+      if (phSlot) { todayPhoneNotice(); return; }
       var slot = e.target.closest(".slot.open");
       if (slot) { pickSlot(slot.getAttribute("data-time")); return; }
       var dom = e.target.closest(".domain-chip");
