@@ -717,43 +717,53 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     }, T_HERO_MS);
   }
 
-  /* ── 2페이지 테마 — 과목에 들어올 때마다 밝은 웰컴 테마에서 랜덤 1세트 ── */
-  var lastBookPal = -1;
+  /* ── 2페이지 테마 — 깨끗한 화이트 바탕 위, 과목별 차분한 스튜디오 포인트 1색 ──
+     8차: 랜덤 팔레트/배경 틴트 제거 → 페이지 배경은 항상 화이트(#f6f6f8),
+     과목마다 1페이지 카드 톤과 같은 11색 중 하나를 단색 포인트(--b-accent)로 적용 */
+  var BOOK_ACCENTS = {
+    "vocal": "#6f5a4e",
+    "vocal-f": "#8b525a",
+    "jazz-piano": "#8a6a45",
+    "guitar": "#6b7046",
+    "bass": "#5f5470",
+    "drum": "#93543f",
+    "saxophone": "#8a6235",
+    "compose": "#7b5377",
+    "midi": "#46615f",
+    "singer-songwriter": "#7c4058",
+    "admission": "#4b4654"
+  };
   function tApplyBookTheme() {
-    var lightPals = [];
-    T_PALETTES.forEach(function (p, i) { if (tContrast(p[0], "#ffffff") < 4.5) lightPals.push(i); });
-    var pal = lightPals[Math.floor(Math.random() * lightPals.length)];
-    if (lightPals.length > 1 && pal === lastBookPal) {
-      pal = lightPals[(lightPals.indexOf(pal) + 1 + Math.floor(Math.random() * (lightPals.length - 1))) % lightPals.length];
-    }
-    lastBookPal = pal;
-    var p = T_PALETTES[pal], bg = p[0], ink = p[1];
-    var fam = T_ACCENT_FAMILIES[Math.floor(Math.random() * T_ACCENT_FAMILIES.length)];
-    var cand = fam[Math.floor(Math.random() * fam.length)];
-    var deep = tReadableOn(cand, 5.2);        /* 선택 칩·날짜·시간·신청 버튼의 깊은 포인트 */
-    var deep2 = tLighten(deep, .08);
-    var deepDeep = tDarken(deep, .28);
-    var inkBrand = tReadableOn(cand, 6.2);    /* 밝은 배경 위 포인트 글씨 */
-    var page = tMix(bg, "#ffffff", .64);
+    var s = bySlug(state.subject);
+    var accent = BOOK_ACCENTS[s.slug] || BOOK_ACCENTS.vocal;
+    var deep = tDarken(accent, .28);
+    var ink = tDarken(accent, .15);
     var root = document.documentElement.style;
-    root.setProperty("--b-deep", deep);
-    root.setProperty("--b-deep2", deep2);
-    root.setProperty("--b-deep-deep", deepDeep);
-    root.setProperty("--b-ink-brand", inkBrand);
-    root.setProperty("--b-accent-soft", tMix(deep2, "#ffffff", .55));
-    root.setProperty("--b-ink", ink);
-    root.setProperty("--b-ink2", tMix(ink, bg, .30));
-    root.setProperty("--b-soft", tMix(ink, bg, .48));
-    root.setProperty("--b-muted", tMix(ink, bg, .62));
-    root.setProperty("--b-line", tMix(bg, ink, .14));
-    root.setProperty("--b-line2", tMix(bg, ink, .26));
-    root.setProperty("--b-page", page);
-    root.setProperty("--b-bg2", tMix(bg, "#ffffff", .52));
-    root.setProperty("--b-softbg", tMix(bg, "#ffffff", .32));
-    root.setProperty("--b-topbar", tAlpha(page, .9));
-    root.setProperty("--b-shadow", tAlpha(deepDeep, .52));
-    root.setProperty("--b-shadow-soft", tAlpha(deepDeep, .22));
-    root.setProperty("--b-ring", tAlpha(deep, .16));
+    root.setProperty("--b-accent", accent);
+    root.setProperty("--b-accent-2", tLighten(accent, .08));
+    root.setProperty("--b-accent-deep", deep);
+    root.setProperty("--b-accent-ink", ink);
+    root.setProperty("--b-tint", tMix(accent, "#ffffff", .89));
+    root.setProperty("--b-tint-2", tMix(accent, "#ffffff", .82));
+    root.setProperty("--b-tint-line", tMix(accent, "#ffffff", .67));
+    root.setProperty("--b-ring", tAlpha(accent, .18));
+    root.setProperty("--b-shadow", tAlpha(deep, .42));
+    root.setProperty("--b-shadow-soft", tAlpha(deep, .13));
+    root.setProperty("--b-ink-brand", ink);
+    root.setProperty("--b-accent-soft", tMix(accent, "#ffffff", .5));
+    root.setProperty("--b-deep", accent);
+    root.setProperty("--b-deep2", tLighten(accent, .08));
+    root.setProperty("--b-deep-deep", deep);
+    /* 깨끗한 화이트 바탕 고정 */
+    root.setProperty("--b-page", "#f6f6f8");
+    root.setProperty("--b-bg2", "#f6f6f8");
+    root.setProperty("--b-topbar", "rgba(255,255,255,.93)");
+    root.setProperty("--b-ink", "#1c1b22");
+    root.setProperty("--b-ink2", "#474652");
+    root.setProperty("--b-soft", "#6e6d7a");
+    root.setProperty("--b-muted", "#9b9aa7");
+    root.setProperty("--b-line", "#ebeaf0");
+    root.setProperty("--b-line2", "#dcdbe4");
   }
 
   /* ── PAGE 1 · 메인 (사진 없는 디자인 카드) ────────────────────── */
@@ -800,6 +810,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
         history.replaceState({ view: "book", subject: slug, depth: (history.state && history.state.depth) || 0 }, "", "?subject=" + slug);
       } catch (e) {}
       renderSubject();
+      window.scrollTo(0, 0); /* 과목을 바꾸면 페이지 맨 위(배너)부터 — 상단 바 밑에 배너가 가리지 않도록 */
       return;
     }
 
@@ -846,7 +857,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
   function renderSubject() {
     var s = bySlug(state.subject);
     var examOnly = isExamOnly(s);
-    tApplyBookTheme(); /* 과목에 들어올 때마다 웰컴 테마 랜덤 1세트 */
+    tApplyBookTheme(); /* 과목별 단색 포인트(화이트 바탕 고정) */
     document.body.classList.add("book");
     document.title = s.name + (examOnly ? " 예약 · 몽크실용음악학원" : " 무료체험 예약 · 몽크실용음악학원");
     var img = $("#bannerImg");
@@ -1028,7 +1039,14 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     var act = strip.querySelector('[aria-selected="true"]');
     if (act) {
       setTimeout(function () {
-        try { act.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" }); } catch (e) {}
+        try {
+          /* 가로 스트립만 가운데로 — scrollIntoView는 세로 스크롤까지 움직여 배너를 상단 바 밑으로 밀 수 있음 */
+          var sr = strip.getBoundingClientRect(), ar = act.getBoundingClientRect();
+          var target = strip.scrollLeft + (ar.left - sr.left) - (strip.clientWidth - act.offsetWidth) / 2;
+          strip.scrollTo({ left: Math.max(0, target), behavior: "smooth" });
+        } catch (e) {
+          try { act.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" }); } catch (e2) {}
+        }
       }, 80);
     }
   }
