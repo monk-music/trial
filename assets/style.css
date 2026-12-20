@@ -498,6 +498,7 @@ a{color:inherit}
 .quick-txt{position:relative;z-index:1;flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .quick-txt b{font-size:10.5px;font-weight:800;letter-spacing:.01em;color:var(--b-accent-ink)}
 .quick-txt em{font-style:normal;font-size:16px;font-weight:800;letter-spacing:-.04em;line-height:1.32;color:#111116;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quick-txt em .qt-mint{color:#047857}
 .quick-go{
   position:relative;z-index:1;flex:none;width:28px;height:28px;border-radius:50%;
   background:#ffffff;border:1.5px solid var(--b-accent);color:var(--b-accent);

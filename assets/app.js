@@ -1069,10 +1069,11 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     btn.disabled = false;
     btn.dataset.date = f.date;
     btn.dataset.time = f.time;
-    var main = dayLabel(f.date) + " " + f.time + " 바로 예약";
+    var when = dayLabel(f.date) + " " + f.time;
+    var main = when + " 바로 예약";
     btn.setAttribute("aria-label", qLabel + ": " + main);
     btn.innerHTML = '<span class="quick-ico" aria-hidden="true">' + clock + '</span>' +
-      '<span class="quick-txt"><b>' + esc(qLabel) + '</b><em>' + esc(main) + '</em></span>' +
+      '<span class="quick-txt"><b>' + esc(qLabel) + '</b><em><span class="qt-mint">' + esc(when) + '</span> 바로 예약</em></span>' +
       '<span class="quick-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span>';
   }
 
