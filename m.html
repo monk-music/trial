@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>mobile 384 harness (임시 검증용)</title>
+<style>html,body{margin:0;padding:0;background:#dfe3ea;overflow:hidden}iframe{display:block;border:0;width:384px;height:820px;background:#fff}</style>
+</head>
+<body>
+<iframe id="f"></iframe>
+<script>
+var q = new URLSearchParams(location.search);
+var p = q.get("p") || "";
+var hh = parseInt(q.get("h") || "820", 10);
+var fr = document.getElementById("f");
+fr.style.height = hh + "px";
+fr.src = "./?cb=" + Date.now() + (p ? "&" + p : "");
+</script>
+</body>
+</html>

@@ -13,7 +13,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2325232a'/%3E%3Ctext x='32' y='45' font-family='Arial,Helvetica,sans-serif' font-size='38' font-weight='900' text-anchor='middle' fill='%23ffffff'%3EM%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="assets/style.css?v=20261220z">
+<link rel="stylesheet" href="assets/style.css?v=20261221a">
 </head>
 <body>
 
@@ -323,14 +323,14 @@
      ═══════════════════════════════════════════════════════════════════ -->
 <div class="veil" id="veil"></div>
 
-<!-- 토스식 쭉쭉쭉 7단계 스텝 시트 -->
+<!-- 토스식 쭉쭉쭉 4단계 스텝 시트 -->
 <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetQ0" aria-hidden="true">
   <div class="grab" aria-hidden="true"></div>
   <div class="sheet-top">
     <button class="sheet-back" id="sheetBack" type="button" aria-label="이전 단계">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg>
     </button>
-    <div class="progress" id="progress" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="progress" id="progress" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <button class="sheet-close" id="sheetClose" type="button" aria-label="닫기">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
     </button>
@@ -395,86 +395,66 @@
         </div>
       </div>
 
-      <!-- STEP 4 · 성별 -->
+      <!-- STEP 4 · 성별 + 목적 + 이메일 + 신청 -->
       <div class="step" data-step="3">
         <div class="step-body">
-          <p class="step-kicker">04 · GENDER</p>
-          <h2 class="q">성별을 선택해 주세요</h2>
-          <p class="q-sub">누르면 바로 다음으로 넘어가요.</p>
-          <div class="gender-grid" id="genderGrid" role="group" aria-label="성별 선택">
-            <button class="gender-btn" type="button" data-gender="male" aria-pressed="false"><span class="g-emoji" aria-hidden="true">👨</span><span class="g-label">남성</span></button>
-            <button class="gender-btn" type="button" data-gender="female" aria-pressed="false"><span class="g-emoji" aria-hidden="true">👩</span><span class="g-label">여성</span></button>
-          </div>
-          <p class="reassure">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.2 2.9 7.6 7 9 4.1-1.4 7-4.8 7-9V6l-7-3Z"/><path d="m9 12 2.2 2.2L15.4 10"/></svg>
-            <span>가장 편하게 배우실 수 있는 강사님 매칭에 참고돼요</span>
-          </p>
-        </div>
-      </div>
+          <p class="step-kicker">04 · ABOUT YOU</p>
+          <h2 class="q">마지막이에요, 세 가지만 알려주세요!</h2>
+          <p class="q-sub">고르고 입력하면 바로 신청까지 끝나요.</p>
 
-      <!-- STEP 5 · 목적 -->
-      <div class="step" data-step="4">
-        <div class="step-body">
-          <p class="step-kicker">05 · PURPOSE</p>
-          <h2 class="q">어떤 목적으로 배우고 싶으세요?</h2>
-          <p class="q-sub">하나만 골라주세요. 누르면 바로 다음으로 넘어가요.</p>
-          <div class="purpose-grid" id="purposeGrid" role="group" aria-label="배우고 싶은 이유">
-            <button class="purpose-btn" type="button" data-purpose="hobby" aria-pressed="false"><em aria-hidden="true">🎵</em>취미로 즐겁게</button>
-            <button class="purpose-btn" type="button" data-purpose="first" aria-pressed="false"><em aria-hidden="true">🌱</em>완전 처음이에요</button>
-            <button class="purpose-btn" type="button" data-purpose="exam" aria-pressed="false"><em aria-hidden="true">🎓</em>입시 준비</button>
-            <button class="purpose-btn" type="button" data-purpose="audition" aria-pressed="false"><em aria-hidden="true">🎤</em>오디션 준비</button>
-            <button class="purpose-btn" type="button" data-purpose="custom" aria-pressed="false"><em aria-hidden="true">🎸</em>기타·직접 입력</button>
-          </div>
-          <div class="purpose-custom" id="purposeCustom">
-            <label class="field" style="margin-top:0">
-              <span class="field-label">어떤 목적으로 배우고 싶으세요?</span>
-              <input class="big-input" id="inCustom" type="text" placeholder="예: 밴드 동아리 준비" maxlength="40" enterkeyhint="next">
-              <span class="field-err" id="errCustom">목적을 한 줄 적어 주세요.</span>
+          <section class="about-sec" id="secGender" aria-labelledby="secGenderT">
+            <h3 class="about-title" id="secGenderT"><em>01</em>성별을 선택해 주세요</h3>
+            <div class="gender-grid" id="genderGrid" role="group" aria-label="성별 선택">
+              <button class="gender-btn" type="button" data-gender="male" aria-pressed="false"><span class="g-emoji" aria-hidden="true">👨</span><span class="g-label">남성</span></button>
+              <button class="gender-btn" type="button" data-gender="female" aria-pressed="false"><span class="g-emoji" aria-hidden="true">👩</span><span class="g-label">여성</span></button>
+            </div>
+            <p class="reassure">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.2 2.9 7.6 7 9 4.1-1.4 7-4.8 7-9V6l-7-3Z"/><path d="m9 12 2.2 2.2L15.4 10"/></svg>
+              <span>가장 편하게 배우실 수 있는 강사님 매칭에 참고돼요</span>
+            </p>
+          </section>
+
+          <section class="about-sec" id="secPurpose" aria-labelledby="secPurposeT">
+            <h3 class="about-title" id="secPurposeT"><em>02</em>어떤 목적으로 배우고 싶으세요?</h3>
+            <div class="purpose-grid" id="purposeGrid" role="group" aria-label="배우고 싶은 이유">
+              <button class="purpose-btn" type="button" data-purpose="hobby" aria-pressed="false"><em aria-hidden="true">🎵</em>취미로 즐겁게</button>
+              <button class="purpose-btn" type="button" data-purpose="first" aria-pressed="false"><em aria-hidden="true">🌱</em>완전 처음이에요</button>
+              <button class="purpose-btn" type="button" data-purpose="exam" aria-pressed="false"><em aria-hidden="true">🎓</em>입시 준비</button>
+              <button class="purpose-btn" type="button" data-purpose="audition" aria-pressed="false"><em aria-hidden="true">🎤</em>오디션 준비</button>
+              <button class="purpose-btn" type="button" data-purpose="custom" aria-pressed="false"><em aria-hidden="true">🎸</em>기타·직접 입력</button>
+            </div>
+            <div class="purpose-custom" id="purposeCustom">
+              <label class="field" style="margin-top:0">
+                <span class="field-label">어떤 목적으로 배우고 싶으세요?</span>
+                <input class="big-input" id="inCustom" type="text" placeholder="예: 밴드 동아리 준비" maxlength="40" enterkeyhint="next">
+                <span class="field-err" id="errCustom">목적을 한 줄 적어 주세요.</span>
+              </label>
+            </div>
+          </section>
+
+          <section class="about-sec" id="secEmail" aria-labelledby="secEmailT">
+            <h3 class="about-title" id="secEmailT"><em>03</em>안내 받으실 이메일 주소</h3>
+            <p class="reassure">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.6"/><path d="m4 7.5 8 5.8 8-5.8"/></svg>
+              <span>예약 확정 티켓과 오시는 길 안내를 보내드려요</span>
+            </p>
+            <label class="field">
+              <span class="field-label">이메일</span>
+              <input class="big-input" id="inEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="monk" enterkeyhint="done">
+              <span class="field-err" id="errEmail">이메일 주소를 확인해 주세요.</span>
             </label>
-          </div>
-        </div>
-        <div class="step-foot" id="foot4" hidden>
-          <button class="btn-primary" id="next4" type="button" disabled>다음</button>
-        </div>
-      </div>
+            <div class="domain-chips" id="domainChips" role="group" aria-label="이메일 도메인 자동완성">
+              <button class="domain-chip" type="button" data-domain="@naver.com" aria-pressed="false">@naver.com</button>
+              <button class="domain-chip" type="button" data-domain="@gmail.com" aria-pressed="false">@gmail.com</button>
+              <button class="domain-chip" type="button" data-domain="@hanmail.net" aria-pressed="false">@hanmail.net</button>
+            </div>
+            <p class="email-preview" id="emailPreview" aria-live="polite"></p>
+          </section>
 
-      <!-- STEP 6 · 이메일 -->
-      <div class="step" data-step="5">
-        <div class="step-body">
-          <p class="step-kicker">06 · EMAIL</p>
-          <h2 class="q">안내 받으실<br>이메일 주소</h2>
-          <p class="reassure">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.6"/><path d="m4 7.5 8 5.8 8-5.8"/></svg>
-            <span>예약 확정 티켓과 오시는 길 안내를 보내드려요</span>
-          </p>
-          <label class="field">
-            <span class="field-label">이메일</span>
-            <input class="big-input" id="inEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="monk" enterkeyhint="done">
-            <span class="field-err" id="errEmail">이메일 주소를 확인해 주세요.</span>
-          </label>
-          <div class="domain-chips" id="domainChips" role="group" aria-label="이메일 도메인 자동완성">
-            <button class="domain-chip" type="button" data-domain="@naver.com" aria-pressed="false">@naver.com</button>
-            <button class="domain-chip" type="button" data-domain="@gmail.com" aria-pressed="false">@gmail.com</button>
-            <button class="domain-chip" type="button" data-domain="@hanmail.net" aria-pressed="false">@hanmail.net</button>
-          </div>
-          <p class="email-preview" id="emailPreview" aria-live="polite"></p>
-        </div>
-        <div class="step-foot">
-          <button class="btn-primary" id="next5" type="button" disabled>다음</button>
-        </div>
-      </div>
-
-      <!-- STEP 7 · 최종 확인 -->
-      <div class="step" data-step="6">
-        <div class="step-body">
-          <p class="step-kicker">07 · CONFIRM</p>
-          <h2 class="q">이대로 신청할까요?</h2>
-          <p class="q-sub">한 번 더 확인해 주세요. 행을 누르면 바로 수정할 수 있어요.</p>
-          <div class="review-ticket" id="reviewTicket"></div>
           <p class="review-tip">신청 후에도 <b>예약조회</b>에서 확인·취소할 수 있어요.</p>
         </div>
         <div class="step-foot">
-          <button class="btn-primary big" id="submitBtn" type="button">1초 만에 무료체험 신청 완료</button>
+          <button class="btn-primary big" id="submitBtn" type="button" disabled>1초 만에 무료체험 신청 완료</button>
         </div>
       </div>
 
@@ -519,6 +499,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/app.js?v=20261220z"></script>
+<script src="assets/app.js?v=20261221a"></script>
 </body>
 </html>

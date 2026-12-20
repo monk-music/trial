@@ -12,7 +12,7 @@
   var DOW = ["일", "월", "화", "수", "목", "금", "토"];
   var HOLIDAYS = { "2026-12-25": "크리스마스 휴무", "2027-01-01": "신정 휴무" };
   var STORE_KEY = "monk_trial_v1";
-  var LAST_STEP = 6; // 0..6 → 7단계
+  var LAST_STEP = 3; // 0..3 → 4단계 (성별·목적·이메일은 4페이지 한 장)
 
   /* ── 과목별 미니 SVG 심볼 (1페이지 디자인 카드 · 사진 없음) ─────── */
   var SVG_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
@@ -514,7 +514,6 @@
     selectedPlan: null
   };
   var savedHomeScroll = 0;
-  var autoTimer = null;
   var calView = null; /* 데스크톱 한 달 달력이 보고 있는 달 {y, m} */
 
   function validName() { return state.form.name.trim().length >= 2; }
@@ -1236,7 +1235,6 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
   function closeSheet() {
     if (!isSheetOpen()) return;
     var wasDone = !!state.doneBooking;
-    clearTimeout(autoTimer);
     $("#sheet").classList.remove("on");
     $("#sheet").setAttribute("aria-hidden", "true");
     if (!isLookupOpen()) {
@@ -1265,7 +1263,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     if (conf) conf.innerHTML = "";
   }
 
-  /* ── 시트 스텝 UI (7단계) ─────────────────────────────────────── */
+  /* ── 시트 스텝 UI (4단계) ────────────────────────────────────── */
   function renderSheetContext() {
     var s = bySlug(state.subject);
     if (!s) return;
@@ -1290,9 +1288,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     back.disabled = !showBack;
 
     renderSheetContext();
-    if (step === 3) updateGenderUI();
-    if (step === 4) updatePurposeUI();
-    if (step === LAST_STEP) renderReview();
+    if (step === 3) { updateGenderUI(); updatePurposeUI(); syncEmailUI(); }
     syncStepButtons();
 
     if (scrollBody) {
@@ -1303,7 +1299,6 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
 
   function goStep(n) {
     if (state.doneBooking) return;
-    clearTimeout(autoTimer);
     state.step = Math.max(0, Math.min(LAST_STEP, n));
     applyStepUI(true);
     setTimeout(function () { focusStep(state.step); }, 340);
@@ -1315,21 +1310,27 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     if (step === 0) el = $("#inName");
     else if (step === 1) el = $("#inPhone");
     else if (step === 2) el = $("#inBirth");
-    else if (step === 4 && state.form.purposeKey === "custom") el = $("#inCustom");
-    else if (step === 5) el = $("#inEmail");
+    /* 4페이지(성별·목적·이메일)는 입력칸이 아래쪽이라 자동 포커스하지 않음 — 모바일 키보드가 화면을 가리지 않게 */
     if (el) { try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } }
+  }
+
+  /* 4페이지 본문을 부드럽게 해당 영역으로 스크롤 */
+  function scrollStepTo(sel) {
+    var step = document.querySelector('.step[data-step="3"]');
+    if (!step) return;
+    var body = step.querySelector(".step-body");
+    var el = typeof sel === "string" ? step.querySelector(sel) : sel;
+    if (!body || !el) return;
+    var top = el.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop - 10;
+    top = Math.max(0, top);
+    try { body.scrollTo({ top: top, behavior: "smooth" }); } catch (e) { body.scrollTop = top; }
   }
 
   function syncStepButtons() {
     $("#next1").disabled = !validName();
     $("#next2").disabled = !validPhone();
     $("#next3").disabled = !validBirth();
-    var isCustom = state.form.purposeKey === "custom";
-    var foot4 = $("#foot4");
-    if (foot4) foot4.hidden = !isCustom;
-    $("#next4").disabled = !(isCustom && state.form.custom.trim().length >= 1);
-    $("#next5").disabled = !validEmail();
-    $("#submitBtn").disabled = state.submitting;
+    $("#submitBtn").disabled = state.submitting || !(validGender() && validPurpose() && validEmail());
     syncEmailUI();
   }
 
@@ -1350,7 +1351,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     $("#inEmail").placeholder = (state.form.domain && !raw) ? "아이디를 입력하세요" : "monk";
   }
 
-  /* ── 성별 · 목적 · 최종 확인 ──────────────────────────────────── */
+  /* ── 성별 · 목적 ─────────────────────────────────────────────── */
   function updateGenderUI() {
     $$(".gender-btn").forEach(function (b) {
       b.setAttribute("aria-pressed", b.getAttribute("data-gender") === state.form.gender ? "true" : "false");
@@ -1360,10 +1361,8 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     if (!g) return;
     state.form.gender = g;
     updateGenderUI();
-    clearTimeout(autoTimer);
-    autoTimer = setTimeout(function () {
-      if (isSheetOpen() && !state.doneBooking && state.step === 3 && state.form.gender === g) goStep(4);
-    }, 150);
+    syncStepButtons();
+    scrollStepTo("#secPurpose");
   }
 
   function updatePurposeUI() {
@@ -1374,24 +1373,6 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     $("#purposeCustom").classList.toggle("show", isCustom);
     if (isCustom) $("#inCustom").value = state.form.custom;
     syncStepButtons();
-  }
-
-  function renderReview() {
-    var s = bySlug(state.subject);
-    if (!s || !state.date || !state.time) return;
-    function row(step, k, v) {
-      return '<button class="rrow" type="button" data-goto="' + step + '"><span class="k">' + k + '</span>' +
-        '<span class="v"><span>' + v + '</span><span class="edit">변경</span></span></button>';
-    }
-    $("#reviewTicket").innerHTML =
-      '<div class="review-top"><div class="review-when">' + esc(fmtLong(state.date)) + ' ' + esc(state.time) +
-        '<small>' + esc(s.name) + ' · ' + esc(s.slotSub) + '</small></div><span class="review-badge">' + (isExamOnly(s) ? examBadge(s) : "무료체험") + '</span></div>' +
-      row(0, "성함", esc(state.form.name.trim()) || "—") +
-      row(1, "연락처", esc(state.form.phone) || "—") +
-      row(2, "출생연도", state.form.birth ? esc(state.form.birth) + "년생" : "—") +
-      row(3, "성별", esc(genderLabel()) || "—") +
-      row(4, "목적", esc(purposeLabel()) || "—") +
-      row(5, "이메일", esc(effectiveEmail()) || "—");
   }
 
   /* ── 신청 완료 ────────────────────────────────────────────────── */
@@ -1405,9 +1386,10 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     if (!validName()) { goStep(0); return; }
     if (!validPhone()) { goStep(1); return; }
     if (!validBirth()) { goStep(2); return; }
-    if (!validGender()) { goStep(3); return; }
-    if (!validPurpose()) { goStep(4); return; }
-    if (!validEmail()) { goStep(5); return; }
+    if (state.step !== 3) goStep(3);
+    if (!validGender()) { scrollStepTo("#secGender"); return; }
+    if (!validPurpose()) { scrollStepTo(state.form.purposeKey === "custom" ? "#purposeCustom" : "#secPurpose"); return; }
+    if (!validEmail()) { scrollStepTo("#secEmail"); return; }
     state.submitting = true;
     var btn = $("#submitBtn");
     btn.classList.add("loading");
@@ -1696,12 +1678,6 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
       if (card) { goSubject(card.getAttribute("data-subject")); return; }
       var chip = e.target.closest(".sub-chip");
       if (chip) { goSubject(chip.getAttribute("data-subject")); return; }
-      var rr = e.target.closest(".rrow");
-      if (rr && rr.closest("#sheet")) {
-        var st = parseInt(rr.getAttribute("data-goto"), 10);
-        if (!isNaN(st)) goStep(st);
-        return;
-      }
       var planBtn = e.target.closest("#planGrid .plan[data-plan]");
       if (planBtn) { selectPlan(planBtn.getAttribute("data-plan")); return; }
       var calNav = e.target.closest(".cal-nav");
@@ -1769,16 +1745,6 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     $("#next1").addEventListener("click", function () { if (validName()) goStep(1); });
     $("#next2").addEventListener("click", function () { if (validPhone()) goStep(2); });
     $("#next3").addEventListener("click", function () { if (validBirth()) goStep(3); });
-    $("#next4").addEventListener("click", function () {
-      if (state.form.purposeKey === "custom" && state.form.custom.trim().length < 1) {
-        var inp = $("#inCustom"), err = $("#errCustom");
-        inp.classList.add("bad"); if (err) err.classList.add("show");
-        inp.focus();
-        return;
-      }
-      goStep(5);
-    });
-    $("#next5").addEventListener("click", function () { if (validEmail()) goStep(6); });
     $("#submitBtn").addEventListener("click", submitBooking);
     $("#successClose").addEventListener("click", closeSheet);
     $("#successLookup").addEventListener("click", function () {
@@ -1836,7 +1802,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
       syncStepButtons();
     });
     inEmail.addEventListener("keydown", function (e) {
-      if (e.key === "Enter" && validEmail()) { e.preventDefault(); goStep(6); }
+      if (e.key === "Enter" && validEmail()) { e.preventDefault(); submitBooking(); }
     });
     inCustom.addEventListener("input", function () {
       state.form.custom = inCustom.value;
@@ -1845,7 +1811,11 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
       syncStepButtons();
     });
     inCustom.addEventListener("keydown", function (e) {
-      if (e.key === "Enter" && state.form.custom.trim().length >= 1) { e.preventDefault(); goStep(5); }
+      if (e.key === "Enter" && state.form.custom.trim().length >= 1) {
+        e.preventDefault();
+        scrollStepTo("#secEmail");
+        setTimeout(function () { try { $("#inEmail").focus({ preventScroll: true }); } catch (err) {} }, 50);
+      }
     });
 
     /* 예약조회 결과 액션 */
@@ -1961,13 +1931,11 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
       renderPlans();
     }
     updatePurposeUI();
-    clearTimeout(autoTimer);
-    if (key !== "custom") {
-      autoTimer = setTimeout(function () {
-        if (state.form.purposeKey === key && isSheetOpen() && !state.doneBooking && state.step === 4) goStep(5);
-      }, 150);
-    } else {
+    if (key === "custom") {
+      scrollStepTo("#purposeCustom");
       setTimeout(function () { try { $("#inCustom").focus({ preventScroll: true }); } catch (e) {} }, 50);
+    } else {
+      scrollStepTo("#secEmail");
     }
   }
 
