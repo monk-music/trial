@@ -199,22 +199,24 @@
       slug: "saxophone", name: "색소폰", en: "SAXOPHONE", img: "assets/img/saxophone.jpg",
       alt: "색소폰 SAXOPHONE 과목 배너",
       badge: "입시반",
-      tagline: "입시반 전용 · 예고·예대 전공 대비 30분 무료체험",
+      tagline: "입시반 전용 · 예고·예대 전공 대비 1:1 레벨테스트 및 입시 상담",
       hookTitle: "부드럽고 매력적인 사운드",
       hookLines: ["색소폰의 소리에 대한 원리와 운지법, 복식호흡과 앙부쉬르, 롱톤 등", "기본적인 악보보는법 부터 각종 스케일까지 테크닉과 녹음수업까지 진행합니다!"],
-      desc: "강사님과 1:1 무료체험 30분 — 색소폰 입시반은 예고·예대 전공을 꿈꾸는 학생을 위한 과정이에요.",
-      slotSub: "30분 1:1 무료체험 · 입시반",
-      curTitle: "색소폰 입시반 체험·수업 안내",
-      curSub: "무료체험 30분 1:1 → 적성·수준 체크 → 예비반 → 기초반 → 정규반",
+      desc: "강사님과 1:1 레벨테스트 및 입시 상담 30분 — 색소폰 입시반은 예고·예대 전공을 꿈꾸는 학생을 위한 과정이에요.",
+      slotSub: "30분 1:1 레벨테스트 및 입시 상담 · 입시반",
+      trialTitle: "1:1 레벨테스트 및 입시 상담이 진행됩니다.",
+      trialSub: "레벨테스트·상담 후 등록은 자유롭게 결정하세요! (색소폰 입시반)",
+      curTitle: "색소폰 입시반 레벨테스트·수업 안내",
+      curSub: "레벨테스트·입시 상담 30분 → 적성·수준 체크 → 예비반 → 기초반 → 정규반",
       curTag: "입시반",
-      curNote: "색소폰은 입시반 전용으로 운영해요. 무료체험수업은 등록 전 적성과 수업 방식을 체크해 보는 30분 1:1 수업이고, 이후 예비반 → 기초반 → 정규반 순서로 레벨별 맞춤수업과 앙상블이 이어집니다.",
+      curNote: "색소폰은 입시반 전용으로 운영해요. 1:1 레벨테스트 및 입시 상담은 등록 전 적성과 수업 방식을 체크해 보는 30분 수업이고, 이후 예비반 → 기초반 → 정규반 순서로 레벨별 맞춤수업과 앙상블이 이어집니다.",
       cur: [
-        { en: "Trial", ko: "무료체험수업", desc: "강사님과 1:1 체험수업 30분" },
+        { en: "Test", ko: "1:1 레벨테스트·입시 상담", desc: "강사님과 30분 레벨테스트 및 상담" },
         { en: "Check", ko: "적성·수준 체크", desc: "등록 전 적성과 수업 방식 체크" },
         { en: "Lesson", ko: "1:1 개인레슨", desc: "기본 주법부터 다양한 테크닉" },
         { en: "Admission", ko: "입시반", desc: "예고·예대 전공을 꿈꾸는 학생" },
         { en: "Program", ko: "입시 공통프로그램", desc: "온라인 영상일지 · 레벨별 앙상블" },
-        { en: "Free", ko: "등록 자유 결정", desc: "체험 후 부담 없이 결정" }
+        { en: "Free", ko: "등록 자유 결정", desc: "레벨테스트·상담 후 부담 없이 결정" }
       ]
     },
     {
@@ -282,13 +284,13 @@
       alt: "입시상담예약 과목 배너",
       badge: "입시 전용",
       admission: true,
-      tagline: "원장님 직접 테스트·상담 · 예비반→기초반→정규반",
+      tagline: "원장님 직접 레벨테스트·상담 · 예비반→기초반→정규반",
       hookTitle: "원장님께서 직접 테스트 및 상담을 진행합니다",
       hookLines: ["전공·레벨을 직접 테스트하고, 남은 일정에 맞춘 1:1 입시 로드맵을 함께 세웁니다.", "예비반 → 기초반 → 정규반 · 온라인 영상일지 · 레벨별 맞춤수업 · 앙상블", "기획사 내방·영상·이메일 오디션 연계"],
-      desc: "실용음악 입시 준비생을 위한 1:1 상담이에요. 원장님이 직접 테스트하고 상담하며, 전공과 레벨·남은 일정을 함께 점검합니다.",
-      slotSub: "입시 1:1 상담 40분",
+      desc: "실용음악 입시 준비생을 위한 1:1 레벨테스트 및 입시 상담이에요. 원장님이 직접 테스트하고 상담하며, 전공과 레벨·남은 일정을 함께 점검합니다.",
+      slotSub: "원장님 1:1 레벨테스트 및 입시 상담 40분",
       trialTitle: "원장님께서 직접 테스트 및 상담을 진행합니다.",
-      trialSub: "체험 후 등록은 자유롭게 결정하세요! (입시·오디션)",
+      trialSub: "원장님 테스트·상담 후 등록은 자유롭게 결정하세요! (입시·오디션)",
       curTitle: "입시 커리큘럼",
       curSub: "원장님 직접 테스트·상담 · 예비반 → 기초반 → 정규반 · 온라인 영상일지 · 앙상블 · 모의고사",
       curTag: "6단계",
@@ -323,6 +325,9 @@
   };
 
   function bySlug(slug) { return SUBJ_BY_SLUG[slug] || SUBJECTS[0]; }
+  /* 입시 전용 페이지(입시상담예약·색소폰 입시반) — '무료체험' 대신 '1:1 레벨테스트 및 입시 상담' 표현 */
+  function isExamOnly(s) { return !!s && (s.slug === "admission" || s.slug === "saxophone"); }
+  function examBadge(s) { return s && s.slug === "admission" ? "입시 상담" : "레벨테스트·상담"; }
   function resolveSlug(raw) {
     if (!raw) return null;
     var s = String(raw).trim().toLowerCase();
@@ -755,7 +760,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
   function renderHome() {
     var grid = $("#subjectGrid");
     grid.innerHTML = SUBJECTS.map(function (s, i) {
-      return '<button class="card" type="button" data-subject="' + s.slug + '" style="animation-delay:' + (i * 26) + 'ms" aria-label="' + esc(s.name) + ' 무료체험 시간 보기">' +
+      return '<button class="card" type="button" data-subject="' + s.slug + '" style="animation-delay:' + (i * 26) + 'ms" aria-label="' + esc(s.name + (isExamOnly(s) ? " 예약 시간 보기" : " 무료체험 시간 보기")) + '">' +
         '<span class="card-top">' +
           '<span class="card-emblem" aria-hidden="true">' + (ICONS[s.slug] || "") + '</span>' +
           '<span class="card-flags">' +
@@ -815,7 +820,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     book.classList.remove("anim-in");
     if (!supportsVT()) { void book.offsetWidth; book.classList.add("anim-in"); }
 
-    document.title = bySlug(slug).name + " 무료체험 예약 · 몽크실용음악학원";
+    document.title = bySlug(slug).name + (isExamOnly(bySlug(slug)) ? " 예약 · 몽크실용음악학원" : " 무료체험 예약 · 몽크실용음악학원");
     applyStepUI(false);
     renderSubject();
     window.scrollTo(0, 0);
@@ -840,9 +845,10 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
   /* ── PAGE 2 · 과목 상세 (블로그 배너 + 핵심 포인트 3) ─────────── */
   function renderSubject() {
     var s = bySlug(state.subject);
+    var examOnly = isExamOnly(s);
     tApplyBookTheme(); /* 과목에 들어올 때마다 웰컴 테마 랜덤 1세트 */
     document.body.classList.add("book");
-    document.title = s.name + " 무료체험 예약 · 몽크실용음악학원";
+    document.title = s.name + (examOnly ? " 예약 · 몽크실용음악학원" : " 무료체험 예약 · 몽크실용음악학원");
     var img = $("#bannerImg");
     img.src = s.img;
     img.alt = s.alt;
@@ -864,6 +870,18 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     var tnT = $("#trialNoteTitle"), tnS = $("#trialNoteSub");
     if (tnT) tnT.textContent = s.trialTitle || "강사님과 1:1 무료체험수업이 30분 진행됩니다.";
     if (tnS) tnS.textContent = s.trialSub || "체험 후 등록은 자유롭게 결정하세요! (취미·입시·오디션)";
+    /* 입시 전용 페이지: 등록순서·신청 버튼·완료 문구도 레벨테스트·입시 상담 표현으로 */
+    var o1t = $("#order1Title"), o1d = $("#order1Desc"), o2d = $("#order2Desc"), og = $("#orderGuarantee");
+    if (o1t) o1t.textContent = examOnly ? (s.admission ? "원장님 테스트·상담 진행" : "레벨테스트·입시 상담 진행") : "체험수업진행";
+    if (o1d) o1d.textContent = examOnly
+      ? (s.admission ? "원장님께서 직접 레벨테스트 및 입시 상담을 40분간 진행합니다." : "강사님과 1:1 레벨테스트 및 입시 상담이 30분간 진행됩니다.")
+      : "강사님과 1:1 레슨으로 30분간 체험수업이 진행됩니다.";
+    if (o2d) o2d.textContent = examOnly ? "레벨테스트 및 입시 상담 후 커리큘럼과 수업스케쥴을 배정합니다." : "체험수업 후 상담을 통해 커리큘럼과 수업스케쥴을 배정합니다.";
+    if (og) og.textContent = examOnly ? "레벨테스트·상담 시에는 악기나 준비물 없이 편하게 오시면 됩니다!" : "체험 시에는 악기나 준비물 없이 편하게 몸만 오시면 됩니다!";
+    var sbm = $("#submitBtn");
+    if (sbm) sbm.textContent = examOnly ? (s.admission ? "1초 만에 입시 상담 신청 완료" : "1초 만에 레벨테스트 신청 완료") : "1초 만에 무료체험 신청 완료";
+    var stl = $(".success-title");
+    if (stl) stl.textContent = examOnly ? (s.admission ? "입시 상담 신청 완료!" : "레벨테스트·입시 상담 신청 완료!") : "무료체험 신청 완료!";
     renderCurriculum(s);
     renderPlans();
     var banner = $("#banner");
@@ -928,9 +946,10 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
       var ex = tag +
         '<span class="plan-top"><span class="plan-tag">입시</span>' + pick + '</span>' +
         '<span class="plan-title-row"><span class="plan-h3">입시</span></span>' +
+        '<span class="plan-lead">레벨테스트로 시작하는 입시 로드맵</span>' +
         '<span class="plan-steps"><span>예비반</span><i aria-hidden="true">→</i><span>기초반</span><i aria-hidden="true">→</i><span>정규반</span></span>' +
         '<span class="plan-list">' +
-          '<span><i class="n">#1</i>예비반 입시 가능성 검토</span>' +
+          '<span><i class="n">#1</i>레벨테스트 및 예비반 입시 가능성 검토</span>' +
           '<span><i class="n">#2</i>온라인 영상일지</span>' +
           '<span><i class="n">#3</i>레벨별 맞춤수업</span>' +
           '<span><i class="n">#4</i>공통프로그램</span>' +
@@ -943,15 +962,23 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
       '<span class="plan-top"><span class="plan-tag">오디션</span>' + pick + '</span>' +
       '<span class="plan-title-row"><span class="plan-h3">오디션</span></span>' +
       '<span class="plan-lead">실전 오디션 집중 트레이닝</span>' +
-      '<span class="plan-classes">' +
-        '<span class="plan-class">보컬심화반</span>' +
-        '<span class="plan-class">뮤지션반</span>' +
-        '<span class="plan-class muted">주 2회 수업</span>' +
+      '<span class="plan-body">' +
+        '<span class="ps-block">' +
+          '<span class="ps-head"><span class="ps-chip">보컬심화반</span><b>주 2회</b></span>' +
+          '<span class="ps-lines"><span>담당강사 1:1 오디션 곡 집중 레슨</span><span>복식호흡·고음발성 연구</span></span>' +
+        '</span>' +
+        '<span class="ps-block">' +
+          '<span class="ps-head"><span class="ps-chip">뮤지션반</span><b>주 2회</b></span>' +
+          '<span class="ps-lines"><span>1:1 오디션 곡 집중 레슨</span><span>실전 자가반주·작곡까지 악기레슨 병행</span></span>' +
+        '</span>' +
       '</span>' +
       '<span class="plan-free">' +
         '<span class="plan-free-label">무료혜택 공통프로그램</span>' +
-        '<span class="plan-chips">' +
-          '<span class="plan-chip">녹음수업</span><span class="plan-chip">영상평가</span><span class="plan-chip">월말평가</span><span class="plan-chip">디지털싱글앨범 발매</span>' +
+        '<span class="plan-free-list">' +
+          '<span><em>녹음수업</em>디테일 모니터링</span>' +
+          '<span><em>영상평가</em>영상촬영 모니터링</span>' +
+          '<span><em>월말평가</em>월 1회 공개평가</span>' +
+          '<span><em>디지털싱글앨범 발매</em>학원 작곡팀 연계</span>' +
         '</span>' +
       '</span>' + end;
   }
@@ -1008,6 +1035,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
 
   function renderQuick() {
     var s = bySlug(state.subject);
+    var qLabel = isExamOnly(s) ? "가장 빠른 레벨테스트·상담" : "가장 빠른 체험";
     var f = fastestSlot(s);
     var btn = $("#quickBtn");
     /* 번개(⚡) 대신 깔끔한 라인 시계 아이콘 */
@@ -1017,16 +1045,16 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
       btn.removeAttribute("data-date");
       btn.removeAttribute("data-time");
       btn.innerHTML = '<span class="quick-ico" aria-hidden="true">' + clock + '</span>' +
-        '<span class="quick-txt"><b>가장 빠른 체험</b><em>2주 안에 열린 시간이 없어요</em></span>';
+        '<span class="quick-txt"><b>' + esc(qLabel) + '</b><em>2주 안에 열린 시간이 없어요</em></span>';
       return;
     }
     btn.disabled = false;
     btn.dataset.date = f.date;
     btn.dataset.time = f.time;
     var main = dayLabel(f.date) + " " + f.time + " 바로 예약";
-    btn.setAttribute("aria-label", "가장 빠른 체험: " + main);
+    btn.setAttribute("aria-label", qLabel + ": " + main);
     btn.innerHTML = '<span class="quick-ico" aria-hidden="true">' + clock + '</span>' +
-      '<span class="quick-txt"><b>가장 빠른 체험</b><em>' + esc(main) + '</em></span>' +
+      '<span class="quick-txt"><b>' + esc(qLabel) + '</b><em>' + esc(main) + '</em></span>' +
       '<span class="quick-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span>';
   }
 
@@ -1112,9 +1140,12 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
 
   function renderCta() {
     var bar = $("#ctaBar");
+    var cs = bySlug(state.subject);
+    var go = $("#ctaGo");
+    if (go) go.textContent = isExamOnly(cs) ? (cs.slug === "admission" ? "입시 상담 신청" : "레벨테스트 신청") : "신청하기";
     var show = state.view === "book" && !!state.time && state.date && !isSheetOpen() && !isLookupOpen();
     if (show) {
-      var s = bySlug(state.subject);
+      var s = cs;
       $("#ctaWhen").textContent = fmtDot(state.date, state.time) + " · " + s.name;
       $("#ctaSub").textContent = s.slotSub + " · 무료 · 등록 의무 없음";
     }
@@ -1303,7 +1334,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     }
     $("#reviewTicket").innerHTML =
       '<div class="review-top"><div class="review-when">' + esc(fmtLong(state.date)) + ' ' + esc(state.time) +
-        '<small>' + esc(s.name) + ' · ' + esc(s.slotSub) + '</small></div><span class="review-badge">무료체험</span></div>' +
+        '<small>' + esc(s.name) + ' · ' + esc(s.slotSub) + '</small></div><span class="review-badge">' + (isExamOnly(s) ? examBadge(s) : "무료체험") + '</span></div>' +
       row(0, "성함", esc(state.form.name.trim()) || "—") +
       row(1, "연락처", esc(state.form.phone) || "—") +
       row(2, "출생연도", state.form.birth ? esc(state.form.birth) + "년생" : "—") +
@@ -1384,9 +1415,9 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     rows += passRow("목적", esc(b.purposeLabel));
     $("#successPass").innerHTML =
       '<div class="pass">' +
-        '<div class="pass-top"><span class="l">MONK TRIAL PASS</span><span class="no">' + esc(b.id) + '</span></div>' +
+        '<div class="pass-top"><span class="l">' + (s.admission ? "MONK ADMISSION PASS" : s.slug === "saxophone" ? "MONK LEVEL TEST PASS" : "MONK TRIAL PASS") + '</span><span class="no">' + esc(b.id) + '</span></div>' +
         '<div class="pass-when"><b>' + esc((d.getMonth() + 1) + "월 " + d.getDate() + "일 (" + DOW[d.getDay()] + ") " + b.time) + '</b>' +
-          '<span>' + esc(s.name) + (s.admission ? " · 입시상담" : " · 30분") + '</span></div>' +
+          '<span>' + esc(s.name) + (s.admission ? " · 입시상담" : s.slug === "saxophone" ? " · 레벨테스트·상담" : " · 30분") + '</span></div>' +
         '<div class="pass-rows">' + rows + '</div>' +
         '<div class="pass-map">' +
           '<b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.4"/></svg>오시는 길</b>' +
@@ -1460,7 +1491,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
             '<span class="field-err" id="lkErrPhone">연락처를 정확히 입력해 주세요.</span></label>' +
           '<button class="lk-btn" type="submit">예약 조회</button>' +
         '</form>' +
-        '<div class="lk-sample"><div><b>체험용 샘플 예약</b>김하늘 · 010-1234-5678</div>' +
+        '<div class="lk-sample"><div><b>샘플 예약</b>김하늘 · 010-1234-5678</div>' +
         '<button type="button" id="lkSampleBtn">샘플로 조회</button></div>';
       bindLookupForm();
     } else if (lookupState.results.length === 0) {
