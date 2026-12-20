@@ -1,7 +1,8 @@
 /* ═══════════════════════════════════════════════════════════════════════
-   몽크실용음악학원 · 1:1 무료체험 간편예약 (프로토타입)
-   - 1차 단계: 디자인·레이아웃·토스 스타일 UX 프로토타입 (더미 시간표 + localStorage)
-   - 다음 단계에서 몽크관리 Apps Script 실연동 예정
+   몽크실용음악학원 · 1:1 무료체험 간편예약 (2차 프로토타입)
+   - 2차: 사진 없는 디자인 카드 · 블로그 과목 배너 + 핵심 포인트 ·
+          2주 날짜 스트립 전용(달력 뷰 제거) · 토스식 7단계 스텝 시트
+   - 더미 시간표 + localStorage (다음 단계에서 몽크관리 Apps Script 실연동 예정)
    ═══════════════════════════════════════════════════════════════════════ */
 (function () {
   "use strict";
@@ -11,95 +12,167 @@
   var DOW = ["일", "월", "화", "수", "목", "금", "토"];
   var HOLIDAYS = { "2026-12-25": "크리스마스 휴무", "2027-01-01": "신정 휴무" };
   var STORE_KEY = "monk_trial_v1";
+  var LAST_STEP = 6; // 0..6 → 7단계
+
+  /* ── 과목별 미니 SVG 심볼 (1페이지 디자인 카드 · 사진 없음) ─────── */
+  var SVG_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  var ICONS = {
+    "vocal": SVG_OPEN +
+      '<rect x="9" y="2.6" width="6" height="11" rx="3"/>' +
+      '<path d="M5.6 11a6.4 6.4 0 0 0 12.8 0"/><path d="M12 17.4v3.4"/><path d="M8.4 20.8h7.2"/></svg>',
+    "vocal-f": SVG_OPEN +
+      '<rect x="8.2" y="3" width="5.6" height="10.2" rx="2.8"/>' +
+      '<path d="M4.8 11a6.1 6.1 0 0 0 12.2 0"/><path d="M10.9 17.1v3.7"/><path d="M7.4 20.8h7"/>' +
+      '<path d="M17.6 4.8c.9.8.9 2.4 0 3.2"/><path d="M19.7 3.2c1.9 1.7 1.9 4.7 0 6.4"/></svg>',
+    "jazz-piano": SVG_OPEN +
+      '<rect x="3" y="6" width="18" height="12" rx="2.6"/>' +
+      '<path d="M8 6v12M12 6v12M16 6v12"/>' +
+      '<path d="M7 6h2v5.6H7zM11 6h2v5.6h-2zM15 6h2v5.6h-2z" fill="currentColor" stroke="none"/></svg>',
+    "guitar": SVG_OPEN +
+      '<g transform="rotate(34 12 12)">' +
+      '<path d="M10.4 2.6h3.2v2.2h-3.2z"/><path d="M9.2 3.2h1.2M13.6 3.2h1.2"/><path d="M12 4.8v5.6"/>' +
+      '<path d="M12 10.4c-2.9 0-3.8 2.1-3.8 3.4 0 .9.5 1.7 1.3 2.3-1.7.8-2.8 2.2-2.8 3.8 0 1.9 2.3 3 5.3 3s5.3-1.1 5.3-3c0-1.6-1.1-3-2.8-3.8.8-.6 1.3-1.4 1.3-2.3 0-1.3-.9-3.4-3.8-3.4Z"/>' +
+      '<circle cx="12" cy="16.4" r="1.6"/><path d="M10.2 19.6h3.6"/>' +
+      '</g></svg>',
+    "bass": SVG_OPEN +
+      '<g transform="rotate(-32 12 12)">' +
+      '<path d="M10.4 1.8h3.2v2h-3.2z"/><path d="M9.2 2.3h1.2M13.6 2.3h1.2"/><path d="M12 3.8v8.4"/>' +
+      '<path d="M12 11.8c-2.4 0-3.1 1.8-3.1 2.8 0 .8.4 1.4 1 1.9-1.4.7-2.3 1.9-2.3 3.2 0 1.6 1.9 2.6 4.4 2.6s4.4-1 4.4-2.6c0-1.3-.9-2.5-2.3-3.2.6-.5 1-1.1 1-1.9 0-1-.7-2.8-3.1-2.8Z"/>' +
+      '<path d="M10.4 16.3h3.2M10.4 18h3.2"/>' +
+      '</g></svg>',
+    "drum": SVG_OPEN +
+      '<circle cx="12" cy="14.2" r="6.4"/><circle cx="12" cy="14.2" r="2.2"/>' +
+      '<ellipse cx="4.6" cy="6.2" rx="3.2" ry="1.2" transform="rotate(-18 4.6 6.2)"/><path d="M4.6 7.4v5.2"/>' +
+      '<ellipse cx="19.4" cy="4.4" rx="3" ry="1.1" transform="rotate(14 19.4 4.4)"/><path d="M19.4 5.5v4.1"/>' +
+      '<path d="M7.4 18.7 4.6 21.8M16.6 18.7l2.8 3.1"/></svg>',
+    "saxophone": SVG_OPEN +
+      '<path d="M3.6 4.4h3.4"/><path d="M7 4.4c0 2.3 1.3 3.8 3.6 4.3"/>' +
+      '<path d="M10.6 8.7v6.5a3.5 3.5 0 0 0 7 0v-3.4"/>' +
+      '<path d="M15.1 11.8c.5-1.9 1.4-3.6 2.5-4.9 1.1 1.3 2 3 2.5 4.9Z"/>' +
+      '<path d="M10.6 10.9h2M10.6 12.9h1.7"/></svg>',
+    "compose": SVG_OPEN +
+      '<path d="M4 20l3.7-.8L19.2 7.7a1.9 1.9 0 0 0 0-2.7 1.9 1.9 0 0 0-2.7 0L5 16.5 4 20Z"/>' +
+      '<path d="M14.2 7.2l2.7 2.7"/>' +
+      '<circle cx="6.4" cy="6.2" r="1.5"/><path d="M7.9 6.2V2.5l3.5-.7"/></svg>',
+    "midi": SVG_OPEN +
+      '<rect x="2.6" y="8.6" width="18.8" height="11" rx="2.4"/>' +
+      '<path d="M8 8.6v11M12.4 8.6v11M16.8 8.6v11"/>' +
+      '<path d="M6.8 8.6h2.4v5.4H6.8zM11.2 8.6h2.4v5.4h-2.4zM15.6 8.6h2.4v5.4h-2.4z" fill="currentColor" stroke="none"/>' +
+      '<circle cx="6.5" cy="4.4" r="1.3"/><path d="M6.5 5.7v2.9"/>' +
+      '<circle cx="12" cy="4.4" r="1.3"/><path d="M12 5.7v2.9"/>' +
+      '<circle cx="17.5" cy="4.4" r="1.3"/><path d="M17.5 5.7v2.9"/></svg>',
+    "singer-songwriter": SVG_OPEN +
+      '<g transform="translate(2.4 2.6) scale(.82)"><g transform="rotate(32 12 12)">' +
+      '<path d="M10.4 2.6h3.2v2.2h-3.2z"/><path d="M9.2 3.2h1.2M13.6 3.2h1.2"/><path d="M12 4.8v5.6"/>' +
+      '<path d="M12 10.4c-2.9 0-3.8 2.1-3.8 3.4 0 .9.5 1.7 1.3 2.3-1.7.8-2.8 2.2-2.8 3.8 0 1.9 2.3 3 5.3 3s5.3-1.1 5.3-3c0-1.6-1.1-3-2.8-3.8.8-.6 1.3-1.4 1.3-2.3 0-1.3-.9-3.4-3.8-3.4Z"/>' +
+      '<circle cx="12" cy="16.4" r="1.6"/><path d="M10.2 19.6h3.6"/>' +
+      '</g></g>' +
+      '<circle cx="4.6" cy="5.8" r="1.4"/><path d="M6 5.8V2.2l2.8-.6"/></svg>',
+    "admission": SVG_OPEN +
+      '<path d="M2.8 9.2 12 4.8l9.2 4.4L12 13.6 2.8 9.2Z"/>' +
+      '<path d="M6.5 11.2v4.2c0 1.5 2.5 2.8 5.5 2.8s5.5-1.3 5.5-2.8v-4.2"/>' +
+      '<path d="M21.2 9.2v4.8"/></svg>'
+  };
 
   var SUBJECTS = [
     {
-      slug: "vocal", name: "보컬(남)", en: "VOCAL", img: "assets/img/vocal_m.jpg",
-      alt: "헤드폰을 쓰고 마이크 앞에서 노래하는 남성 보컬",
+      slug: "vocal", name: "보컬(남)", en: "VOCAL · MALE", img: "assets/img/vocal.jpg",
+      alt: "보컬(남) VOCAL 과목 배너",
       tagline: "남성 전담 강사와 발성·톤·음정까지",
-      banner: "1:1 맞춤 30분 무료체험 · 정규 30분 / 고급 60분 · 키즈~성인",
+      banner: "1:1 맞춤 30분 무료체험 · 취미 정규 30분 / 고급 60분 · 키즈~성인",
       desc: "남성 보컬 전담 강사가 30분 동안 발성·톤·음정을 직접 들어드려요.",
-      slotSub: "30분 1:1 무료체험"
+      slotSub: "30분 1:1 무료체험",
+      points: ["1:1 남성 보컬 전담 레슨", "기초 발성·호흡·음정 교정", "레슨룸 녹음으로 내 소리 확인"]
     },
     {
-      slug: "vocal-f", name: "보컬(여)", en: "VOCAL", img: "assets/img/vocal_f.jpg",
-      alt: "콘덴서 마이크 앞에서 노래하는 여성 보컬",
+      slug: "vocal-f", name: "보컬(여)", en: "VOCAL · FEMALE", img: "assets/img/vocal-f.jpg",
+      alt: "보컬(여) VOCAL 과목 배너",
       tagline: "여성 전담 강사와 호흡·발성 습관부터",
-      banner: "1:1 맞춤 30분 무료체험 · 정규 30분 / 고급 60분 · 키즈~성인",
+      banner: "1:1 맞춤 30분 무료체험 · 취미 정규 30분 / 고급 60분 · 키즈~성인",
       desc: "여성 보컬 전담 강사가 호흡과 발성 습관부터 편하게 봐드려요.",
-      slotSub: "30분 1:1 무료체험"
+      slotSub: "30분 1:1 무료체험",
+      points: ["1:1 여성 보컬 전담 레슨", "호흡·발성 습관부터 차근차근", "레슨룸 녹음으로 내 소리 확인"]
     },
     {
-      slug: "jazz-piano", name: "재즈피아노", en: "JAZZ PIANO", img: "assets/img/piano.jpg",
-      alt: "피아노 건반 위에서 연주하는 손",
+      slug: "jazz-piano", name: "재즈피아노", en: "JAZZ PIANO", img: "assets/img/jazz-piano.jpg",
+      alt: "재즈피아노 JAZZ PIANO 과목 배너",
       tagline: "코드·즉흥연주, 손끝부터 편하게",
-      banner: "1:1 맞춤 30분 무료체험 · 정규 30분 / 고급 60분 · 키즈~성인",
+      banner: "1:1 맞춤 30분 무료체험 · 취미 정규 30분 / 고급 60분 · 키즈~성인",
       desc: "재즈피아노 코드와 즉흥연주를 손끝부터 천천히 짚어 드려요.",
-      slotSub: "30분 1:1 무료체험"
+      slotSub: "30분 1:1 무료체험",
+      points: ["1:1 개인레슨 · 취미 30분 / 고급 60분", "코드·보이싱·즉흥연주 기초", "365일 연습실 OPEN · 레슨룸 녹음"]
     },
     {
       slug: "guitar", name: "기타", en: "GUITAR", img: "assets/img/guitar.jpg",
-      alt: "나무 결이 살아있는 일렉기타 클로즈업",
+      alt: "기타 GUITAR 과목 배너",
       tagline: "어쿠스틱·일렉, 첫 코드까지 30분",
-      banner: "1:1 맞춤 30분 무료체험 · 정규 30분 / 고급 60분 · 키즈~성인",
+      banner: "1:1 맞춤 30분 무료체험 · 취미 정규 30분 / 고급 60분 · 키즈~성인",
       desc: "어쿠스틱과 일렉기타 모두 가능해요. 30분 안에 첫 코드를 잡아 봐요.",
-      slotSub: "30분 1:1 무료체험"
+      slotSub: "30분 1:1 무료체험",
+      points: ["어쿠스틱·일렉 1:1 개인레슨", "첫 코드부터 리듬·스트로크까지", "악기 대여 가능 · 빈손으로 OK"]
     },
     {
       slug: "bass", name: "베이스", en: "BASS", img: "assets/img/bass.jpg",
-      alt: "무대 조명 아래에서 베이스 기타를 연주하는 베이시스트",
+      alt: "베이스 BASS 과목 배너",
       tagline: "리듬과 그루브의 중심, 베이스",
-      banner: "1:1 맞춤 30분 무료체험 · 정규 30분 / 고급 60분 · 키즈~성인",
+      banner: "1:1 맞춤 30분 무료체험 · 취미 정규 30분 / 고급 60분 · 키즈~성인",
       desc: "리듬과 그루브를 중심으로 베이스의 기본기를 느껴 봐요.",
-      slotSub: "30분 1:1 무료체험"
+      slotSub: "30분 1:1 무료체험",
+      points: ["1:1 개인레슨 · 취미 30분 / 고급 60분", "리듬·그루브의 중심 잡기", "악기 대여 가능 · 매주 앙상블 수업"]
     },
     {
       slug: "drum", name: "드럼", en: "DRUM", img: "assets/img/drum.jpg",
-      alt: "스튜디오에서 드럼을 연주하는 모습",
+      alt: "드럼 DRUM 과목 배너",
       tagline: "방음 부스에서 스틱 잡는 법부터",
-      banner: "1:1 맞춤 30분 무료체험 · 정규 30분 / 고급 60분 · 키즈~성인",
+      banner: "1:1 맞춤 30분 무료체험 · 취미 정규 30분 / 고급 60분 · 키즈~성인",
       desc: "방음 부스에서 스틱 잡는 법부터 30분이면 한 곡을 쳐 봐요.",
-      slotSub: "30분 1:1 무료체험"
+      slotSub: "30분 1:1 무료체험",
+      points: ["방음 부스에서 1:1 개인레슨", "스틱 잡는 법부터 한 곡 완주까지", "악기·드럼 준비 완료 · 빈손으로 OK"]
     },
     {
-      slug: "saxophone", name: "색소폰", en: "SAXOPHONE", img: "assets/img/sax.jpg",
-      alt: "따뜻한 조명 아래에서 색소폰을 연주하는 모습",
+      slug: "saxophone", name: "색소폰", en: "SAXOPHONE", img: "assets/img/saxophone.jpg",
+      alt: "색소폰 SAXOPHONE 과목 배너",
       tagline: "재즈의 목소리, 색소폰 체험",
-      banner: "1:1 맞춤 30분 무료체험 · 정규 30분 / 고급 60분 · 키즈~성인",
+      banner: "1:1 맞춤 30분 무료체험 · 취미 정규 30분 / 고급 60분 · 키즈~성인",
       desc: "색소폰의 음색과 기본 주법을 강사와 함께 직접 체험해 봐요.",
-      slotSub: "30분 1:1 무료체험"
+      slotSub: "30분 1:1 무료체험",
+      points: ["1:1 개인레슨 · 취미 30분 / 고급 60분", "기초 주법·음색·호흡부터", "악기 대여 가능 · 입시·오디션 맞춤"]
     },
     {
       slug: "compose", name: "작곡", en: "COMPOSE", img: "assets/img/compose.jpg",
-      alt: "피아노 옆에서 악보에 음표를 적는 손",
+      alt: "작곡 COMPOSITION 과목 배너",
       tagline: "멜로디와 코드를 종이 위에",
-      banner: "1:1 맞춤 30분 무료체험 · 정규 30분 / 고급 60분 · 키즈~성인",
+      banner: "1:1 맞춤 30분 무료체험 · 취미 정규 30분 / 고급 60분 · 키즈~성인",
       desc: "멜로디와 코드 진행을 직접 적어 보며 작곡의 첫걸음을 떼요.",
-      slotSub: "30분 1:1 무료체험"
+      slotSub: "30분 1:1 무료체험",
+      points: ["1:1 개인레슨 · 멜로디·코드 진행", "이론 수업 · 레슨룸 녹음", "디지털 싱글 앨범 발매까지"]
     },
     {
       slug: "midi", name: "미디", en: "MIDI", img: "assets/img/midi.jpg",
-      alt: "MIDI 키보드와 노트북이 놓인 작업실 책상",
+      alt: "미디 MIDI 과목 배너",
       tagline: "DAW로 직접 소리 만들어보기",
-      banner: "1:1 맞춤 30분 무료체험 · 정규 30분 / 고급 60분 · 키즈~성인",
+      banner: "1:1 맞춤 30분 무료체험 · 취미 정규 30분 / 고급 60분 · 키즈~성인",
       desc: "학원 장비로 DAW를 열어 직접 소리를 만들어 보는 체험 수업이에요.",
-      slotSub: "30분 1:1 무료체험"
+      slotSub: "30분 1:1 무료체험",
+      points: ["1:1 개인레슨 · DAW 실습", "학원 장비로 직접 사운드 제작", "작곡·미디·싱어송라이터 연계"]
     },
     {
-      slug: "singer-songwriter", name: "싱어송라이터", en: "SINGER-SONGWRITER", img: "assets/img/singer.jpg",
-      alt: "마이크 앞에서 기타를 치며 노래하는 싱어송라이터",
+      slug: "singer-songwriter", name: "싱어송라이터", en: "SINGER-SONGWRITER", img: "assets/img/singer-songwriter.jpg",
+      alt: "싱어송라이터 SINGER SONGWRITER 과목 배너",
       tagline: "노래와 작곡을 한 번에",
-      banner: "1:1 맞춤 30분 무료체험 · 정규 30분 / 고급 60분 · 키즈~성인",
+      banner: "1:1 맞춤 30분 무료체험 · 취미 정규 30분 / 고급 60분 · 키즈~성인",
       desc: "노래와 작곡을 함께 다루는 과정이에요. 30분은 상담처럼 진행돼요.",
-      slotSub: "30분 1:1 무료체험"
+      slotSub: "30분 1:1 무료체험",
+      points: ["노래 + 작곡 + 미디 통합 1:1", "영상 제작·디지털 싱글 발매", "매주 앙상블 · 공연장 같은 합주실"]
     },
     {
       slug: "admission", name: "입시상담예약", en: "ADMISSION", img: "assets/img/admission.jpg",
-      alt: "악보를 들고 선생님과 이야기하는 학생",
+      alt: "입시상담예약 과목 배너",
       tagline: "실용음악 입시, 전공·레벨 1:1 상담",
       banner: "1:1 입시 상담 40분 · 전공·레벨 진단 · 일정 설계 · 예비중~재수생",
       desc: "실용음악 입시 준비생을 위한 1:1 상담이에요. 전공과 레벨, 남은 일정을 함께 점검해요.",
       slotSub: "입시 1:1 상담 40분",
+      points: ["실용음악 입시 1:1 상담 40분", "전공·레벨 진단 · 일정 설계", "예고·예대 입시 / 오디션반 운영"],
       admission: true
     }
   ];
@@ -107,8 +180,8 @@
   var PURPOSES = [
     { key: "hobby", emoji: "🎵", label: "취미로 즐겁게" },
     { key: "first", emoji: "🌱", label: "완전 처음이에요" },
-    { key: "exam", emoji: "🎓", label: "입시/오디션 준비" },
-    { key: "custom", emoji: "🎸", label: "기타/직접 입력" }
+    { key: "exam", emoji: "🎓", label: "입시·오디션 준비" },
+    { key: "custom", emoji: "🎸", label: "기타·직접 입력" }
   ];
 
   var SUBJ_BY_SLUG = {};
@@ -146,14 +219,15 @@
   function daysBetween(a, b) { return Math.round((b - a) / 86400000); }
   function dayDiff(k) { return daysBetween(today0(), parseKey(k)); }
   function windowDates() { var t = today0(), arr = []; for (var i = 1; i <= 14; i++) arr.push(addDays(t, i)); return arr; }
+  function stripDates() {
+    return windowDates().filter(function (d) {
+      var k = keyOf(d);
+      return d.getDay() !== 0 && !HOLIDAYS[k];
+    });
+  }
   function fmtLong(k) { var d = parseKey(k); return (d.getMonth() + 1) + "월 " + d.getDate() + "일 (" + DOW[d.getDay()] + ")"; }
   function fmtDot(k, t) { var d = parseKey(k); return (d.getMonth() + 1) + "/" + d.getDate() + "(" + DOW[d.getDay()] + ")" + (t ? " " + t : ""); }
   function dayLabel(k) { var d = parseKey(k); return dayDiff(k) === 1 ? "내일(" + DOW[d.getDay()] + ")" : ((d.getMonth() + 1) + "/" + d.getDate() + "(" + DOW[d.getDay()] + ")"); }
-  function fmtPhoneShow(dg) {
-    if (dg.length === 11) return dg.slice(0, 3) + "-" + dg.slice(3, 7) + "-" + dg.slice(7);
-    if (dg.length === 10) return dg.slice(0, 3) + "-" + dg.slice(3, 6) + "-" + dg.slice(6);
-    return dg;
-  }
   function formatPhone(v) {
     var d = String(v || "").replace(/\D/g, "").slice(0, 11);
     if (d.length > 7) return d.slice(0, 3) + "-" + d.slice(3, 7) + "-" + d.slice(7);
@@ -236,6 +310,7 @@
     return {
       id: "T-SAMPLE", sample: true, subject: "guitar", date: date, time: time,
       name: "김하늘", phone: "010-1234-5678", phoneDigits: "01012345678",
+      birthYear: "1998", gender: "female", genderLabel: "여성",
       email: "haneul@naver.com", purposeLabel: "취미로 즐겁게", canceled: false, created: 0
     };
   }
@@ -268,12 +343,12 @@
     return out;
   }
   function nearestOpenDate(subj) {
-    var arr = windowDates();
+    var arr = stripDates();
     for (var i = 0; i < arr.length; i++) { var k = keyOf(arr[i]); if (openTimes(subj, k).length > 0) return k; }
     return null;
   }
   function fastestSlot(subj) {
-    var arr = windowDates();
+    var arr = stripDates();
     for (var i = 0; i < arr.length; i++) {
       var k = keyOf(arr[i]); var ot = openTimes(subj, k);
       if (ot.length) return { date: k, time: ot[0] };
@@ -282,16 +357,29 @@
   }
 
   /* ── 상태 ─────────────────────────────────────────────────────── */
-  function blankForm() { return { name: "", phone: "", emailRaw: "", domain: "", purposeKey: "", custom: "" }; }
+  function blankForm() { return { name: "", phone: "", birth: "", gender: "", emailRaw: "", domain: "", purposeKey: "", custom: "" }; }
   var state = {
-    view: "home", subject: null, date: null, time: null, calView: false,
+    view: "home", subject: null, date: null, time: null,
     step: 0, form: blankForm(), doneBooking: null, submitting: false
   };
   var savedHomeScroll = 0;
+  var autoTimer = null;
 
   function validName() { return state.form.name.trim().length >= 2; }
   function phoneDigits() { return state.form.phone.replace(/\D/g, ""); }
   function validPhone() { var d = phoneDigits(); return d.length >= 10 && d.length <= 11 && d.charAt(0) === "0"; }
+  function validBirth() {
+    if (!/^\d{4}$/.test(state.form.birth)) return false;
+    var y = parseInt(state.form.birth, 10);
+    var cur = new Date().getFullYear();
+    return y >= 1930 && y <= cur - 3;
+  }
+  function validGender() { return state.form.gender === "male" || state.form.gender === "female"; }
+  function genderLabel() {
+    if (state.form.gender === "male") return "남성";
+    if (state.form.gender === "female") return "여성";
+    return "";
+  }
   function effectiveEmail() {
     var raw = state.form.emailRaw.trim();
     if (raw.indexOf("@") >= 0) return raw;
@@ -309,20 +397,19 @@
     return "";
   }
 
-  /* ── PAGE 1 · 메인 ────────────────────────────────────────────── */
+  /* ── PAGE 1 · 메인 (사진 없는 디자인 카드) ────────────────────── */
   function renderHome() {
     var grid = $("#subjectGrid");
     grid.innerHTML = SUBJECTS.map(function (s, i) {
-      return '<button class="card" type="button" data-subject="' + s.slug + '" style="animation-delay:' + (i * 30) + 'ms" aria-label="' + esc(s.name) + ' 무료체험 시간 보기">' +
-        '<span class="card-media">' +
-          '<img src="' + s.img + '" alt="' + esc(s.alt) + '" width="1200" height="900" loading="' + (i < 4 ? "eager" : "lazy") + '" decoding="async">' +
+      return '<button class="card" type="button" data-subject="' + s.slug + '" style="animation-delay:' + (i * 26) + 'ms" aria-label="' + esc(s.name) + ' 무료체험 시간 보기">' +
+        '<span class="card-top">' +
+          '<span class="card-emblem" aria-hidden="true">' + (ICONS[s.slug] || "") + '</span>' +
           '<span class="card-badge"><i aria-hidden="true"></i>예약 가능</span>' +
         '</span>' +
-        '<span class="card-body">' +
-          '<span class="card-title"><span class="card-name">' + esc(s.name) + '</span>' +
-          '<span class="card-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span></span>' +
-          '<span class="card-line">' + esc(s.tagline) + '</span>' +
-        '</span>' +
+        '<span class="card-en">' + esc(s.en) + '</span>' +
+        '<span class="card-name">' + esc(s.name) + '</span>' +
+        '<span class="card-line">' + esc(s.tagline) + '</span>' +
+        '<span class="card-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span>' +
       '</button>';
     }).join("");
   }
@@ -360,7 +447,6 @@
   function renderBook(slug) {
     state.view = "book";
     state.subject = slug;
-    state.calView = false;
     resetForNewSubject();
 
     $("#view-home").hidden = true;
@@ -390,16 +476,19 @@
     window.scrollTo(0, savedHomeScroll || 0);
   }
 
-  /* ── PAGE 2 · 과목 상세 ───────────────────────────────────────── */
+  /* ── PAGE 2 · 과목 상세 (블로그 배너 + 핵심 포인트 3) ─────────── */
   function renderSubject() {
     var s = bySlug(state.subject);
     document.title = s.name + " 무료체험 예약 · 몽크실용음악학원";
     var img = $("#bannerImg");
     img.src = s.img;
     img.alt = s.alt;
+    var media = $("#bannerMedia");
+    media.classList.toggle("wide", !!s.admission);
     $("#bannerEn").textContent = pad(SUBJECTS.indexOf(s) + 1) + " · " + s.en;
     $("#bannerName").textContent = s.name;
     $("#bannerCourse").textContent = s.banner;
+    renderKeyPoints(s);
     var banner = $("#banner");
     banner.style.animation = "none";
     void banner.offsetWidth;
@@ -411,6 +500,15 @@
     renderSlots();
     renderCta();
     renderSheetContext();
+  }
+
+  function renderKeyPoints(s) {
+    var box = $("#keyPoints");
+    box.innerHTML = (s.points || []).map(function (p, i) {
+      return '<li class="kpoint" style="animation-delay:' + (i * 60) + 'ms">' +
+        '<span class="kp-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg></span>' +
+        '<span class="kp-txt">' + esc(p) + '</span></li>';
+    }).join("");
   }
 
   function renderChips() {
@@ -450,38 +548,19 @@
       '<span class="quick-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span>';
   }
 
+  /* 날짜: 내일부터 14일 중 일요일·공휴일만 뺀 2주 스트립 (달력 뷰 없음) */
   function renderDates() {
     var s = bySlug(state.subject);
-    var dates = windowDates();
+    var dates = stripDates();
     var strip = $("#dateStrip");
-    var cal = $("#dateCal");
-    strip.hidden = state.calView;
-    cal.hidden = !state.calView;
-    $("#calToggle").setAttribute("aria-pressed", state.calView ? "true" : "false");
-    $("#calToggle").textContent = state.calView ? "날짜로 보기" : "달력 보기";
-
     strip.innerHTML = dates.map(function (d) {
       var k = keyOf(d), open = openTimes(s, k).length > 0, isTmr = dayDiff(k) === 1;
-      var dwCls = "dw" + (d.getDay() === 0 ? " sun" : "") + (isTmr ? " tmr" : "");
+      var dwCls = "dw" + (isTmr ? " tmr" : "");
       var dwTxt = isTmr ? "내일" : DOW[d.getDay()];
       return '<button class="date-btn" type="button" data-date="' + k + '" aria-pressed="' + (k === state.date) + '" ' + (open ? "" : "disabled") +
         ' aria-label="' + esc(fmtLong(k) + (open ? " 예약가능" : " 예약가능 없음")) + '">' +
         '<span class="' + dwCls + '">' + dwTxt + '</span><span class="dn">' + d.getDate() + '</span><span class="dot" aria-hidden="true"></span></button>';
     }).join("");
-
-    var startDow = dates[0].getDay();
-    var html = ["일", "월", "화", "수", "목", "금", "토"].map(function (x) {
-      return '<span class="cal-dow" aria-hidden="true">' + x + '</span>';
-    }).join("");
-    for (var p = 0; p < startDow; p++) html += '<span class="cal-pad" aria-hidden="true"></span>';
-    dates.forEach(function (d) {
-      var k = keyOf(d), open = openTimes(s, k).length > 0, isTmr = dayDiff(k) === 1;
-      html += '<button class="cal-day" type="button" data-date="' + k + '" aria-pressed="' + (k === state.date) + '" ' + (open ? "" : "disabled") +
-        ' aria-label="' + esc(fmtLong(k) + (isTmr ? " 내일" : "") + (open ? " 예약가능" : " 예약가능 없음")) + '">' +
-        '<span class="cd">' + d.getDate() + '</span>' + (open ? '<i aria-hidden="true"></i>' : '') +
-        (isTmr ? '<span class="tmr-dot" aria-hidden="true"></span>' : '') + '</button>';
-    });
-    cal.innerHTML = html;
   }
 
   function renderSlots() {
@@ -541,7 +620,7 @@
     if (!s || !state.date || !state.time) return;
     state.doneBooking = null;
     state.submitting = false;
-    state.step = typeof startStep === "number" ? Math.max(0, Math.min(4, startStep)) : 0;
+    state.step = typeof startStep === "number" ? Math.max(0, Math.min(LAST_STEP, startStep)) : 0;
     hideSuccess();
     $("#submitBtn").classList.remove("loading");
 
@@ -558,6 +637,7 @@
   function closeSheet() {
     if (!isSheetOpen()) return;
     var wasDone = !!state.doneBooking;
+    clearTimeout(autoTimer);
     $("#sheet").classList.remove("on");
     $("#sheet").setAttribute("aria-hidden", "true");
     if (!isLookupOpen()) {
@@ -586,7 +666,7 @@
     if (conf) conf.innerHTML = "";
   }
 
-  /* ── 시트 스텝 UI ─────────────────────────────────────────────── */
+  /* ── 시트 스텝 UI (7단계) ─────────────────────────────────────── */
   function renderSheetContext() {
     var s = bySlug(state.subject);
     if (!s) return;
@@ -611,8 +691,9 @@
     back.disabled = !showBack;
 
     renderSheetContext();
-    if (step === 3) updatePurposeUI();
-    if (step === 4) renderReview();
+    if (step === 3) updateGenderUI();
+    if (step === 4) updatePurposeUI();
+    if (step === LAST_STEP) renderReview();
     syncStepButtons();
 
     if (scrollBody) {
@@ -623,7 +704,8 @@
 
   function goStep(n) {
     if (state.doneBooking) return;
-    state.step = Math.max(0, Math.min(4, n));
+    clearTimeout(autoTimer);
+    state.step = Math.max(0, Math.min(LAST_STEP, n));
     applyStepUI(true);
     setTimeout(function () { focusStep(state.step); }, 340);
   }
@@ -633,19 +715,21 @@
     var el = null;
     if (step === 0) el = $("#inName");
     else if (step === 1) el = $("#inPhone");
-    else if (step === 2) el = $("#inEmail");
-    else if (step === 3 && state.form.purposeKey === "custom") el = $("#inCustom");
+    else if (step === 2) el = $("#inBirth");
+    else if (step === 4 && state.form.purposeKey === "custom") el = $("#inCustom");
+    else if (step === 5) el = $("#inEmail");
     if (el) { try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } }
   }
 
   function syncStepButtons() {
     $("#next1").disabled = !validName();
     $("#next2").disabled = !validPhone();
-    $("#next3").disabled = !validEmail();
+    $("#next3").disabled = !validBirth();
     var isCustom = state.form.purposeKey === "custom";
     var foot4 = $("#foot4");
     if (foot4) foot4.hidden = !isCustom;
     $("#next4").disabled = !(isCustom && state.form.custom.trim().length >= 1);
+    $("#next5").disabled = !validEmail();
     $("#submitBtn").disabled = state.submitting;
     syncEmailUI();
   }
@@ -667,7 +751,22 @@
     $("#inEmail").placeholder = (state.form.domain && !raw) ? "아이디를 입력하세요" : "monk";
   }
 
-  /* ── 목적 · 최종 확인 ─────────────────────────────────────────── */
+  /* ── 성별 · 목적 · 최종 확인 ──────────────────────────────────── */
+  function updateGenderUI() {
+    $$(".gender-btn").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-gender") === state.form.gender ? "true" : "false");
+    });
+  }
+  function pickGender(g) {
+    if (!g) return;
+    state.form.gender = g;
+    updateGenderUI();
+    clearTimeout(autoTimer);
+    autoTimer = setTimeout(function () {
+      if (isSheetOpen() && !state.doneBooking && state.step === 3 && state.form.gender === g) goStep(4);
+    }, 150);
+  }
+
   function updatePurposeUI() {
     $$(".purpose-btn").forEach(function (b) {
       b.setAttribute("aria-pressed", b.getAttribute("data-purpose") === state.form.purposeKey ? "true" : "false");
@@ -690,8 +789,10 @@
         '<small>' + esc(s.name) + ' · ' + esc(s.slotSub) + '</small></div><span class="review-badge">무료체험</span></div>' +
       row(0, "성함", esc(state.form.name.trim()) || "—") +
       row(1, "연락처", esc(state.form.phone) || "—") +
-      row(2, "이메일", esc(effectiveEmail()) || "—") +
-      row(3, "목적", esc(purposeLabel()) || "—");
+      row(2, "출생연도", state.form.birth ? esc(state.form.birth) + "년생" : "—") +
+      row(3, "성별", esc(genderLabel()) || "—") +
+      row(4, "목적", esc(purposeLabel()) || "—") +
+      row(5, "이메일", esc(effectiveEmail()) || "—");
   }
 
   /* ── 신청 완료 ────────────────────────────────────────────────── */
@@ -704,8 +805,10 @@
     if (state.submitting || state.doneBooking) return;
     if (!validName()) { goStep(0); return; }
     if (!validPhone()) { goStep(1); return; }
-    if (!validEmail()) { goStep(2); return; }
-    if (!validPurpose()) { goStep(3); return; }
+    if (!validBirth()) { goStep(2); return; }
+    if (!validGender()) { goStep(3); return; }
+    if (!validPurpose()) { goStep(4); return; }
+    if (!validEmail()) { goStep(5); return; }
     state.submitting = true;
     var btn = $("#submitBtn");
     btn.classList.add("loading");
@@ -718,6 +821,7 @@
       id: nextBookingId(state.date),
       subject: state.subject, date: state.date, time: state.time,
       name: state.form.name.trim(), phone: state.form.phone, phoneDigits: phoneDigits(),
+      birthYear: state.form.birth, gender: state.form.gender, genderLabel: genderLabel(),
       email: effectiveEmail(), purposeLabel: purposeLabel(), canceled: false, created: Date.now()
     };
     store.userBookings.push(booking);
@@ -756,16 +860,16 @@
     var q = encodeURIComponent("몽크실용음악학원");
     var naver = "https://map.naver.com/p/search/" + q;
     var kakao = "https://map.kakao.com/link/search/" + q;
+    var rows = passRow("신청자", esc(b.name) + " · " + esc(b.phone));
+    if (b.birthYear) rows += passRow("출생연도·성별", esc(b.birthYear) + "년생 · " + esc(b.genderLabel || ""));
+    rows += passRow("확정 안내", esc(b.email));
+    rows += passRow("목적", esc(b.purposeLabel));
     $("#successPass").innerHTML =
       '<div class="pass">' +
         '<div class="pass-top"><span class="l">MONK TRIAL PASS</span><span class="no">' + esc(b.id) + '</span></div>' +
         '<div class="pass-when"><b>' + esc((d.getMonth() + 1) + "월 " + d.getDate() + "일 (" + DOW[d.getDay()] + ") " + b.time) + '</b>' +
           '<span>' + esc(s.name) + (s.admission ? " · 입시상담" : " · 30분") + '</span></div>' +
-        '<div class="pass-rows">' +
-          passRow("신청자", esc(b.name) + " · " + esc(b.phone)) +
-          passRow("확정 안내", esc(b.email)) +
-          passRow("목적", esc(b.purposeLabel)) +
-        '</div>' +
+        '<div class="pass-rows">' + rows + '</div>' +
         '<div class="pass-map">' +
           '<b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.4"/></svg>오시는 길</b>' +
           '<p>경기 용인시 수지구 현암로 111<br>진성프라자 5·6층 (죽전동)</p>' +
@@ -807,16 +911,17 @@
   function resetForm() {
     state.form = blankForm();
     state.submitting = false;
-    var fields = ["#inName", "#inPhone", "#inEmail", "#inCustom"];
+    var fields = ["#inName", "#inPhone", "#inBirth", "#inEmail", "#inCustom"];
     fields.forEach(function (sel) {
       var el = $(sel);
       if (el) { el.value = ""; el.classList.remove("bad"); }
     });
-    ["#errName", "#errPhone", "#errEmail", "#errCustom"].forEach(function (sel) {
+    ["#errName", "#errPhone", "#errBirth", "#errEmail", "#errCustom"].forEach(function (sel) {
       var el = $(sel); if (el) el.classList.remove("show");
     });
-    $("#purposeCustom").classList.remove("show");
+    $$(".gender-btn").forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
     $$(".purpose-btn").forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
+    $("#purposeCustom").classList.remove("show");
     syncEmailUI();
     syncStepButtons();
   }
@@ -989,12 +1094,12 @@
       }
       var dbtn = e.target.closest(".date-btn");
       if (dbtn && !dbtn.disabled) { chooseDate(dbtn.getAttribute("data-date")); return; }
-      var cbtn = e.target.closest(".cal-day");
-      if (cbtn && !cbtn.disabled) { chooseDate(cbtn.getAttribute("data-date")); return; }
       var slot = e.target.closest(".slot.open");
       if (slot) { pickSlot(slot.getAttribute("data-time")); return; }
       var dom = e.target.closest(".domain-chip");
       if (dom) { pickDomain(dom.getAttribute("data-domain")); return; }
+      var gb = e.target.closest(".gender-btn");
+      if (gb) { pickGender(gb.getAttribute("data-gender")); return; }
       var pb = e.target.closest(".purpose-btn");
       if (pb) { pickPurpose(pb.getAttribute("data-purpose")); return; }
     });
@@ -1003,12 +1108,6 @@
     $("#lookupHome").addEventListener("click", function () { openLookup(null, false); });
     $("#lookupBook").addEventListener("click", function () { openLookup(null, false); });
     $("#lookupClose").addEventListener("click", closeLookup);
-
-    /* 날짜 · 달력 토글 */
-    $("#calToggle").addEventListener("click", function () {
-      state.calView = !state.calView;
-      renderDates();
-    });
 
     /* 빠른 추천 */
     $("#quickBtn").addEventListener("click", function () {
@@ -1038,7 +1137,7 @@
     });
     $("#next1").addEventListener("click", function () { if (validName()) goStep(1); });
     $("#next2").addEventListener("click", function () { if (validPhone()) goStep(2); });
-    $("#next3").addEventListener("click", function () { if (validEmail()) goStep(3); });
+    $("#next3").addEventListener("click", function () { if (validBirth()) goStep(3); });
     $("#next4").addEventListener("click", function () {
       if (state.form.purposeKey === "custom" && state.form.custom.trim().length < 1) {
         var inp = $("#inCustom"), err = $("#errCustom");
@@ -1046,8 +1145,9 @@
         inp.focus();
         return;
       }
-      goStep(4);
+      goStep(5);
     });
+    $("#next5").addEventListener("click", function () { if (validEmail()) goStep(6); });
     $("#submitBtn").addEventListener("click", submitBooking);
     $("#successClose").addEventListener("click", closeSheet);
     $("#successLookup").addEventListener("click", function () {
@@ -1059,7 +1159,7 @@
     });
 
     /* 입력 */
-    var inName = $("#inName"), inPhone = $("#inPhone"), inEmail = $("#inEmail"), inCustom = $("#inCustom");
+    var inName = $("#inName"), inPhone = $("#inPhone"), inBirth = $("#inBirth"), inEmail = $("#inEmail"), inCustom = $("#inCustom");
     inName.addEventListener("input", function () {
       state.form.name = inName.value;
       var v = inName.value.trim();
@@ -1083,6 +1183,18 @@
     inPhone.addEventListener("keydown", function (e) {
       if (e.key === "Enter" && validPhone()) { e.preventDefault(); goStep(2); }
     });
+    inBirth.addEventListener("input", function () {
+      var digits = inBirth.value.replace(/\D/g, "").slice(0, 4);
+      if (inBirth.value !== digits) inBirth.value = digits;
+      state.form.birth = digits;
+      var bad = digits.length === 4 && !validBirth();
+      inBirth.classList.toggle("bad", bad);
+      $("#errBirth").classList.toggle("show", bad);
+      syncStepButtons();
+    });
+    inBirth.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && validBirth()) { e.preventDefault(); goStep(3); }
+    });
     inEmail.addEventListener("input", function () {
       state.form.emailRaw = inEmail.value;
       if (inEmail.value.indexOf("@") >= 0) state.form.domain = "";
@@ -1093,7 +1205,7 @@
       syncStepButtons();
     });
     inEmail.addEventListener("keydown", function (e) {
-      if (e.key === "Enter" && validEmail()) { e.preventDefault(); goStep(3); }
+      if (e.key === "Enter" && validEmail()) { e.preventDefault(); goStep(6); }
     });
     inCustom.addEventListener("input", function () {
       state.form.custom = inCustom.value;
@@ -1102,7 +1214,7 @@
       syncStepButtons();
     });
     inCustom.addEventListener("keydown", function (e) {
-      if (e.key === "Enter" && state.form.custom.trim().length >= 1) { e.preventDefault(); goStep(4); }
+      if (e.key === "Enter" && state.form.custom.trim().length >= 1) { e.preventDefault(); goStep(5); }
     });
 
     /* 예약조회 결과 액션 */
@@ -1210,9 +1322,10 @@
     if (!key) return;
     state.form.purposeKey = key;
     updatePurposeUI();
+    clearTimeout(autoTimer);
     if (key !== "custom") {
-      setTimeout(function () {
-        if (state.form.purposeKey === key && isSheetOpen() && !state.doneBooking) goStep(4);
+      autoTimer = setTimeout(function () {
+        if (state.form.purposeKey === key && isSheetOpen() && !state.doneBooking && state.step === 4) goStep(5);
       }, 150);
     } else {
       setTimeout(function () { try { $("#inCustom").focus({ preventScroll: true }); } catch (e) {} }, 50);
