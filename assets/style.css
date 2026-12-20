@@ -313,6 +313,44 @@ a{color:inherit}
 }
 .kp-ico svg{width:10px;height:10px}
 
+.cur-link{
+  margin-top:10px;display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 11px;border-radius:999px;
+  background:var(--purple-soft);border:1px solid var(--purple-line);color:var(--purple-ink);
+  font-size:11.5px;font-weight:800;letter-spacing:-.02em;
+  transition:background .15s,border-color .15s,transform .12s;
+}
+.cur-link:hover{background:#e9e4fb;border-color:var(--purple)}
+.cur-link:active{transform:scale(.97)}
+.cur-link svg{width:12px;height:12px;flex:none}
+
+/* 몽크 커리큘럼 — 과목별 블로그 클래스 소개 */
+.cur-card{
+  background:var(--paper);border:1px solid var(--line);border-radius:22px;
+  box-shadow:var(--shadow);padding:16px 15px 15px;scroll-margin-top:68px;
+}
+@media (min-width:900px){ .cur-card{padding:20px 20px 18px} }
+.cur-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.cur-head h2{margin-top:3px;font-size:18px;font-weight:800;letter-spacing:-.04em;color:var(--ink);line-height:1.25}
+.cur-sub{margin-top:4px;font-size:11.5px;font-weight:700;color:var(--soft);letter-spacing:-.01em;line-height:1.5;word-break:keep-all}
+.cur-grid{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:13px 0 0;padding:0}
+@media (min-width:640px){ .cur-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px} }
+.cur-item{
+  display:flex;flex-direction:column;gap:2px;padding:10px 11px 11px;border-radius:14px;
+  background:var(--bg);border:1px solid var(--line);min-width:0;
+  animation:fadeUp .28s both;
+}
+.cur-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.cur-no{font-family:var(--serif);font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--purple)}
+.cur-en{font-family:var(--serif);font-size:8.5px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cur-ko{margin-top:2px;font-size:13px;font-weight:800;letter-spacing:-.035em;color:var(--ink);line-height:1.3;word-break:keep-all}
+.cur-desc{font-size:10.5px;font-weight:600;color:var(--soft);line-height:1.45;letter-spacing:-.01em;word-break:keep-all}
+.cur-note{
+  margin-top:11px;padding:9px 11px;border-radius:12px;
+  background:var(--mint);border:1px solid var(--mint-line);color:#166b3b;
+  font-size:11.5px;font-weight:800;letter-spacing:-.02em;line-height:1.5;word-break:keep-all;
+}
+.cur-note[hidden]{display:none}
+
 /* 과목 전환 칩 */
 .chip-strip{
   display:flex;gap:7px;overflow-x:auto;padding:13px 2px 5px;margin:0 -2px;
@@ -458,6 +496,8 @@ a{color:inherit}
 .perk b{display:block;font-size:12px;font-weight:800;letter-spacing:-.03em;color:var(--ink);line-height:1.3}
 .perk span{display:block;margin-top:2px;font-size:10.5px;font-weight:600;color:var(--soft);line-height:1.45;word-break:keep-all}
 .book-foot{margin-top:16px;text-align:center;font-size:10.5px;font-weight:600;color:var(--muted);line-height:1.7}
+.book-foot p{margin:0}
+.book-foot-academy{font-size:10.5px;font-weight:700;color:var(--soft);line-height:1.6;margin-bottom:3px;word-break:keep-all}
 .book-foot a{color:var(--purple-ink);font-weight:800;text-decoration:none}
 
 /* 하단 고정 CTA */

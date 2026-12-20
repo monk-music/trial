@@ -78,101 +78,224 @@
     {
       slug: "vocal", name: "보컬(남)", en: "VOCAL · MALE", img: "assets/img/vocal.jpg",
       alt: "보컬(남) VOCAL 과목 배너",
-      tagline: "남성 전담 강사와 발성·톤·음정까지",
-      banner: "1:1 맞춤 30분 무료체험 · 취미 정규 30분 / 고급 60분 · 키즈~성인",
-      desc: "남성 보컬 전담 강사가 30분 동안 발성·톤·음정을 직접 들어드려요.",
+      tagline: "남성 보컬 전담 강사와 호흡·발성부터",
+      banner: "1:1 맞춤 30분 무료체험 · 호흡·발성 → 고음발성 → 퍼포먼스 → 녹음 · 취미 정규 30분 / 고급 60분",
+      desc: "남성 보컬 전담 강사가 호흡·발성의 이해부터 고음발성·퍼포먼스·녹음 모니터링까지 1:1로 지도해요.",
       slotSub: "30분 1:1 무료체험",
-      points: ["1:1 남성 보컬 전담 레슨", "기초 발성·호흡·음정 교정", "레슨룸 녹음으로 내 소리 확인"]
+      points: ["남성 보컬 전담 강사 1:1 레슨", "호흡·발성 → 고음발성 → 퍼포먼스", "전 수업룸 녹음 모니터링 · 보이스 클리닉"],
+      curTitle: "보컬 커리큘럼",
+      curSub: "1:1 레슨 → 호흡·발성 → 퍼포먼스 → 고음발성 → 녹음 → 보이스 클리닉",
+      curNote: "몽크는 모든 수업룸에서 녹음수업이 가능해요. 녹음 모니터링으로 잘못된 습관과 보완할 부분을 명확히 짚고, 보이스 클리닉으로 고쳐 나가요.",
+      cur: [
+        { en: "Lesson", ko: "1:1 레슨", desc: "체계적인 개인레슨" },
+        { en: "Technic", ko: "호흡·발성", desc: "호흡·발성의 이해" },
+        { en: "Performance", ko: "퍼포먼스", desc: "테크닉을 적용" },
+        { en: "Technic", ko: "고음발성", desc: "편안한 고음발성" },
+        { en: "Recording", ko: "녹음수업", desc: "디테일한 모니터링" },
+        { en: "Voice Clinic", ko: "보이스 클리닉", desc: "잘못된 버릇 진단" }
+      ]
     },
     {
       slug: "vocal-f", name: "보컬(여)", en: "VOCAL · FEMALE", img: "assets/img/vocal-f.jpg",
       alt: "보컬(여) VOCAL 과목 배너",
-      tagline: "여성 전담 강사와 호흡·발성 습관부터",
-      banner: "1:1 맞춤 30분 무료체험 · 취미 정규 30분 / 고급 60분 · 키즈~성인",
-      desc: "여성 보컬 전담 강사가 호흡과 발성 습관부터 편하게 봐드려요.",
+      tagline: "여성 보컬 전담 강사와 호흡·발성 습관부터",
+      banner: "1:1 맞춤 30분 무료체험 · 호흡·발성 → 고음발성 → 퍼포먼스 → 녹음 · 취미 정규 30분 / 고급 60분",
+      desc: "여성 보컬 전담 강사가 호흡·발성의 이해부터 고음발성·퍼포먼스·녹음 모니터링까지 1:1로 지도해요.",
       slotSub: "30분 1:1 무료체험",
-      points: ["1:1 여성 보컬 전담 레슨", "호흡·발성 습관부터 차근차근", "레슨룸 녹음으로 내 소리 확인"]
+      points: ["여성 보컬 전담 강사 1:1 레슨", "호흡·발성 → 고음발성 → 퍼포먼스", "전 수업룸 녹음 모니터링 · 보이스 클리닉"],
+      curTitle: "보컬 커리큘럼",
+      curSub: "1:1 레슨 → 호흡·발성 → 퍼포먼스 → 고음발성 → 녹음 → 보이스 클리닉",
+      curNote: "몽크는 모든 수업룸에서 녹음수업이 가능해요. 녹음 모니터링으로 잘못된 습관과 보완할 부분을 명확히 짚고, 보이스 클리닉으로 고쳐 나가요.",
+      cur: [
+        { en: "Lesson", ko: "1:1 레슨", desc: "체계적인 개인레슨" },
+        { en: "Technic", ko: "호흡·발성", desc: "호흡·발성의 이해" },
+        { en: "Performance", ko: "퍼포먼스", desc: "테크닉을 적용" },
+        { en: "Technic", ko: "고음발성", desc: "편안한 고음발성" },
+        { en: "Recording", ko: "녹음수업", desc: "디테일한 모니터링" },
+        { en: "Voice Clinic", ko: "보이스 클리닉", desc: "잘못된 버릇 진단" }
+      ]
     },
     {
       slug: "jazz-piano", name: "재즈피아노", en: "JAZZ PIANO", img: "assets/img/jazz-piano.jpg",
       alt: "재즈피아노 JAZZ PIANO 과목 배너",
-      tagline: "코드·즉흥연주, 손끝부터 편하게",
-      banner: "1:1 맞춤 30분 무료체험 · 취미 정규 30분 / 고급 60분 · 키즈~성인",
-      desc: "재즈피아노 코드와 즉흥연주를 손끝부터 천천히 짚어 드려요.",
+      tagline: "바이엘 NO, 코드 반주법부터 즉흥연주까지",
+      banner: "1:1 맞춤 30분 무료체험 · 바이엘 NO, 코드 반주법부터 · 취미 정규 30분 / 고급 60분",
+      desc: "바이엘 대신 좋아하는 곡의 코드 반주법부터 시작해 화성학·카피·즉흥연주까지 1:1로 이어가요.",
       slotSub: "30분 1:1 무료체험",
-      points: ["1:1 개인레슨 · 취미 30분 / 고급 60분", "코드·보이싱·즉흥연주 기초", "365일 연습실 OPEN · 레슨룸 녹음"]
+      points: ["바이엘 NO — 코드 반주법부터", "화성학 기반 반주법 · 카피·애드립", "피아노 전공 강사 1:1 · 전 레슨룸 녹음"],
+      curTitle: "재즈피아노 커리큘럼",
+      curSub: "테크닉 → 리딩 → 반주법 → 카피 → 즉흥연주 → 녹음",
+      curNote: "어렸을 때 배운 바이엘로 돌아가지 않아요. 좋아하는 음악의 코드 반주법을 먼저 배우며 멜로디·양손 분리·즉흥 솔로까지 자연스럽게 이어갑니다.",
+      cur: [
+        { en: "Lesson", ko: "테크닉 1:1 레슨", desc: "악기의 기본부터 다양한 테크닉" },
+        { en: "Reading", ko: "리딩", desc: "음표·쉼표, 악보 보는 법" },
+        { en: "Chord", ko: "반주법", desc: "화성학을 통한 반주법 수업" },
+        { en: "Cover", ko: "카피수업", desc: "곡 카피를 통한 실력 향상" },
+        { en: "Improvisation", ko: "즉흥연주", desc: "애드립·솔로 즉흥연주 실력 향상" },
+        { en: "Recording", ko: "녹음수업", desc: "디테일한 모니터링으로 실력 향상" }
+      ]
     },
     {
       slug: "guitar", name: "기타", en: "GUITAR", img: "assets/img/guitar.jpg",
       alt: "기타 GUITAR 과목 배너",
-      tagline: "어쿠스틱·일렉, 첫 코드까지 30분",
-      banner: "1:1 맞춤 30분 무료체험 · 취미 정규 30분 / 고급 60분 · 키즈~성인",
-      desc: "어쿠스틱과 일렉기타 모두 가능해요. 30분 안에 첫 코드를 잡아 봐요.",
+      tagline: "코드 암기 NO, 주법·리듬으로 실용 연주",
+      banner: "1:1 맞춤 30분 무료체험 · 어쿠스틱·일렉·클래식 · 키즈~성인 · 취미 정규 30분 / 고급 60분",
+      desc: "어쿠스틱·일렉·클래식 모두 가능해요. 모든 코드를 외우지 않아도 주법과 리듬변형으로 실용적으로 연주해요.",
       slotSub: "30분 1:1 무료체험",
-      points: ["어쿠스틱·일렉 1:1 개인레슨", "첫 코드부터 리듬·스트로크까지", "악기 대여 가능 · 빈손으로 OK"]
+      points: ["어쿠스틱·일렉·클래식 · 키즈~성인", "코드 암기 NO — 주법·리듬변형으로 연주", "악기 없어도 OK — 학원 비치 기타로 수업"],
+      curTitle: "기타 커리큘럼",
+      curSub: "테크닉 → 리딩 → 반주법 → 카피 → 즉흥연주 → 녹음",
+      curNote: "기타가 없어도 학원에 비치된 악기로 수업과 연습이 모두 가능해요. 어쿠스틱·일렉·클래식 모두 키즈부터 성인까지 1:1로 배울 수 있어요.",
+      cur: [
+        { en: "Lesson", ko: "테크닉 1:1 레슨", desc: "악기의 기본부터 다양한 테크닉" },
+        { en: "Reading", ko: "리딩", desc: "음표·쉼표, 악보 보는 법" },
+        { en: "Chord", ko: "반주법", desc: "화성학을 통한 반주법 수업" },
+        { en: "Cover", ko: "카피수업", desc: "곡 카피를 통한 실력 향상" },
+        { en: "Improvisation", ko: "즉흥연주", desc: "애드립·솔로 즉흥연주 실력 향상" },
+        { en: "Recording", ko: "녹음수업", desc: "디테일한 모니터링으로 실력 향상" }
+      ]
     },
     {
       slug: "bass", name: "베이스", en: "BASS", img: "assets/img/bass.jpg",
       alt: "베이스 BASS 과목 배너",
-      tagline: "리듬과 그루브의 중심, 베이스",
-      banner: "1:1 맞춤 30분 무료체험 · 취미 정규 30분 / 고급 60분 · 키즈~성인",
-      desc: "리듬과 그루브를 중심으로 베이스의 기본기를 느껴 봐요.",
+      tagline: "리듬·그루브의 중심, 카피부터 즉흥연주까지",
+      banner: "1:1 맞춤 30분 무료체험 · 테크닉 → 리딩 → 반주법 → 카피 → 즉흥연주 → 녹음 · 주 1회(월 4회)",
+      desc: "베이스 전공 강사와 주 1회(월 4회) 1:1 레슨 — 화성학 기반 반주법부터 카피·즉흥연주까지 단계별로 배워요.",
       slotSub: "30분 1:1 무료체험",
-      points: ["1:1 개인레슨 · 취미 30분 / 고급 60분", "리듬·그루브의 중심 잡기", "악기 대여 가능 · 매주 앙상블 수업"]
+      points: ["베이스 전공 강사 1:1 (주 1회·월 4회)", "화성학 반주법 → 카피 → 즉흥연주", "악기 대여 가능 · 매주 앙상블 수업"],
+      curTitle: "베이스 커리큘럼",
+      curSub: "테크닉 → 리딩 → 반주법 → 카피 → 즉흥연주 → 녹음",
+      curNote: "베이스 전공 강사가 악기의 기본 테크닉부터 리딩·반주법·카피·즉흥연주·녹음까지 1:1로 지도해요. 매주 앙상블 수업으로 합주 경험도 쌓아요.",
+      cur: [
+        { en: "Lesson", ko: "테크닉 1:1 레슨", desc: "악기의 기본부터 다양한 테크닉" },
+        { en: "Reading", ko: "리딩", desc: "음표·쉼표, 악보 보는 법" },
+        { en: "Chord", ko: "반주법", desc: "화성학을 통한 반주법 수업" },
+        { en: "Cover", ko: "카피수업", desc: "곡 카피를 통한 실력 향상" },
+        { en: "Improvisation", ko: "즉흥연주", desc: "애드립·솔로 즉흥연주 실력 향상" },
+        { en: "Recording", ko: "녹음수업", desc: "디테일한 모니터링으로 실력 향상" }
+      ]
     },
     {
       slug: "drum", name: "드럼", en: "DRUM", img: "assets/img/drum.jpg",
       alt: "드럼 DRUM 과목 배너",
-      tagline: "방음 부스에서 스틱 잡는 법부터",
-      banner: "1:1 맞춤 30분 무료체험 · 취미 정규 30분 / 고급 60분 · 키즈~성인",
-      desc: "방음 부스에서 스틱 잡는 법부터 30분이면 한 곡을 쳐 봐요.",
+      tagline: "방음 레슨실에서 스틱부터 필인·솔로까지",
+      banner: "1:1 맞춤 30분 무료체험 · 방음 레슨실 · 취미 정규 30분 / 고급 60분 · 주 1회(월 4회)",
+      desc: "방음 레슨실에서 드럼 전공 강사가 리듬이론·필인·솔로·녹음까지 1:1로 지도해요.",
       slotSub: "30분 1:1 무료체험",
-      points: ["방음 부스에서 1:1 개인레슨", "스틱 잡는 법부터 한 곡 완주까지", "악기·드럼 준비 완료 · 빈손으로 OK"]
+      points: ["드럼 전공 강사 1:1 (주 1회·월 4회)", "테크닉 → 리딩 → 리듬이론 → 카피 → 필인·솔로 → 녹음", "1·2호점 드럼 11대 · 방음 레슨실"],
+      curTitle: "드럼 커리큘럼",
+      curSub: "테크닉 → 리딩 → 반주법 → 카피 → 즉흥연주 → 녹음",
+      curNote: "드럼 전공 강사가 주 1회(월 4회) 1:1로 지도해요. 1·2호점에 드럼이 11대 준비되어 있고, 방음 레슨실과 365일 연습실에서 자유롭게 연습할 수 있어요.",
+      cur: [
+        { en: "Lesson", ko: "테크닉 1:1 레슨", desc: "악기의 기본부터 다양한 테크닉" },
+        { en: "Reading", ko: "리딩", desc: "음표·쉼표, 악보 보는 법" },
+        { en: "Chord", ko: "반주법", desc: "리듬이론을 통한 반주법 수업" },
+        { en: "Cover", ko: "카피수업", desc: "곡 카피를 통한 실력 향상" },
+        { en: "Improvisation", ko: "즉흥연주", desc: "필인·솔로 등 즉흥연주 실력 향상" },
+        { en: "Recording", ko: "녹음수업", desc: "디테일한 모니터링으로 실력 향상" }
+      ]
     },
     {
       slug: "saxophone", name: "색소폰", en: "SAXOPHONE", img: "assets/img/saxophone.jpg",
       alt: "색소폰 SAXOPHONE 과목 배너",
-      tagline: "재즈의 목소리, 색소폰 체험",
-      banner: "1:1 맞춤 30분 무료체험 · 취미 정규 30분 / 고급 60분 · 키즈~성인",
-      desc: "색소폰의 음색과 기본 주법을 강사와 함께 직접 체험해 봐요.",
+      tagline: "색소폰 무료체험 30분 · 취미부터 입시까지",
+      banner: "1:1 맞춤 30분 무료체험 · 입시반(예고·예대) · 취미 정규 30분 / 고급 60분",
+      desc: "강사님과 1:1 무료체험 30분 — 적성과 수업 방식을 먼저 체크해 보고 등록은 자유롭게 결정하세요.",
       slotSub: "30분 1:1 무료체험",
-      points: ["1:1 개인레슨 · 취미 30분 / 고급 60분", "기초 주법·음색·호흡부터", "악기 대여 가능 · 입시·오디션 맞춤"]
+      points: ["강사님과 1:1 무료체험수업 30분", "등록 전 적성·수업 방식 체크 → 등록 자유", "취미반 · 입시반(예고·예대 지망)"],
+      curTitle: "색소폰 체험·수업 안내",
+      curSub: "무료체험 30분 1:1 → 적성·수업 방식 체크 → 등록은 자유롭게",
+      curTag: "체험 안내",
+      curNote: "무료체험수업은 등록 전 적성에 맞는지, 수업이 어떻게 진행되는지 체크해 보는 30분 1:1 수업이에요. 입시반은 예고·예대 전공을 꿈꾸는 학생을 위한 과정이에요.",
+      cur: [
+        { en: "Trial", ko: "무료체험수업", desc: "강사님과 1:1 체험수업 30분" },
+        { en: "Check", ko: "적성·수준 체크", desc: "등록 전 적성과 수업 방식 체크" },
+        { en: "Lesson", ko: "1:1 개인레슨", desc: "기본 주법부터 다양한 테크닉" },
+        { en: "Hobby", ko: "취미반", desc: "정규 30분 · 고급 60분 수업" },
+        { en: "Admission", ko: "입시반", desc: "예고·예대 전공을 꿈꾸는 학생" },
+        { en: "Free", ko: "등록 자유 결정", desc: "체험 후 부담 없이 결정" }
+      ]
     },
     {
       slug: "compose", name: "작곡", en: "COMPOSE", img: "assets/img/compose.jpg",
       alt: "작곡 COMPOSITION 과목 배너",
-      tagline: "멜로디와 코드를 종이 위에",
-      banner: "1:1 맞춤 30분 무료체험 · 취미 정규 30분 / 고급 60분 · 키즈~성인",
-      desc: "멜로디와 코드 진행을 직접 적어 보며 작곡의 첫걸음을 떼요.",
+      tagline: "작곡·작사·편곡·화성학·미디까지",
+      banner: "1:1 맞춤 30분 무료체험 · 작곡·작사·편곡·화성학·미디 · 취미 정규 30분 / 고급 60분",
+      desc: "이론을 통한 작곡·작사·편곡·화성학에 미디까지 1:1로 배우며 내 곡을 완성해요.",
       slotSub: "30분 1:1 무료체험",
-      points: ["1:1 개인레슨 · 멜로디·코드 진행", "이론 수업 · 레슨룸 녹음", "디지털 싱글 앨범 발매까지"]
+      points: ["1:1 레슨 — 작곡·작사·편곡·화성학", "이론을 통한 작곡 수업", "미디 병행 · 디지털 싱글 앨범 발매 지원"],
+      curTitle: "작곡 커리큘럼",
+      curSub: "1:1 레슨 → 작곡 → 작사 → 편곡 → 화성학 → 미디",
+      curNote: "이론을 바탕으로 작곡·작사·편곡·화성학을 1:1로 배우고 미디 수업을 병행해요. 디지털 싱글 앨범 발매까지 지원합니다.",
+      cur: [
+        { en: "Lesson", ko: "1:1 레슨", desc: "체계적인 개인레슨" },
+        { en: "Compose", ko: "작곡", desc: "이론을 통한 작곡 수업" },
+        { en: "Lyric", ko: "작사", desc: "음악을 이해·분석하여 작사 능력 향상" },
+        { en: "Arrange", ko: "편곡", desc: "음악의 특징·흐름을 이해하여 편곡 진행" },
+        { en: "Harmonics", ko: "화성학", desc: "작곡을 위한 이론 수업" },
+        { en: "MIDI", ko: "미디수업", desc: "미디 수업 병행, 수준 높은 결과물" }
+      ]
     },
     {
       slug: "midi", name: "미디", en: "MIDI", img: "assets/img/midi.jpg",
       alt: "미디 MIDI 과목 배너",
-      tagline: "DAW로 직접 소리 만들어보기",
-      banner: "1:1 맞춤 30분 무료체험 · 취미 정규 30분 / 고급 60분 · 키즈~성인",
-      desc: "학원 장비로 DAW를 열어 직접 소리를 만들어 보는 체험 수업이에요.",
+      tagline: "DAW 기초부터 비트메이킹·신디사이징",
+      banner: "1:1 맞춤 30분 무료체험 · 미디작곡·비트메이킹·샘플링·신디사이징 · 취미 정규 30분 / 고급 60분",
+      desc: "DAW의 이해부터 미디작곡·비트메이킹·샘플링·탑라이너·신디사이징까지 1:1로 실습해요.",
       slotSub: "30분 1:1 무료체험",
-      points: ["1:1 개인레슨 · DAW 실습", "학원 장비로 직접 사운드 제작", "작곡·미디·싱어송라이터 연계"]
+      points: ["DAW의 이해부터 미디작곡", "비트메이킹 · 샘플링 · 탑라이너 · 신디사이징", "작곡·싱어송라이터 연계 · 싱글 발매 지원"],
+      curTitle: "미디 커리큘럼",
+      curSub: "1:1 레슨 → 미디작곡 → 비트메이킹 → 샘플링 → 탑라이너 → 신디사이징",
+      curNote: "DAW의 이해부터 시작해 비트메이킹·샘플링·탑라이너·신디사이징까지 1:1 실습으로 이어가요. 작곡·싱어송라이터 수업과 연계해 디지털 싱글 발매까지 지원합니다.",
+      cur: [
+        { en: "Lesson", ko: "1:1 레슨", desc: "체계적인 개인레슨" },
+        { en: "Produce", ko: "미디작곡", desc: "DAW의 이해, 작곡" },
+        { en: "Beat Making", ko: "비트메이킹", desc: "다양한 리듬 메이킹" },
+        { en: "Sampling", ko: "샘플링", desc: "샘플링 수업" },
+        { en: "Topliner", ko: "탑라이너", desc: "멜로디 작곡 향상" },
+        { en: "Synthesizing", ko: "신디사이징", desc: "사운드 디자인 수업" }
+      ]
     },
     {
       slug: "singer-songwriter", name: "싱어송라이터", en: "SINGER-SONGWRITER", img: "assets/img/singer-songwriter.jpg",
       alt: "싱어송라이터 SINGER SONGWRITER 과목 배너",
-      tagline: "노래와 작곡을 한 번에",
-      banner: "1:1 맞춤 30분 무료체험 · 취미 정규 30분 / 고급 60분 · 키즈~성인",
-      desc: "노래와 작곡을 함께 다루는 과정이에요. 30분은 상담처럼 진행돼요.",
+      tagline: "작곡(피아노/기타) + 보컬 통합 레슨",
+      banner: "1:1 맞춤 30분 무료체험 · 작곡(피아노 or 기타) + 보컬 통합 · 취미 정규 30분 / 고급 60분",
+      desc: "작곡(피아노 or 기타)과 보컬을 함께 배워요. 작곡·작사·편곡·화성학·미디 + 호흡·발성·퍼포먼스·녹음.",
       slotSub: "30분 1:1 무료체험",
-      points: ["노래 + 작곡 + 미디 통합 1:1", "영상 제작·디지털 싱글 발매", "매주 앙상블 · 공연장 같은 합주실"]
+      points: ["작곡(피아노 or 기타) + 보컬 통합 1:1", "작사·편곡·화성학·미디 + 호흡·발성·퍼포먼스", "기획사 오디션 연계 · 디지털 싱글 발매"],
+      curTitle: "싱어송라이터 커리큘럼",
+      curSub: "작곡 수업(피아노 or 기타) + 보컬 수업 — 두 트랙을 함께",
+      curNote: "보컬·싱어송라이터는 오디션과 연계해 기획사 내방 오디션, 영상·이메일 오디션 기회를 드려요. 영상 제작과 디지털 싱글 앨범 발매도 지원합니다.",
+      cur: [
+        { en: "Lesson", ko: "작곡 1:1 레슨", desc: "피아노 or 기타로 체계적인 개인레슨" },
+        { en: "Compose", ko: "작곡·작사", desc: "이론을 통한 작곡, 음악 분석 작사" },
+        { en: "Arrange", ko: "편곡·화성학", desc: "음악의 특징·흐름을 이해한 편곡" },
+        { en: "MIDI", ko: "미디수업", desc: "미디 수업 병행, 수준 높은 결과물" },
+        { en: "Vocal", ko: "호흡·발성·고음발성", desc: "호흡·발성의 이해, 편안한 고음발성" },
+        { en: "Recording", ko: "녹음·퍼포먼스", desc: "테크닉 적용 · 모니터링 · 보이스 클리닉" }
+      ]
     },
     {
       slug: "admission", name: "입시상담예약", en: "ADMISSION", img: "assets/img/admission.jpg",
       alt: "입시상담예약 과목 배너",
-      tagline: "실용음악 입시, 전공·레벨 1:1 상담",
+      tagline: "예고·예대 입시 1:1 상담 · 예비반~정규반",
       banner: "1:1 입시 상담 40분 · 전공·레벨 진단 · 일정 설계 · 예비중~재수생",
       desc: "실용음악 입시 준비생을 위한 1:1 상담이에요. 전공과 레벨, 남은 일정을 함께 점검해요.",
       slotSub: "입시 1:1 상담 40분",
-      points: ["실용음악 입시 1:1 상담 40분", "전공·레벨 진단 · 일정 설계", "예고·예대 입시 / 오디션반 운영"],
+      points: ["예고·예대 입시 — 담당 강사 1:1 레슨", "입시예비반 → 입시정규반 인큐베이팅", "매주 앙상블 · 월말평가 · 합격자 특강"],
+      curTitle: "입시 CLASS · 오디션 CLASS",
+      curSub: "담당 강사 1:1 레슨 · 입시 공통 프로그램 · 예비반 인큐베이팅 · 앙상블 · 모의고사",
+      curTag: "입시·오디션",
+      curNote: "예고·예대 입시 — 2025학년도 단국대·백석예대·여주대·정화예대·한림예고·리라아트고 합격생을 배출했어요.",
+      cur: [
+        { en: "1:1 Lesson", ko: "수준 높은 1:1 레슨", desc: "예술학교 합격을 위한 담당 강사님 1:1 레슨" },
+        { en: "Program", ko: "입시 공통 프로그램", desc: "몽크만의 체계적인 입시 커리큘럼" },
+        { en: "Incubating", ko: "입시예비반 → 정규반", desc: "예비반을 통한 인큐베이팅 시스템" },
+        { en: "Ensemble", ko: "매주 앙상블 수업", desc: "보컬·기악 앙상블 (기초·정규반)" },
+        { en: "Evaluate", ko: "월말평가·모의고사", desc: "매월 마지막 주 월말평가, 분기별 모의고사" },
+        { en: "Audition", ko: "기획사 오디션·특강", desc: "내방·영상·이메일 오디션 기회, 합격자·뮤지션 특강" }
+      ],
       admission: true
     }
   ];
@@ -489,6 +612,7 @@
     $("#bannerName").textContent = s.name;
     $("#bannerCourse").textContent = s.banner;
     renderKeyPoints(s);
+    renderCurriculum(s);
     var banner = $("#banner");
     banner.style.animation = "none";
     void banner.offsetWidth;
@@ -509,6 +633,24 @@
         '<span class="kp-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg></span>' +
         '<span class="kp-txt">' + esc(p) + '</span></li>';
     }).join("");
+  }
+
+  /* 몽크 커리큘럼 — 과목별 블로그 클래스 소개에서 정리한 6단계 */
+  function renderCurriculum(s) {
+    var title = s.curTitle || "몽크 커리큘럼";
+    $("#curTitle").textContent = title;
+    $("#curSub").textContent = s.curSub || "";
+    $("#curTag").textContent = s.curTag || "6단계";
+    $("#curJumpTxt").textContent = title + " 보기";
+    $("#curGrid").innerHTML = (s.cur || []).map(function (c, i) {
+      return '<li class="cur-item" style="animation-delay:' + (i * 45) + 'ms">' +
+        '<span class="cur-top"><span class="cur-no">' + pad(i + 1) + '</span><span class="cur-en">' + esc(c.en) + '</span></span>' +
+        '<b class="cur-ko">' + esc(c.ko) + '</b>' +
+        '<span class="cur-desc">' + esc(c.desc) + '</span></li>';
+    }).join("");
+    var note = $("#curNote");
+    note.textContent = s.curNote || "";
+    note.hidden = !s.curNote;
   }
 
   function renderChips() {
@@ -1110,6 +1252,10 @@
     $("#lookupClose").addEventListener("click", closeLookup);
 
     /* 빠른 추천 */
+    $("#curJump").addEventListener("click", function () {
+      var el = $("#curriculum");
+      if (el) { try { el.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { el.scrollIntoView(); } }
+    });
     $("#quickBtn").addEventListener("click", function () {
       var btn = this;
       if (btn.disabled) return;
