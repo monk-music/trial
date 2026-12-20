@@ -571,7 +571,7 @@ a{color:inherit}
 /* 시간 슬롯 */
 .slot-count{
   flex:none;font-size:10.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;
-  color:var(--b-accent);background:var(--b-softbg,var(--b-tint));border:1px solid var(--b-tint-line);border-color:color-mix(in srgb,var(--b-accent) 32%,transparent);border-radius:999px;padding:5px 9px;
+  color:#059669;background:#ecfdf5;border:1px solid #bbf7d0;border-radius:999px;padding:5px 9px;
 }
 .slot-count.zero{color:var(--soft);background:var(--b-bg2);border-color:var(--line2)}
 .slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
@@ -583,9 +583,9 @@ a{color:inherit}
 }
 .slot .t{font-size:14.5px;font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums;line-height:1.2}
 .slot .s{font-size:9.5px;font-weight:800;letter-spacing:.03em;line-height:1.2}
-.slot.open{background:var(--b-softbg,var(--b-tint));border-color:var(--b-tint-line);border-color:color-mix(in srgb,var(--b-accent) 32%,transparent);color:var(--b-accent)}
-.slot.open .s{color:var(--b-accent)}
-.slot.open:hover{background:var(--b-tint-2);box-shadow:0 8px 18px -12px var(--b-shadow);transform:translateY(-1px)}
+.slot.open{background:#ecfdf5;border-color:#bbf7d0;color:#065f46}
+.slot.open .s{color:#059669}
+.slot.open:hover{background:#d1fae5;box-shadow:0 8px 18px -12px rgba(5,150,105,.35);transform:translateY(-1px)}
 .slot.open:active{transform:scale(.96)}
 .slot.open.sel{
   background:var(--b-accent);border-color:var(--b-accent);color:#fff;
