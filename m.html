@@ -14,7 +14,7 @@ var hh = parseInt(q.get("h") || "820", 10);
 document.getElementById("f").style.height = hh + "px";
 var fr = document.getElementById("f");
 fr.style.height = hh + "px";
-fr.onload = function () { var sy = parseInt(q.get("sy") || "0", 10); if (sy) { try { fr.contentWindow.scrollTo(0, sy); } catch (e) {} } };
+fr.onload = function () { var sy = parseInt(q.get("sy") || "0", 10); if (sy) { [60,250,600,1000].forEach(function(t){ setTimeout(function(){ try { fr.contentWindow.scrollTo(0, sy); } catch (e) {} }, t); }); } };
 fr.src = "./" + (p ? "?" + p : "");
 </script>
 </body>
