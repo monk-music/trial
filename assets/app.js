@@ -718,24 +718,56 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
   }
 
   /* ── 2페이지 테마 — 깨끗한 화이트 바탕 위, 과목별 차분한 스튜디오 포인트 1색 ──
-     8차: 랜덤 팔레트/배경 틴트 제거 → 페이지 배경은 항상 화이트(#f6f6f8),
-     과목마다 1페이지 카드 톤과 같은 11색 중 하나를 단색 포인트(--b-accent)로 적용 */
-  var BOOK_ACCENTS = {
-    "vocal": "#6f5a4e",
-    "vocal-f": "#8b525a",
-    "jazz-piano": "#8a6a45",
-    "guitar": "#6b7046",
-    "bass": "#5f5470",
-    "drum": "#93543f",
-    "saxophone": "#8a6235",
-    "compose": "#7b5377",
-    "midi": "#46615f",
-    "singer-songwriter": "#7c4058",
-    "admission": "#4b4654"
-  };
+     8차: 페이지 배경은 항상 화이트(#f6f6f8), 단색 포인트만 사용
+     14차: 과목 고정색 → 방문(새로고침)마다 셔플된 16색 스튜디오/카페 팔레트에서
+     과목별 랜덤 단색 포인트(--b-accent)를 배정. 한 방문 안에서는 과목끼리 겹치지 않고
+     직전 과목과도 다른 색이 나오며, 파생 틴트/테두리/그림자는 선택된 1색에서 자동 계산 */
+  var BOOK_PALETTE = [
+    "#6f5a4e", /* Espresso Brown */
+    "#8b525a", /* Rosewood */
+    "#8a6a45", /* Amber Brown */
+    "#6b7046", /* Olive */
+    "#5f5470", /* Smoky Mauve */
+    "#93543f", /* Terracotta */
+    "#8a6235", /* Caramel */
+    "#7b5377", /* Plum */
+    "#46615f", /* Teal Slate */
+    "#7c4058", /* Burgundy Rose */
+    "#4b4654", /* Charcoal Slate */
+    "#3f6650", /* Deep Moss */
+    "#565e34", /* Deep Olive */
+    "#3f5069", /* Navy Slate */
+    "#634235", /* Deep Cocoa */
+    "#5f3f6d"  /* Deep Plum */
+  ];
+  var bookDeck = [];
+  var bookAccentBySlug = {};
+  var bookLastAccent = "";
+  function tBookAccentFor(slug) {
+    if (bookAccentBySlug[slug]) return bookAccentBySlug[slug];
+    if (!bookDeck.length) {
+      bookDeck = tShuffle(BOOK_PALETTE);
+      /* 덱이 새로 시작되는 경계에서도 직전 과목과 같은 색이 나오지 않게 */
+      if (bookDeck.length > 1 && bookDeck[bookDeck.length - 1] === bookLastAccent) {
+        var swapAt = Math.floor(Math.random() * (bookDeck.length - 1));
+        var tmp = bookDeck[swapAt];
+        bookDeck[swapAt] = bookDeck[bookDeck.length - 1];
+        bookDeck[bookDeck.length - 1] = tmp;
+      }
+    }
+    var accent = bookDeck.pop();
+    if (accent === bookLastAccent && bookDeck.length) {
+      var alt = bookDeck.pop();
+      bookDeck.push(accent);
+      accent = alt;
+    }
+    bookLastAccent = accent;
+    bookAccentBySlug[slug] = accent;
+    return accent;
+  }
   function tApplyBookTheme() {
     var s = bySlug(state.subject);
-    var accent = BOOK_ACCENTS[s.slug] || BOOK_ACCENTS.vocal;
+    var accent = tBookAccentFor(s.slug);
     var deep = tDarken(accent, .28);
     var ink = tDarken(accent, .15);
     var root = document.documentElement.style;
