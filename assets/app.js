@@ -393,6 +393,7 @@
   /* ── PAGE 2 · 과목 상세 ───────────────────────────────────────── */
   function renderSubject() {
     var s = bySlug(state.subject);
+    document.title = s.name + " 무료체험 예약 · 몽크실용음악학원";
     var img = $("#bannerImg");
     img.src = s.img;
     img.alt = s.alt;
