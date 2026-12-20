@@ -497,7 +497,7 @@ a{color:inherit}
 .quick-ico svg{width:19px;height:19px;display:block}
 .quick-txt{position:relative;z-index:1;flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .quick-txt b{font-size:10.5px;font-weight:800;letter-spacing:.01em;color:var(--b-accent-ink)}
-.quick-txt em{font-style:normal;font-size:16px;font-weight:800;letter-spacing:-.04em;line-height:1.32;color:var(--b-accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quick-txt em{font-style:normal;font-size:16px;font-weight:800;letter-spacing:-.04em;line-height:1.32;color:#111116;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .quick-go{
   position:relative;z-index:1;flex:none;width:28px;height:28px;border-radius:50%;
   background:#ffffff;border:1.5px solid var(--b-accent);color:var(--b-accent);
@@ -548,11 +548,11 @@ a{color:inherit}
 .cal-pad{height:44px}
 .cal-day{position:relative;height:44px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;border:1.5px solid transparent;transition:background .15s,border-color .15s,color .15s,transform .1s}
 .cal-day .cd{line-height:1}
-.cal-day .cdot{width:4px;height:4px;border-radius:50%;background:#16a34a}
+.cal-day .cdot{width:4px;height:4px;border-radius:50%;background:var(--b-accent)}
 .cal-day .ctoday{font-size:8px;font-weight:800;letter-spacing:-.01em;line-height:1;color:var(--b-accent-ink)}
-.cal-day.open{background:#eaf6ef;border-color:#b9dfc8;color:#12633b;font-weight:800}
-.cal-day.open .ctoday{color:#0f6b39}
-.cal-day.open:hover{background:#e1f2e8}
+.cal-day.open{background:var(--b-softbg,var(--b-tint));border-color:var(--b-tint-line);border-color:color-mix(in srgb,var(--b-accent) 32%,transparent);color:var(--b-accent);font-weight:800}
+.cal-day.open .ctoday{color:var(--b-accent)}
+.cal-day.open:not(.sel):hover{background:var(--b-tint-2)}
 .cal-day.phone{background:#f4f4f8;border-color:var(--line2);color:var(--ink2);font-weight:600}
 .cal-day.phone:hover{background:#eeeef4}
 .cal-day.open:active{transform:scale(.95)}
@@ -571,7 +571,7 @@ a{color:inherit}
 /* 시간 슬롯 */
 .slot-count{
   flex:none;font-size:10.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;
-  color:var(--mint-ink);background:var(--mint);border:1px solid var(--mint-line);border-radius:999px;padding:5px 9px;
+  color:var(--b-accent);background:var(--b-softbg,var(--b-tint));border:1px solid var(--b-tint-line);border-color:color-mix(in srgb,var(--b-accent) 32%,transparent);border-radius:999px;padding:5px 9px;
 }
 .slot-count.zero{color:var(--soft);background:var(--b-bg2);border-color:var(--line2)}
 .slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
@@ -583,9 +583,9 @@ a{color:inherit}
 }
 .slot .t{font-size:14.5px;font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums;line-height:1.2}
 .slot .s{font-size:9.5px;font-weight:800;letter-spacing:.03em;line-height:1.2}
-.slot.open{background:#eaf6ef;border-color:#b9dfc8;color:#12633b}
-.slot.open .s{color:#0f7a43}
-.slot.open:hover{background:#e1f2e8;box-shadow:0 8px 18px -12px rgba(21,128,61,.4);transform:translateY(-1px)}
+.slot.open{background:var(--b-softbg,var(--b-tint));border-color:var(--b-tint-line);border-color:color-mix(in srgb,var(--b-accent) 32%,transparent);color:var(--b-accent)}
+.slot.open .s{color:var(--b-accent)}
+.slot.open:hover{background:var(--b-tint-2);box-shadow:0 8px 18px -12px var(--b-shadow);transform:translateY(-1px)}
 .slot.open:active{transform:scale(.96)}
 .slot.open.sel{
   background:var(--b-accent);border-color:var(--b-accent);color:#fff;
