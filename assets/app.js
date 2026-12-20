@@ -551,7 +551,7 @@
      · 포인트 색은 테마마다 딥 그린·플럼·골드·버건디·네이비·코코아로 다채롭게 매칭
      ═══════════════════════════════════════════════════════════════════ */
   var T_PALETTES = [["#302b40","#ffffff","#d4c9eb","#e9c88e","#493e61"],["#24483f","#fff9ed","#c7dccf","#e6c58e","#365b50"],["#cdbd9e","#40362d","#594936","#913f35","#e5d8be"],["#263d5b","#fff","#c5d5e7","#e5bf86","#354e70"],["#49313e","#fff7ee","#e8cbd8","#f5c1a2","#644454"],["#343d43","#f8f9f2","#c9d4d6","#eed1a0","#4c5960"],["#e5dfe9","#382d48","#5e4d74","#a54758","#f3edf6"],["#60483a","#fff8ed","#eddbcb","#edba90","#80604d"],["#334d52","#fff","#d1e5e7","#e8c8a0","#46656a"],["#e8ddd1","#49382f","#675345","#ac4948","#f4ede3"],["#392c58","#fff","#e0d7f5","#f2ce8e","#514375"],["#415b4b","#fffaf0","#dce9d9","#e7c894","#597762"],["#244355","#f7faff","#ccdde7","#b7e4db","#365d70"],["#6a3940","#fff8ef","#f2d6d3","#f0cf97","#874e55"],["#d9e3dd","#263d35","#4a665a","#a44349","#edf4ee"],["#F6E8C9","#49382f","#49382f","#a4493e","#e2d4b5"],["#DCECF8","#294763","#294763","#356a9c","#c8d8e4"],["#DDEFE3","#284b40","#284b40","#28755c","#c9dbcf"],["#F9DCD2","#723c3c","#723c3c","#a34b50","#e5c8be"],["#E9DFF5","#47375e","#47375e","#80539a","#d5cbe1"],["#FFF1B8","#594519","#594519","#956421","#ebdda4"],["#D5ECE8","#49382f","#49382f","#a4493e","#c1d8d4"],["#F3DDE9","#294763","#294763","#356a9c","#dfc9d5"],["#F7F1E5","#284b40","#284b40","#28755c","#e3ddd1"],["#DBE5FA","#723c3c","#723c3c","#a34b50","#c7d1e6"],["#F2D9BD","#47375e","#47375e","#80539a","#dec5a9"],["#E4EAD0","#594519","#594519","#956421","#d0d6bc"],["#E0EAF1","#49382f","#49382f","#a4493e","#ccd6dd"],["#F7E1E6","#294763","#294763","#356a9c","#e3cdd2"],["#E9E4D5","#284b40","#284b40","#28755c","#d5d0c1"],["#D7E4F0","#723c3c","#723c3c","#a34b50","#c3d0dc"],["#E3E7FA","#47375e","#47375e","#80539a","#cfd3e6"],["#FBE8CC","#594519","#594519","#956421","#e7d4b8"],["#D9E7D9","#49382f","#49382f","#a4493e","#c5d3c5"],["#EAD5CE","#294763","#294763","#356a9c","#d6c1ba"],["#253B49","#fff9ee","#d7d8e9","#e6ba90","#3d5361"],["#483451","#fff9ee","#d7d8e9","#f2cbab","#604c69"],["#6B374B","#fff9ee","#d7d8e9","#f6cedb","#834f63"],["#254B50","#fff9ee","#d7d8e9","#b6e4d9","#3d6368"],["#433A55","#fff9ee","#d7d8e9","#e4c4f4","#5b526d"]];
-  var T_HERO_MS = 3800;
+  var T_HERO_MS = 4000;
   /* 슬라이드별 아트 캡션 (영문 세리프 + 한글 한 줄) */
   var T_PHRASES = [
     ["Let Your Sound Shine.", "음악 속에서 새로운 가능성을 만나세요."],
@@ -906,7 +906,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     var cls = "plan" + (sel ? " selected" : "") + (selectable ? "" : " plan-static");
     var tag = selectable
       ? '<button class="' + cls + '" type="button" data-plan="' + key + '" aria-pressed="' + sel + '">'
-      : '<article class="' + cls + '">';
+      : '<article class="' + cls + '" data-plan="' + key + '">';
     var end = selectable ? "</button>" : "</article>";
     var pick = selectable ? '<span class="plan-pick">선택</span>' : "";
     if (key === "hobby") {
@@ -1052,14 +1052,15 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     var canNext = new Date(y, m + 1, 1) <= new Date(maxD.getFullYear(), maxD.getMonth(), 1);
     var openSet = {}, hasSet = {};
     dates.forEach(function (d) { var k = keyOf(d); if (openTimes(s, k).length) { openSet[k] = 1; hasSet[k] = 1; } else if (dayHasSlots(s, k)) hasSet[k] = 1; });
+    var todayK = keyOf(new Date());
     var cells = "";
     for (var i = 0; i < startDow; i++) cells += '<span class="cal-pad" aria-hidden="true"></span>';
     for (var day = 1; day <= daysInMonth; day++) {
       var k2 = keyOf(new Date(y, m, day));
-      var open = !!openSet[k2], has = !!hasSet[k2], sel = state.date === k2;
-      cells += '<button class="cal-day' + (open ? " open" : has ? " phone" : "") + (sel ? " sel" : "") + '" type="button" data-date="' + k2 + '"' +
-        (has ? "" : " disabled") + ' aria-pressed="' + sel + '" aria-label="' + esc(fmtLong(k2) + (open ? " 예약가능" : has ? " 당일 전화 문의" : " 예약불가")) + '">' +
-        '<span class="cd">' + day + '</span>' + (open ? '<span class="cdot" aria-hidden="true"></span>' : '') + '</button>';
+      var open = !!openSet[k2], has = !!hasSet[k2], sel = state.date === k2, isToday = k2 === todayK;
+      cells += '<button class="cal-day' + (open ? " open" : has ? " phone" : "") + (sel ? " sel" : "") + (isToday ? " today" : "") + '" type="button" data-date="' + k2 + '"' +
+        (has ? "" : " disabled") + ' aria-pressed="' + sel + '"' + (isToday ? ' aria-current="date"' : '') + ' aria-label="' + esc(fmtLong(k2) + (isToday ? " 오늘" : "") + (open ? " 예약가능" : has ? " 당일 전화 문의" : " 예약불가")) + '">' +
+        '<span class="cd">' + day + '</span>' + (isToday ? '<span class="ctoday" aria-hidden="true">오늘</span>' : (open ? '<span class="cdot" aria-hidden="true"></span>' : '')) + '</button>';
     }
     box.innerHTML =
       '<div class="cal-head">' +
