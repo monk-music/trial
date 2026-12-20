@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════════════
-   몽크실용음악학원 · 1:1 무료체험 간편예약 (3차 프로토타입)
-   - 3차: 감성 자극 히어로(✓체크 3 + FAQ '모두 가능합니다!') · 블로그 자극 카피 ·
-          커리큘럼 위 체험 안내 · 등록순서 #1~#3 · 취미/고급/입시·오디션 3플랜 · 혜택 6
+   몽크실용음악학원 · 1:1 무료체험 간편예약 (4차 프로토타입)
+   - 4차: 하이엔드 1페이지(공식 로고 · 5단 자동 순환 히어로 · 11과목 카드) ·
+          진짜 보라 톤 · 플랜 클릭 선택→목적 자동 연결 · PC 한 달 달력 · 색소폰/입시 전용 플랜
    - 더미 시간표 + localStorage (다음 단계에서 몽크관리 Apps Script 실연동 예정)
    ═══════════════════════════════════════════════════════════════════════ */
 (function () {
@@ -185,7 +185,7 @@
       slotSub: "30분 1:1 무료체험",
       curTitle: "드럼 커리큘럼",
       curSub: "테크닉 → 리딩 → 반주법 → 카피 → 즉흥연주 → 녹음",
-      curNote: "드럼 전공 강사가 주 1회(월 4회) 1:1로 지도해요. 1·2호점에 드럼이 11대 준비되어 있고, 방음 레슨실과 365일 연습실에서 자유롭게 연습할 수 있어요.",
+      curNote: "드럼 전공 강사가 주 1회(월 4회) 1:1로 지도해요. 학원에 드럼이 11대 준비되어 있고, 방음 레슨실과 365일 연습실에서 자유롭게 연습할 수 있어요.",
       cur: [
         { en: "Lesson", ko: "테크닉 1:1 레슨", desc: "악기의 기본부터 다양한 테크닉" },
         { en: "Reading", ko: "리딩", desc: "음표·쉼표, 악보 보는 법" },
@@ -198,42 +198,43 @@
     {
       slug: "saxophone", name: "색소폰", en: "SAXOPHONE", img: "assets/img/saxophone.jpg",
       alt: "색소폰 SAXOPHONE 과목 배너",
-      tagline: "색소폰 무료체험 30분 · 취미부터 입시까지",
+      badge: "입시반",
+      tagline: "입시반 전용 · 예고·예대 전공 대비 30분 무료체험",
       hookTitle: "부드럽고 매력적인 사운드",
       hookLines: ["색소폰의 소리에 대한 원리와 운지법, 복식호흡과 앙부쉬르, 롱톤 등", "기본적인 악보보는법 부터 각종 스케일까지 테크닉과 녹음수업까지 진행합니다!"],
-      desc: "강사님과 1:1 무료체험 30분 — 적성과 수업 방식을 먼저 체크해 보고 등록은 자유롭게 결정하세요.",
-      slotSub: "30분 1:1 무료체험",
-      curTitle: "색소폰 체험·수업 안내",
-      curSub: "무료체험 30분 1:1 → 적성·수업 방식 체크 → 등록은 자유롭게",
-      curTag: "체험 안내",
-      curNote: "무료체험수업은 등록 전 적성에 맞는지, 수업이 어떻게 진행되는지 체크해 보는 30분 1:1 수업이에요. 입시반은 예고·예대 전공을 꿈꾸는 학생을 위한 과정이에요.",
+      desc: "강사님과 1:1 무료체험 30분 — 색소폰 입시반은 예고·예대 전공을 꿈꾸는 학생을 위한 과정이에요.",
+      slotSub: "30분 1:1 무료체험 · 입시반",
+      curTitle: "색소폰 입시반 체험·수업 안내",
+      curSub: "무료체험 30분 1:1 → 적성·수준 체크 → 예비반 → 기초반 → 정규반",
+      curTag: "입시반",
+      curNote: "색소폰은 입시반 전용으로 운영해요. 무료체험수업은 등록 전 적성과 수업 방식을 체크해 보는 30분 1:1 수업이고, 이후 예비반 → 기초반 → 정규반 순서로 레벨별 맞춤수업과 앙상블이 이어집니다.",
       cur: [
         { en: "Trial", ko: "무료체험수업", desc: "강사님과 1:1 체험수업 30분" },
         { en: "Check", ko: "적성·수준 체크", desc: "등록 전 적성과 수업 방식 체크" },
         { en: "Lesson", ko: "1:1 개인레슨", desc: "기본 주법부터 다양한 테크닉" },
-        { en: "Hobby", ko: "취미반", desc: "정규 30분 · 고급 60분 수업" },
         { en: "Admission", ko: "입시반", desc: "예고·예대 전공을 꿈꾸는 학생" },
+        { en: "Program", ko: "입시 공통프로그램", desc: "온라인 영상일지 · 레벨별 앙상블" },
         { en: "Free", ko: "등록 자유 결정", desc: "체험 후 부담 없이 결정" }
       ]
     },
     {
       slug: "compose", name: "작곡", en: "COMPOSE", img: "assets/img/compose.jpg",
       alt: "작곡 COMPOSITION 과목 배너",
-      tagline: "작곡·작사·편곡·화성학·미디까지",
+      tagline: "피아노·이론 + AI 시대에 맞춘 미디 수업 병행",
       hookTitle: "나만의 곡을 만들어 보자!",
-      hookLines: ["피아노작곡 수업을 통해서 나만의 멋진 곡을 만들어보세요!", "기본적인 이론수업과 피아노수업이 병행됩니다!"],
-      desc: "이론을 통한 작곡·작사·편곡·화성학에 미디까지 1:1로 배우며 내 곡을 완성해요.",
+      hookLines: ["피아노작곡 수업을 통해서 나만의 멋진 곡을 만들어보세요!", "피아노·이론 수업과 함께, AI 시대에 맞춘 미디 수업도 병행됩니다!"],
+      desc: "피아노 작곡·이론·화성학을 바탕으로 AI 시대에 맞춘 미디 수업까지 함께하며 내 곡을 완성해요.",
       slotSub: "30분 1:1 무료체험",
       curTitle: "작곡 커리큘럼",
-      curSub: "1:1 레슨 → 작곡 → 작사 → 편곡 → 화성학 → 미디",
-      curNote: "이론을 바탕으로 작곡·작사·편곡·화성학을 1:1로 배우고 미디 수업을 병행해요. 디지털 싱글 앨범 발매까지 지원합니다.",
+      curSub: "1:1 레슨 → 작곡 → 작사 → 편곡 → 화성학 → 미디(병행)",
+      curNote: "피아노 작곡·이론을 바탕으로 작곡·작사·편곡·화성학을 1:1로 배우고, AI 시대에 맞춘 미디 수업도 함께 진행해요. 디지털 싱글 앨범 발매까지 지원합니다.",
       cur: [
         { en: "Lesson", ko: "1:1 레슨", desc: "체계적인 개인레슨" },
         { en: "Compose", ko: "작곡", desc: "이론을 통한 작곡 수업" },
         { en: "Lyric", ko: "작사", desc: "음악을 이해·분석하여 작사 능력 향상" },
         { en: "Arrange", ko: "편곡", desc: "음악의 특징·흐름을 이해하여 편곡 진행" },
         { en: "Harmonics", ko: "화성학", desc: "작곡을 위한 이론 수업" },
-        { en: "MIDI", ko: "미디수업", desc: "미디 수업 병행, 수준 높은 결과물" }
+        { en: "MIDI", ko: "미디수업", desc: "AI 시대에 맞춘 미디 수업 병행" }
       ]
     },
     {
@@ -279,31 +280,35 @@
     {
       slug: "admission", name: "입시상담예약", en: "ADMISSION", img: "assets/img/admission.jpg",
       alt: "입시상담예약 과목 배너",
-      tagline: "예고·예대 입시 1:1 상담 · 예비반~정규반",
-      hookTitle: "예고·예대 입시부터 기획사 오디션까지",
-      hookLines: ["전공·레벨 진단부터 남은 일정에 맞춘 1:1 맞춤 로드맵까지", "예비반 → 정규반 인큐베이팅 · 매주 앙상블 · 월말평가 · 합격자 특강", "기획사 내방·영상·이메일 오디션 연계"],
-      desc: "실용음악 입시 준비생을 위한 1:1 상담이에요. 전공과 레벨, 남은 일정을 함께 점검해요.",
+      badge: "입시 전용",
+      admission: true,
+      tagline: "원장님 직접 테스트·상담 · 예비반→기초반→정규반",
+      hookTitle: "원장님께서 직접 테스트 및 상담을 진행합니다",
+      hookLines: ["전공·레벨을 직접 테스트하고, 남은 일정에 맞춘 1:1 입시 로드맵을 함께 세웁니다.", "예비반 → 기초반 → 정규반 · 온라인 영상일지 · 레벨별 맞춤수업 · 앙상블", "기획사 내방·영상·이메일 오디션 연계"],
+      desc: "실용음악 입시 준비생을 위한 1:1 상담이에요. 원장님이 직접 테스트하고 상담하며, 전공과 레벨·남은 일정을 함께 점검합니다.",
       slotSub: "입시 1:1 상담 40분",
-      curTitle: "입시 CLASS · 오디션 CLASS",
-      curSub: "담당 강사 1:1 레슨 · 입시 공통 프로그램 · 예비반 인큐베이팅 · 앙상블 · 모의고사",
-      curTag: "입시·오디션",
-      curNote: "예고·예대 입시 — 2025학년도 단국대·백석예대·여주대·정화예대·한림예고·리라아트고 합격생을 배출했어요.",
+      trialTitle: "원장님께서 직접 테스트 및 상담을 진행합니다.",
+      trialSub: "체험 후 등록은 자유롭게 결정하세요! (입시·오디션)",
+      curTitle: "몽크 입시 시스템",
+      curSub: "원장님 직접 테스트·상담 · 예비반 → 기초반 → 정규반 · 온라인 영상일지 · 앙상블 · 모의고사",
+      curTag: "입시 로드맵",
+      curNote: "원장님께서 직접 테스트 및 상담을 진행합니다. 예비반 → 기초반 → 정규반 순서로 레벨별 맞춤수업·온라인 영상일지·공통프로그램·레벨별 앙상블까지 체계적으로 이어지는 몽크 입시 시스템이에요.",
       cur: [
-        { en: "1:1 Lesson", ko: "수준 높은 1:1 레슨", desc: "예술학교 합격을 위한 담당 강사님 1:1 레슨" },
-        { en: "Program", ko: "입시 공통 프로그램", desc: "몽크만의 체계적인 입시 커리큘럼" },
-        { en: "Incubating", ko: "입시예비반 → 정규반", desc: "예비반을 통한 인큐베이팅 시스템" },
-        { en: "Ensemble", ko: "매주 앙상블 수업", desc: "보컬·기악 앙상블 (기초·정규반)" },
-        { en: "Evaluate", ko: "월말평가·모의고사", desc: "매월 마지막 주 월말평가, 분기별 모의고사" },
-        { en: "Audition", ko: "기획사 오디션·특강", desc: "내방·영상·이메일 오디션 기회, 합격자·뮤지션 특강" }
-      ],
-      admission: true
+        { en: "Test", ko: "원장님 직접 테스트·상담", desc: "전공·레벨 진단, 1:1 맞춤 입시 로드맵" },
+        { en: "Level 1", ko: "예비반", desc: "입시 가능성 검토" },
+        { en: "Level 2", ko: "기초반", desc: "기초·이론·전공 기반 다지기" },
+        { en: "Level 3", ko: "정규반", desc: "실전 입시 커리큘럼 · 레벨별 맞춤수업" },
+        { en: "Journal", ko: "온라인 영상일지", desc: "영상일지 기록 · 앙상블·모의고사" },
+        { en: "Program", ko: "입시 공통프로그램", desc: "월말평가·모의고사 · 기획사 오디션 연계" }
+      ]
     }
   ];
 
   var PURPOSES = [
     { key: "hobby", emoji: "🎵", label: "취미로 즐겁게" },
     { key: "first", emoji: "🌱", label: "완전 처음이에요" },
-    { key: "exam", emoji: "🎓", label: "입시·오디션 준비" },
+    { key: "exam", emoji: "🎓", label: "입시 준비" },
+    { key: "audition", emoji: "🎤", label: "오디션 준비" },
     { key: "custom", emoji: "🎸", label: "기타·직접 입력" }
   ];
 
@@ -483,10 +488,12 @@
   function blankForm() { return { name: "", phone: "", birth: "", gender: "", emailRaw: "", domain: "", purposeKey: "", custom: "" }; }
   var state = {
     view: "home", subject: null, date: null, time: null,
-    step: 0, form: blankForm(), doneBooking: null, submitting: false
+    step: 0, form: blankForm(), doneBooking: null, submitting: false,
+    selectedPlan: null
   };
   var savedHomeScroll = 0;
   var autoTimer = null;
+  var calView = null; /* 데스크톱 한 달 달력이 보고 있는 달 {y, m} */
 
   function validName() { return state.form.name.trim().length >= 2; }
   function phoneDigits() { return state.form.phone.replace(/\D/g, ""); }
@@ -527,12 +534,15 @@
       return '<button class="card" type="button" data-subject="' + s.slug + '" style="animation-delay:' + (i * 26) + 'ms" aria-label="' + esc(s.name) + ' 무료체험 시간 보기">' +
         '<span class="card-top">' +
           '<span class="card-emblem" aria-hidden="true">' + (ICONS[s.slug] || "") + '</span>' +
-          '<span class="card-badge"><i aria-hidden="true"></i>예약 가능</span>' +
+          '<span class="card-flags">' +
+            (s.badge ? '<span class="card-badge">' + esc(s.badge) + '</span>' : '') +
+            '<span class="card-no">' + pad(i + 1) + '</span>' +
+          '</span>' +
         '</span>' +
         '<span class="card-en">' + esc(s.en) + '</span>' +
         '<span class="card-name">' + esc(s.name) + '</span>' +
         '<span class="card-line">' + esc(s.tagline) + '</span>' +
-        '<span class="card-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span>' +
+        '<span class="card-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span>' +
       '</button>';
     }).join("");
   }
@@ -542,9 +552,12 @@
     try { return resolveSlug(new URLSearchParams(location.search).get("subject")); } catch (e) { return null; }
   }
   function resetForNewSubject() {
+    var s = bySlug(state.subject);
     state.time = null;
-    state.date = nearestOpenDate(bySlug(state.subject));
+    state.date = nearestOpenDate(s);
     state.step = 0;
+    state.selectedPlan = (s.slug === "saxophone" || s.slug === "admission") ? "exam" : null;
+    calView = null;
   }
   function goSubject(slug, opts) {
     opts = opts || {};
@@ -616,7 +629,16 @@
       return "<span>" + esc(line) + "</span>";
     }).join("");
     hookBody.hidden = !(s.hookLines && s.hookLines.length);
+    var badge = $("#bannerBadge");
+    if (badge) {
+      var btxt = s.slug === "saxophone" ? "입시반 전용" : s.slug === "admission" ? "원장님 직접 상담" : "예약 가능";
+      badge.innerHTML = '<i aria-hidden="true"></i>' + esc(btxt);
+    }
+    var tnT = $("#trialNoteTitle"), tnS = $("#trialNoteSub");
+    if (tnT) tnT.textContent = s.trialTitle || "강사님과 1:1 무료체험수업이 30분 진행됩니다.";
+    if (tnS) tnS.textContent = s.trialSub || "체험 후 등록은 자유롭게 결정하세요! (취미·입시·오디션)";
     renderCurriculum(s);
+    renderPlans();
     var banner = $("#banner");
     banner.style.animation = "none";
     void banner.offsetWidth;
@@ -646,6 +668,101 @@
     var note = $("#curNote");
     note.textContent = s.curNote || "";
     note.hidden = !s.curNote;
+  }
+
+  /* ── 나에게 맞는 플랜은? (취미 정규·고급 / 입시 / 오디션) ──────── */
+  function planPurposeKey(plan) {
+    return plan === "hobby" ? "hobby" : plan === "exam" ? "exam" : plan === "audition" ? "audition" : "";
+  }
+  function planHTML(key, selectable) {
+    var sel = state.selectedPlan === key;
+    var cls = "plan" + (sel ? " selected" : "") + (selectable ? "" : " plan-static");
+    var tag = selectable
+      ? '<button class="' + cls + '" type="button" data-plan="' + key + '" aria-pressed="' + sel + '">'
+      : '<article class="' + cls + '">';
+    var end = selectable ? "</button>" : "</article>";
+    var pick = selectable ? '<span class="plan-pick">선택</span>' : "";
+    if (key === "hobby") {
+      return tag +
+        '<span class="plan-top"><span class="plan-tag">취미</span>' + pick + '</span>' +
+        '<span class="plan-title-row"><span class="plan-h3">취미<small>정규 · 고급</small></span></span>' +
+        '<span class="plan-body">' +
+          '<span class="ps-block">' +
+            '<span class="ps-head"><span class="ps-chip">정규반</span><b>월 12만원</b><span>부터</span></span>' +
+            '<span class="ps-lines"><span>1:1 주 1회 30분 (월 4회)</span><span>월말 피드백 · 영상 촬영본 전달</span></span>' +
+          '</span>' +
+          '<span class="ps-block">' +
+            '<span class="ps-head"><span class="ps-chip">고급반</span><em>단순 취미는 싫다! 보다 전문적으로</em></span>' +
+            '<span class="ps-lines"><span>1:1 주 1회 60분 (월 4회)</span><span>녹음·이론·미디·음향수업 병행</span><span>3·6·9·12월 분기별 녹음 + 영상작품 촬영</span></span>' +
+          '</span>' +
+        '</span>' + end;
+    }
+    if (key === "exam") {
+      var ex = tag +
+        '<span class="plan-top"><span class="plan-tag">입시</span>' + pick + '</span>' +
+        '<span class="plan-title-row"><span class="plan-h3">입시</span></span>' +
+        '<span class="plan-steps"><span>예비반</span><i aria-hidden="true">→</i><span>기초반</span><i aria-hidden="true">→</i><span>정규반</span></span>' +
+        '<span class="plan-list">' +
+          '<span><i class="n">#1</i>예비반 입시 가능성 검토</span>' +
+          '<span><i class="n">#2</i>온라인 영상일지</span>' +
+          '<span><i class="n">#3</i>레벨별 맞춤수업</span>' +
+          '<span><i class="n">#4</i>공통프로그램</span>' +
+          '<span><i class="n">#5</i>레벨별 앙상블</span>' +
+        '</span>';
+      if (!selectable) ex += '<span class="plan-desc">원장님께서 직접 테스트 및 상담을 진행합니다. 전공·레벨 진단부터 남은 일정에 맞춘 1:1 입시 로드맵을 함께 세워요.</span>';
+      return ex + end;
+    }
+    return tag +
+      '<span class="plan-top"><span class="plan-tag">오디션</span>' + pick + '</span>' +
+      '<span class="plan-title-row"><span class="plan-h3">오디션</span></span>' +
+      '<span class="plan-lead">실전 오디션 집중 트레이닝</span>' +
+      '<span class="plan-classes">' +
+        '<span class="plan-class">보컬심화반</span>' +
+        '<span class="plan-class">뮤지션반</span>' +
+        '<span class="plan-class muted">주 2회 수업</span>' +
+      '</span>' +
+      '<span class="plan-free">' +
+        '<span class="plan-free-label">무료혜택 공통프로그램</span>' +
+        '<span class="plan-chips">' +
+          '<span class="plan-chip">녹음수업</span><span class="plan-chip">영상평가</span><span class="plan-chip">월말평가</span><span class="plan-chip">디지털싱글앨범 발매</span>' +
+        '</span>' +
+      '</span>' + end;
+  }
+  function renderPlans() {
+    var s = bySlug(state.subject);
+    var grid = $("#planGrid");
+    if (!grid) return;
+    var eyebrow = $("#plansEyebrow"), title = $("#plansTitle"), hint = $("#plansHint");
+    if (s.slug === "admission") {
+      eyebrow.textContent = "ADMISSION SYSTEM";
+      title.textContent = "몽크 입시 시스템";
+      hint.textContent = "원장님 직접 테스트 · 예비반 → 기초반 → 정규반";
+      grid.className = "plan-grid single";
+      grid.innerHTML = planHTML("exam", false);
+    } else if (s.slug === "saxophone") {
+      eyebrow.textContent = "CHOOSE YOUR PLAN";
+      title.textContent = "나에게 맞는 플랜은?";
+      hint.textContent = "색소폰은 입시반 전용으로 운영해요";
+      grid.className = "plan-grid single";
+      grid.innerHTML = planHTML("exam", true);
+    } else {
+      eyebrow.textContent = "CHOOSE YOUR PLAN";
+      title.textContent = "나에게 맞는 플랜은?";
+      hint.textContent = "플랜을 누르면 예약 목적까지 자동으로 이어져요";
+      grid.className = "plan-grid";
+      grid.innerHTML = planHTML("hobby", true) + planHTML("exam", true) + planHTML("audition", true);
+    }
+  }
+  function selectPlan(key) {
+    var s = bySlug(state.subject);
+    if (!s || s.slug === "admission") return;
+    if (s.slug === "saxophone" && key !== "exam") return;
+    state.selectedPlan = key;
+    var pk = planPurposeKey(key);
+    if (pk && state.form.purposeKey !== "custom") state.form.purposeKey = pk;
+    renderPlans();
+    updatePurposeUI();
+    syncStepButtons();
   }
 
   function renderChips() {
@@ -685,7 +802,7 @@
       '<span class="quick-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span>';
   }
 
-  /* 날짜: 내일부터 14일 중 일요일·공휴일만 뺀 2주 스트립 (달력 뷰 없음) */
+  /* 날짜: 모바일 = 2주 스트립 / 데스크톱(860px~) = 한 달 달력 */
   function renderDates() {
     var s = bySlug(state.subject);
     var dates = stripDates();
@@ -698,6 +815,42 @@
         ' aria-label="' + esc(fmtLong(k) + (open ? " 예약가능" : " 예약가능 없음")) + '">' +
         '<span class="' + dwCls + '">' + dwTxt + '</span><span class="dn">' + d.getDate() + '</span><span class="dot" aria-hidden="true"></span></button>';
     }).join("");
+    renderCalendar(s, dates);
+  }
+
+  function renderCalendar(s, dates) {
+    var box = $("#dateCal");
+    if (!box) return;
+    if (!dates.length) { box.innerHTML = ""; return; }
+    var minD = dates[0], maxD = dates[dates.length - 1];
+    if (!calView) {
+      var base = state.date ? parseKey(state.date) : minD;
+      calView = { y: base.getFullYear(), m: base.getMonth() };
+    }
+    var y = calView.y, m = calView.m;
+    var daysInMonth = new Date(y, m + 1, 0).getDate();
+    var startDow = new Date(y, m, 1).getDay();
+    var canPrev = new Date(y, m - 1, 1) >= new Date(minD.getFullYear(), minD.getMonth(), 1);
+    var canNext = new Date(y, m + 1, 1) <= new Date(maxD.getFullYear(), maxD.getMonth(), 1);
+    var openSet = {};
+    dates.forEach(function (d) { var k = keyOf(d); if (openTimes(s, k).length) openSet[k] = 1; });
+    var cells = "";
+    for (var i = 0; i < startDow; i++) cells += '<span class="cal-pad" aria-hidden="true"></span>';
+    for (var day = 1; day <= daysInMonth; day++) {
+      var k2 = keyOf(new Date(y, m, day));
+      var open = !!openSet[k2], sel = state.date === k2;
+      cells += '<button class="cal-day' + (open ? " open" : "") + (sel ? " sel" : "") + '" type="button" data-date="' + k2 + '"' +
+        (open ? "" : " disabled") + ' aria-pressed="' + sel + '" aria-label="' + esc(fmtLong(k2) + (open ? " 예약가능" : " 예약불가")) + '">' +
+        '<span class="cd">' + day + '</span>' + (open ? '<span class="cdot" aria-hidden="true"></span>' : '') + '</button>';
+    }
+    box.innerHTML =
+      '<div class="cal-head">' +
+        '<button class="cal-nav" type="button" data-cal="-1" aria-label="이전 달"' + (canPrev ? "" : " disabled") + '>‹</button>' +
+        '<b class="cal-title">' + y + '년 ' + (m + 1) + '월</b>' +
+        '<button class="cal-nav" type="button" data-cal="1" aria-label="다음 달"' + (canNext ? "" : " disabled") + '>›</button>' +
+      '</div>' +
+      '<div class="cal-dow" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>' +
+      '<div class="cal-grid">' + cells + '</div>';
   }
 
   function renderSlots() {
@@ -755,6 +908,11 @@
   function openSheet(startStep) {
     var s = bySlug(state.subject);
     if (!s || !state.date || !state.time) return;
+    var pk = planPurposeKey(state.selectedPlan);
+    if (pk && state.form.purposeKey !== "custom") {
+      state.form.purposeKey = pk;
+      updatePurposeUI();
+    }
     state.doneBooking = null;
     state.submitting = false;
     state.step = typeof startStep === "number" ? Math.max(0, Math.min(LAST_STEP, startStep)) : 0;
@@ -977,6 +1135,7 @@
       var nd = nearestOpenDate(s);
       if (nd) state.date = nd;
     }
+    calView = null;
     renderDates();
     renderSlots();
     renderQuick();
@@ -1229,6 +1388,21 @@
         if (!isNaN(st)) goStep(st);
         return;
       }
+      var planBtn = e.target.closest("#planGrid .plan[data-plan]");
+      if (planBtn) { selectPlan(planBtn.getAttribute("data-plan")); return; }
+      var calNav = e.target.closest(".cal-nav");
+      if (calNav && !calNav.disabled) {
+        var dir = parseInt(calNav.getAttribute("data-cal"), 10);
+        if (calView && !isNaN(dir)) {
+          var nm = calView.m + dir, ny = calView.y;
+          if (nm < 0) { nm = 11; ny--; } else if (nm > 11) { nm = 0; ny++; }
+          calView = { y: ny, m: nm };
+          renderDates();
+        }
+        return;
+      }
+      var calDay = e.target.closest(".cal-day");
+      if (calDay && !calDay.disabled) { chooseDate(calDay.getAttribute("data-date")); return; }
       var dbtn = e.target.closest(".date-btn");
       if (dbtn && !dbtn.disabled) { chooseDate(dbtn.getAttribute("data-date")); return; }
       var slot = e.target.closest(".slot.open");
@@ -1422,6 +1596,8 @@
   function chooseDate(k) {
     if (!k) return;
     state.date = k;
+    var cd = parseKey(k);
+    calView = { y: cd.getFullYear(), m: cd.getMonth() };
     state.time = null;
     renderDates();
     renderSlots();
@@ -1462,6 +1638,12 @@
   function pickPurpose(key) {
     if (!key) return;
     state.form.purposeKey = key;
+    var subj = bySlug(state.subject);
+    var avail = subj.slug === "admission" ? ["exam"] : subj.slug === "saxophone" ? ["exam"] : ["hobby", "exam", "audition"];
+    if (avail.indexOf(key) >= 0 && state.selectedPlan !== key) {
+      state.selectedPlan = key;
+      renderPlans();
+    }
     updatePurposeUI();
     clearTimeout(autoTimer);
     if (key !== "custom") {
