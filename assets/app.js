@@ -178,14 +178,14 @@
     {
       slug: "drum", name: "드럼", en: "DRUM", img: "assets/img/drum.jpg",
       alt: "드럼 DRUM 과목 배너",
-      tagline: "방음 레슨실에서 스틱부터 필인·솔로까지",
+      tagline: "좋아하는 노래에 맞춰 연주, 필인·스트레스 해소",
       hookTitle: "공연장의 드럼을 보고 가슴이 뛴 적이 있으신가요?",
       hookLines: ["기본적인 연주법과 악보보는법, 다양한 리듬·필인을 배우게 됩니다.", "좋아하는 노래에 맞춰 직접 연주하면서 스트레스를 날려보세요"],
-      desc: "방음 레슨실에서 드럼 전공 강사가 리듬이론·필인·솔로·녹음까지 1:1로 지도해요.",
+      desc: "드럼 전공 강사가 기본 연주부터 리듬이론·필인·솔로·녹음까지 1:1로 지도해요.",
       slotSub: "30분 1:1 무료체험",
       curTitle: "드럼 커리큘럼",
       curSub: "테크닉 → 리딩 → 반주법 → 카피 → 즉흥연주 → 녹음",
-      curNote: "드럼 전공 강사가 주 1회(월 4회) 1:1로 지도해요. 학원에 드럼이 11대 준비되어 있고, 방음 레슨실과 365일 연습실에서 자유롭게 연습할 수 있어요.",
+      curNote: "드럼 전공 강사가 주 1회(월 4회) 1:1로 지도해요. 학원에 드럼이 11대 준비되어 있고, 365일 연습실에서 자유롭게 연습할 수 있어요.",
       cur: [
         { en: "Lesson", ko: "테크닉 1:1 레슨", desc: "악기의 기본부터 다양한 테크닉" },
         { en: "Reading", ko: "리딩", desc: "음표·쉼표, 악보 보는 법" },
@@ -1403,6 +1403,12 @@
 
     document.addEventListener("click", function (e) {
       if (!e.target || !e.target.closest) return;
+      var heroCta = e.target.closest("#heroCta");
+      if (heroCta) {
+        var subjSec = document.querySelector(".subjects");
+        if (subjSec) { try { subjSec.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (err) { subjSec.scrollIntoView(); } }
+        return;
+      }
       var card = e.target.closest("#subjectGrid .card");
       if (card) { goSubject(card.getAttribute("data-subject")); return; }
       var chip = e.target.closest(".sub-chip");
