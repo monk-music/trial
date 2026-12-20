@@ -10,6 +10,8 @@
 <script>
 var q = new URLSearchParams(location.search);
 var p = q.get("p") || "";
+var hh = parseInt(q.get("h") || "820", 10);
+document.getElementById("f").style.height = hh + "px";
 document.getElementById("f").src = "./" + (p ? "?" + p : "");
 </script>
 </body>
