@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>mobile 384 harness (임시 검증용)</title>
+<style>html,body{margin:0;padding:0;background:#dfe3ea;overflow:hidden}iframe{display:block;border:0;width:384px;height:820px;background:#fff}</style>
+</head>
+<body>
+<iframe id="f"></iframe>
+<script>
+var q = new URLSearchParams(location.search);
+var p = q.get("p") || "";
+var hh = parseInt(q.get("h") || "820", 10);
+var fr = document.getElementById("f");
+fr.style.height = hh + "px";
+fr.onload = function () {
+  var sy = parseInt(q.get("sy") || "0", 10);
+  var sel = q.get("sel") || "";
+  function scrollToSy() { try { if (sy) fr.contentWindow.scrollTo(0, sy); } catch (e) {} }
+  function act() {
+    try {
+      var d = fr.contentDocument;
+      if (sel === "slot") {
+        var c = d.querySelector(".cal-day.open"); if (c) c.click();
+        setTimeout(function () { var s = d.querySelector(".slot.open"); if (s) s.click(); }, 120);
+      }
+      if (sel === "plan") { var pl = d.querySelector('.plan[data-plan="hobby"]'); if (pl) pl.click(); }
+      if (sel === "chip2") { var ch = d.querySelectorAll(".sub-chip")[1]; if (ch) ch.click(); }
+      if (sel === "chip9") { var ch2 = d.querySelectorAll(".sub-chip")[8]; if (ch2) ch2.click(); }
+    } catch (e) {}
+  }
+  setTimeout(act, 400);
+  [60, 250, 600, 1000, 1500].forEach(function (t) { setTimeout(scrollToSy, t); });
+};
+fr.src = "./" + (p ? "?" + p : "");
+</script>
+</body>
+</html>
