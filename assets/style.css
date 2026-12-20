@@ -441,7 +441,7 @@ a{color:inherit}
 
 .book-main{display:flex;flex-direction:column;gap:11px;margin-top:7px}
 
-/* ⚡ 빠른 추천 */
+/* 빠른 추천 (가장 빠른 체험) */
 .quick{
   position:relative;display:flex;align-items:center;gap:12px;width:100%;text-align:left;
   padding:13px 15px;border-radius:20px;overflow:hidden;color:#fff;
