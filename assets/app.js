@@ -12,7 +12,7 @@
   var DOW = ["일", "월", "화", "수", "목", "금", "토"];
   var HOLIDAYS = { "2026-12-25": "크리스마스 휴무", "2027-01-01": "신정 휴무" };
   var STORE_KEY = "monk_trial_v1";
-  var LAST_STEP = 3; // 0..3 → 4단계 (성별·목적·이메일은 4페이지 한 장)
+  var LAST_STEP = 3; // 0..3 → 4단계 (성별·목적은 4페이지 한 장)
 
   /* ── 과목별 미니 SVG 심볼 (1페이지 디자인 카드 · 사진 없음) ─────── */
   var SVG_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
@@ -449,7 +449,7 @@
       id: "T-SAMPLE", sample: true, subject: "guitar", date: date, time: time,
       name: "김하늘", phone: "010-1234-5678", phoneDigits: "01012345678",
       birthYear: "1998", gender: "female", genderLabel: "여성",
-      email: "haneul@naver.com", purposeLabel: "취미로 즐겁게", canceled: false, created: 0
+      purposeLabel: "취미로 즐겁게", canceled: false, created: 0
     };
   }
   var sampleBooking = buildSampleBooking();
@@ -507,7 +507,7 @@
   }
 
   /* ── 상태 ─────────────────────────────────────────────────────── */
-  function blankForm() { return { name: "", phone: "", birth: "", gender: "", emailRaw: "", domain: "", purposeKey: "", custom: "", isParent: false }; }
+  function blankForm() { return { name: "", phone: "", birth: "", gender: "", purposeKey: "", custom: "", isParent: false }; }
   var state = {
     view: "home", subject: null, date: null, time: null,
     step: 0, form: blankForm(), doneBooking: null, submitting: false,
@@ -531,13 +531,6 @@
     if (state.form.gender === "female") return "여성";
     return "";
   }
-  function effectiveEmail() {
-    var raw = state.form.emailRaw.trim();
-    if (raw.indexOf("@") >= 0) return raw;
-    if (raw && state.form.domain) return raw + state.form.domain;
-    return raw;
-  }
-  function validEmail() { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(effectiveEmail()); }
   function validPurpose() {
     if (state.form.purposeKey === "custom") return state.form.custom.trim().length >= 1;
     return !!state.form.purposeKey;
@@ -1340,7 +1333,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     back.disabled = !showBack;
 
     renderSheetContext();
-    if (step === 3) { updateGenderUI(); updatePurposeUI(); syncEmailUI(); }
+    if (step === 3) { updateGenderUI(); updatePurposeUI(); }
     syncStepButtons();
     applyParentUI();
 
@@ -1360,7 +1353,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
   function focusStep(step) {
     if (state.doneBooking || !isSheetOpen()) return;
     if (step === 3) {
-      /* 4페이지(성별·목적·이메일)는 입력칸이 아래쪽이라 자동 포커스하지 않음 — 모바일 키보드가 화면을 가리지 않게. 이전 칸 Enter로 넘어온 포커스도 풀어 둔다 */
+      /* 4페이지(성별·목적)는 입력칸이 아래쪽이라 자동 포커스하지 않음 — 모바일 키보드가 화면을 가리지 않게. 이전 칸 Enter로 넘어온 포커스도 풀어 둔다 */
       var ae = document.activeElement;
       if (ae && ae.blur && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) ae.blur();
       return;
@@ -1388,8 +1381,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     $("#next1").disabled = !validName();
     $("#next2").disabled = !validPhone();
     $("#next3").disabled = !validBirth();
-    $("#submitBtn").disabled = state.submitting || !(validGender() && validPurpose() && validEmail());
-    syncEmailUI();
+    $("#submitBtn").disabled = state.submitting || !(validGender() && validPurpose());
   }
 
   /* ── 학부모 체크 (성함 → 아이 이름으로 전환) ─────────────────── */
@@ -1418,23 +1410,6 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     if (detail) detail.hidden = true;
     if (more) { more.setAttribute("aria-expanded", "false"); more.textContent = CONSENT_MORE_TXT; }
   }
-  /* ── 이메일 도메인 자동완성 ───────────────────────────────────── */
-  function activeDomain() {
-    var raw = state.form.emailRaw.trim();
-    if (raw.indexOf("@") >= 0) return "@" + raw.split("@").slice(1).join("@").toLowerCase();
-    return state.form.domain;
-  }
-  function syncEmailUI() {
-    var ad = activeDomain();
-    $$(".domain-chip").forEach(function (ch) {
-      ch.setAttribute("aria-pressed", ch.getAttribute("data-domain") === ad ? "true" : "false");
-    });
-    var raw = state.form.emailRaw.trim();
-    var eff = effectiveEmail();
-    $("#emailPreview").textContent = (state.form.domain && raw && raw.indexOf("@") < 0 && eff) ? "받는 주소: " + eff : "";
-    $("#inEmail").placeholder = (state.form.domain && !raw) ? "아이디를 입력하세요" : "monk";
-  }
-
   /* ── 성별 · 목적 ─────────────────────────────────────────────── */
   function updateGenderUI() {
     $$(".gender-btn").forEach(function (b) {
@@ -1473,7 +1448,6 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     if (state.step !== 3) goStep(3);
     if (!validGender()) { scrollStepTo("#secGender"); return; }
     if (!validPurpose()) { scrollStepTo(state.form.purposeKey === "custom" ? "#purposeCustom" : "#secPurpose"); return; }
-    if (!validEmail()) { scrollStepTo("#secEmail"); return; }
     state.submitting = true;
     var btn = $("#submitBtn");
     btn.classList.add("loading");
@@ -1487,7 +1461,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
       subject: state.subject, date: state.date, time: state.time,
       name: state.form.name.trim(), phone: state.form.phone, phoneDigits: phoneDigits(),
       birthYear: state.form.birth, gender: state.form.gender, genderLabel: genderLabel(),
-      email: effectiveEmail(), purposeLabel: purposeLabel(), isParent: !!state.form.isParent,
+      purposeLabel: purposeLabel(), isParent: !!state.form.isParent,
       canceled: false, created: Date.now()
     };
     store.userBookings.push(booking);
@@ -1550,13 +1524,13 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     var s = bySlug(b.subject);
     var d = parseKey(b.date);
     $("#successSub").innerHTML = esc(fmtLong(b.date)) + " " + esc(b.time) + " · " + esc(s.name) +
-      "<br>확정 안내는 입력하신 이메일로 보내드려요.";
+      "<br>확정 안내는 카카오톡 알림톡으로 보내드려요.";
     var q = encodeURIComponent("몽크실용음악학원");
     var naver = "https://map.naver.com/p/search/" + q;
     var kakao = "https://map.kakao.com/link/search/" + q;
     var rows = passRow("신청자", esc(b.name) + " · " + esc(b.phone));
     if (b.birthYear) rows += passRow("출생연도·성별", esc(b.birthYear) + "년생 · " + esc(b.genderLabel || ""));
-    rows += passRow("확정 안내", esc(b.email));
+    rows += passRow("확정 안내", "카카오톡 알림톡");
     rows += passRow("목적", esc(b.purposeLabel));
     $("#successPass").innerHTML =
       '<div class="pass">' +
@@ -1607,12 +1581,12 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
   function resetForm() {
     state.form = blankForm();
     state.submitting = false;
-    var fields = ["#inName", "#inPhone", "#inBirth", "#inEmail", "#inCustom"];
+    var fields = ["#inName", "#inPhone", "#inBirth", "#inCustom"];
     fields.forEach(function (sel) {
       var el = $(sel);
       if (el) { el.value = ""; el.classList.remove("bad"); }
     });
-    ["#errName", "#errPhone", "#errBirth", "#errEmail", "#errCustom"].forEach(function (sel) {
+    ["#errName", "#errPhone", "#errBirth", "#errCustom"].forEach(function (sel) {
       var el = $(sel); if (el) el.classList.remove("show");
     });
     $$(".gender-btn").forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
@@ -1620,7 +1594,6 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     $("#purposeCustom").classList.remove("show");
     collapseConsentDetail();
     applyParentUI();
-    syncEmailUI();
     syncStepButtons();
   }
 
@@ -1661,7 +1634,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
         '<span class="st' + (b.canceled ? " off" : "") + '">' + (b.canceled ? "취소됨" : "예약 확정") + '</span></div>' +
       '<div class="res-when">' + (d.getMonth() + 1) + '/' + d.getDate() + ' (' + DOW[d.getDay()] + ') ' + esc(b.time) +
         '<small>' + esc(b.sample ? "샘플 예약" : s.slotSub) + '</small></div>' +
-      '<div class="res-meta">' + esc(b.name) + ' · ' + esc(b.phone) + ' · ' + esc(b.email) + '</div>' +
+      '<div class="res-meta">' + esc(b.name) + ' · ' + esc(b.phone) + '</div>' +
       (confirming
         ? '<div class="confirm-box"><p>이 예약을 취소할까요? 취소하면 그 시간은 다른 분께 다시 열려요.</p>' +
           '<div class="row"><button type="button" data-lk="cancelNo">닫기</button>' +
@@ -1815,8 +1788,6 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
       if (phSlot) { todayPhoneNotice(); return; }
       var slot = e.target.closest(".slot.open");
       if (slot) { pickSlot(slot.getAttribute("data-time")); return; }
-      var dom = e.target.closest(".domain-chip");
-      if (dom) { pickDomain(dom.getAttribute("data-domain")); return; }
       var gb = e.target.closest(".gender-btn");
       if (gb) { pickGender(gb.getAttribute("data-gender")); return; }
       var pb = e.target.closest(".purpose-btn");
@@ -1880,7 +1851,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     });
 
     /* 입력 */
-    var inName = $("#inName"), inPhone = $("#inPhone"), inBirth = $("#inBirth"), inEmail = $("#inEmail"), inCustom = $("#inCustom");
+    var inName = $("#inName"), inPhone = $("#inPhone"), inBirth = $("#inBirth"), inCustom = $("#inCustom");
     inName.addEventListener("input", function () {
       state.form.name = inName.value;
       var v = inName.value.trim();
@@ -1916,18 +1887,6 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     inBirth.addEventListener("keydown", function (e) {
       if (e.key === "Enter" && validBirth()) { e.preventDefault(); goStep(3); }
     });
-    inEmail.addEventListener("input", function () {
-      state.form.emailRaw = inEmail.value;
-      if (inEmail.value.indexOf("@") >= 0) state.form.domain = "";
-      var bad = inEmail.value.indexOf("@") >= 0 && inEmail.value.length > 3 && !validEmail();
-      inEmail.classList.toggle("bad", bad);
-      $("#errEmail").classList.toggle("show", bad);
-      syncEmailUI();
-      syncStepButtons();
-    });
-    inEmail.addEventListener("keydown", function (e) {
-      if (e.key === "Enter" && validEmail()) { e.preventDefault(); submitBooking(); }
-    });
     inCustom.addEventListener("input", function () {
       state.form.custom = inCustom.value;
       inCustom.classList.remove("bad");
@@ -1935,11 +1894,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
       syncStepButtons();
     });
     inCustom.addEventListener("keydown", function (e) {
-      if (e.key === "Enter" && state.form.custom.trim().length >= 1) {
-        e.preventDefault();
-        scrollStepTo("#secEmail");
-        setTimeout(function () { try { $("#inEmail").focus({ preventScroll: true }); } catch (err) {} }, 50);
-      }
+      if (e.key === "Enter" && state.form.custom.trim().length >= 1) { e.preventDefault(); submitBooking(); }
     });
 
     /* 예약조회 결과 액션 */
@@ -2028,23 +1983,6 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     openSheet(0);
   }
 
-  function pickDomain(dom) {
-    if (!dom) return;
-    var raw = state.form.emailRaw.trim();
-    if (raw.indexOf("@") >= 0) {
-      var local = raw.split("@")[0];
-      state.form.emailRaw = local + dom;
-      $("#inEmail").value = state.form.emailRaw;
-    } else if (state.form.domain === dom) {
-      state.form.domain = "";
-    } else {
-      state.form.domain = dom;
-      if (!raw) setTimeout(function () { try { $("#inEmail").focus({ preventScroll: true }); } catch (e) {} }, 50);
-    }
-    syncEmailUI();
-    syncStepButtons();
-  }
-
   function pickPurpose(key) {
     if (!key) return;
     state.form.purposeKey = key;
@@ -2058,8 +1996,6 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     if (key === "custom") {
       scrollStepTo("#purposeCustom");
       setTimeout(function () { try { $("#inCustom").focus({ preventScroll: true }); } catch (e) {} }, 50);
-    } else {
-      scrollStepTo("#secEmail");
     }
   }
 

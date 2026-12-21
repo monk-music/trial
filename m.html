@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>19차 384 harness (임시 검증용)</title>
+<style>
+html,body{margin:0;padding:0;background:#dfe3ea;overflow:hidden}
+iframe{display:block;border:0;width:384px;height:820px;background:#fff}
+#out{position:fixed;left:400px;top:0;width:600px;max-height:820px;overflow:auto;white-space:pre-wrap;font:12px/1.5 monospace;background:#fff;padding:8px;display:none}
+</style>
+</head>
+<body>
+<iframe id="f"></iframe>
+<pre id="out"></pre>
+<script>
+var q = new URLSearchParams(location.search);
+var subject = q.get("subject") || "vocal";
+var stage = q.get("s") || "step4";
+var fr = document.getElementById("f");
+var out = document.getElementById("out");
+function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+function W() { return fr.contentWindow; }
+function D() { return fr.contentDocument; }
+function setVal(sel, val) {
+  var el = D().querySelector(sel);
+  el.value = val;
+  el.dispatchEvent(new Event("input", { bubbles: true }));
+  return el;
+}
+function log(o) {
+  o = o || {};
+  o.done = true;
+  window.__test = o;
+  out.textContent = JSON.stringify(o, null, 2) + "\n===DONE===";
+  out.style.display = "block";
+}
+
+/* 매 실행마다 저장소 초기화 + legacy 예약(옛 email 필드 포함) 시드 */
+try { localStorage.removeItem("monk_trial_v1"); } catch (e) {}
+if (q.get("legacy") === "1") {
+  try {
+    localStorage.setItem("monk_trial_v1", JSON.stringify({
+      userBookings: [{
+        id: "T-1220-099", subject: "vocal", date: "2026-12-22", time: "14:00",
+        name: "김하늘", phone: "010-1234-5678", phoneDigits: "01012345678",
+        birthYear: "1995", gender: "female", genderLabel: "여성",
+        email: "legacy@naver.com", purposeLabel: "취미로 즐겁게", isParent: false,
+        canceled: false, created: 1766000000000
+      }],
+      sampleCanceled: false
+    }));
+  } catch (e) {}
+}
+
+fr.onload = function () {
+  run().catch(function (e) { log({ error: String(e && e.stack || e) }); });
+};
+fr.src = "./?subject=" + encodeURIComponent(subject) + "&cb=" + Date.now();
+
+async function fillToStep4() {
+  var qb = D().querySelector("#quickBtn");
+  if (!qb) throw new Error("no quickBtn");
+  qb.click();
+  await sleep(650);
+  setVal("#inName", "김하늘");
+  await sleep(80);
+  D().querySelector("#next1").click();
+  await sleep(500);
+  setVal("#inPhone", "01012345678");
+  await sleep(80);
+  D().querySelector("#next2").click();
+  await sleep(500);
+  setVal("#inBirth", "1992");
+  await sleep(80);
+  D().querySelector("#next3").click();
+  await sleep(700);
+}
+
+function step4Checks(r) {
+  var step3 = D().querySelector('.step[data-step="3"]');
+  var body = D().querySelector('.step[data-step="3"] .step-body');
+  r.step4 = {
+    track: D().querySelector("#sheetTrack").style.transform,
+    hasInEmail: !!D().querySelector("#inEmail"),
+    hasSecEmail: !!D().querySelector("#secEmail"),
+    hasSecEmailT: !!D().querySelector("#secEmailT"),
+    hasErrEmail: !!D().querySelector("#errEmail"),
+    hasDomainChips: !!D().querySelector("#domainChips"),
+    hasEmailPreview: !!D().querySelector("#emailPreview"),
+    hasInCustom: !!D().querySelector("#inCustom"),
+    customEnterHint: (D().querySelector("#inCustom") || {}).getAttribute ? D().querySelector("#inCustom").getAttribute("enterkeyhint") : null,
+    qText: (step3.querySelector(".q") || {}).textContent || null,
+    submitText: D().querySelector("#submitBtn").textContent,
+    submitDisabled: D().querySelector("#submitBtn").disabled,
+    aboutTitles: Array.prototype.map.call(step3.querySelectorAll(".about-title"), function (x) { return x.textContent.replace(/\s+/g, " ").trim(); }),
+    step3TextHasEmail: /이메일|메일 주소/.test(step3.textContent),
+    bodyScrollH: body ? body.scrollHeight : null,
+    bodyClientH: body ? body.clientHeight : null,
+    iframeH: w0().innerHeight
+  };
+}
+function w0() { return fr.contentWindow; }
+
+async function run() {
+  await sleep(500);
+  var r = { subject: subject, stage: stage };
+  var w = W();
+
+  if (stage === "consent") {
+    var qb0 = D().querySelector("#quickBtn");
+    if (!qb0) { log({ error: "no quickBtn" }); return; }
+    qb0.click();
+    await sleep(650);
+    setVal("#inName", "김하늘");
+    await sleep(80);
+    D().querySelector("#consentMore").click();
+    await sleep(300);
+    r.consent = {
+      hidden: D().querySelector("#consentDetail").hidden,
+      text: D().querySelector("#consentDetail").textContent.replace(/\s+/g, " ").trim(),
+      hasEmail: /이메일/.test(D().querySelector("#consentDetail").textContent),
+      next1Disabled: D().querySelector("#next1").disabled
+    };
+    log(r);
+    return;
+  }
+
+  await fillToStep4();
+  step4Checks(r);
+
+  if (stage === "step4empty") { log(r); return; }
+
+  if (stage === "step4purpose") {
+    D().querySelector('.purpose-btn[data-purpose="hobby"]').click();
+    await sleep(200);
+    r.step4.afterPurposeOnly = D().querySelector("#submitBtn").disabled;
+    log(r); return;
+  }
+
+  if (stage === "step4" || stage === "step4sel") {
+    D().querySelector('.gender-btn[data-gender="male"]').click();
+    await sleep(200);
+    r.step4.afterGenderOnly = D().querySelector("#submitBtn").disabled;
+    if (stage === "step4") { log(r); return; }
+    D().querySelector('.purpose-btn[data-purpose="hobby"]').click();
+    await sleep(250);
+    r.step4.afterGenderAndPurpose = D().querySelector("#submitBtn").disabled;
+    log(r);
+    return;
+  }
+
+  if (stage === "custom") {
+    D().querySelector('.gender-btn[data-gender="female"]').click();
+    await sleep(150);
+    D().querySelector('.purpose-btn[data-purpose="custom"]').click();
+    await sleep(300);
+    r.custom = {
+      shown: D().querySelector("#purposeCustom").classList.contains("show"),
+      disabledBeforeText: D().querySelector("#submitBtn").disabled
+    };
+    setVal("#inCustom", "밴드 동아리 준비");
+    await sleep(120);
+    r.custom.disabledAfterText = D().querySelector("#submitBtn").disabled;
+    var ev = new w.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+    D().querySelector("#inCustom").dispatchEvent(ev);
+    await sleep(1900);
+    r.custom.successOn = D().querySelector("#successView").classList.contains("on");
+    r.custom.passText = (D().querySelector("#successPass") || {}).textContent ? D().querySelector("#successPass").textContent.replace(/\s+/g, " ").trim() : null;
+    try {
+      var st = JSON.parse(w.localStorage.getItem("monk_trial_v1") || "{}");
+      var ub = st.userBookings || [];
+      r.custom.saved = ub[ub.length - 1];
+      r.custom.savedHasEmail = Object.prototype.hasOwnProperty.call(r.custom.saved || {}, "email");
+    } catch (e) { r.custom.err = String(e); }
+    log(r);
+    return;
+  }
+
+  /* done / lookup */
+  D().querySelector('.gender-btn[data-gender="male"]').click();
+  await sleep(150);
+  D().querySelector('.purpose-btn[data-purpose="hobby"]').click();
+  await sleep(200);
+  r.submitDisabledBeforeClick = D().querySelector("#submitBtn").disabled;
+  D().querySelector("#submitBtn").click();
+  await sleep(1900);
+
+  var cal = D().querySelector("#successCal");
+  r.success = {
+    on: D().querySelector("#successView").classList.contains("on"),
+    sub: D().querySelector("#successSub").textContent.replace(/\s+/g, " ").trim(),
+    passText: D().querySelector("#successPass").textContent.replace(/\s+/g, " ").trim(),
+    passRows: Array.prototype.map.call(D().querySelectorAll("#successPass .pass-row"), function (x) { return x.textContent.replace(/\s+/g, " ").trim(); }),
+    calText: cal ? cal.textContent : null,
+    calHref: cal ? cal.href : null
+  };
+  try {
+    var store = JSON.parse(w.localStorage.getItem("monk_trial_v1") || "{}");
+    var ub = store.userBookings || [];
+    r.saved = ub[ub.length - 1];
+    r.savedHasEmail = Object.prototype.hasOwnProperty.call(r.saved || {}, "email");
+    r.savedCount = ub.length;
+  } catch (e) { r.savedErr = String(e); }
+
+  if (stage === "lookup") {
+    D().querySelector("#successLookup").click();
+    await sleep(800);
+    r.lookup = {
+      modalOn: D().querySelector("#lookupModal").classList.contains("on"),
+      count: D().querySelectorAll("#lookupBody .res").length,
+      metas: Array.prototype.map.call(D().querySelectorAll("#lookupBody .res-meta"), function (x) { return x.textContent; }),
+      hasAt: /@/.test(D().querySelector("#lookupBody").textContent)
+    };
+  }
+  log(r);
+}
+</script>
+</body>
+</html>

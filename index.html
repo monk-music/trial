@@ -25,7 +25,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2325232a'/%3E%3Ctext x='32' y='45' font-family='Arial,Helvetica,sans-serif' font-size='38' font-weight='900' text-anchor='middle' fill='%23ffffff'%3EM%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="assets/style.css?v=20261221o">
+<link rel="stylesheet" href="assets/style.css?v=20261221p">
 </head>
 <body>
 
@@ -369,7 +369,7 @@
             <button class="consent-more" id="consentMore" type="button" aria-expanded="false" aria-controls="consentDetail">개인정보 수집·이용 동의 내용 보기</button>
             <div class="consent-detail" id="consentDetail" hidden>
               <ul>
-                <li><b>수집 항목</b> 성명, 연락처, 출생연도, 성별, 배우려는 목적, 이메일</li>
+                <li><b>수집 항목</b> 성명, 연락처, 출생연도, 성별, 배우려는 목적</li>
                 <li><b>이용 목적</b> 무료체험 예약 확인·강사 배정·안내 발송</li>
                 <li><b>보유 기간</b> 체험 완료 후 6개월</li>
               </ul>
@@ -421,11 +421,11 @@
         </div>
       </div>
 
-      <!-- STEP 4 · 성별 + 목적 + 이메일 + 신청 -->
+      <!-- STEP 4 · 성별 + 목적 + 신청 -->
       <div class="step" data-step="3">
         <div class="step-body">
           <p class="step-kicker">04 · ABOUT YOU</p>
-          <h2 class="q">마지막이에요, 세 가지만 알려주세요!</h2>
+          <h2 class="q">마지막이에요, 두 가지만 알려주세요!</h2>
           <p class="q-sub">고르고 입력하면 바로 신청까지 끝나요.</p>
 
           <section class="about-sec" id="secGender" aria-labelledby="secGenderT">
@@ -452,29 +452,10 @@
             <div class="purpose-custom" id="purposeCustom">
               <label class="field" style="margin-top:0">
                 <span class="field-label">어떤 목적으로 배우고 싶으세요?</span>
-                <input class="big-input" id="inCustom" type="text" placeholder="예: 밴드 동아리 준비" maxlength="40" enterkeyhint="next">
+                <input class="big-input" id="inCustom" type="text" placeholder="예: 밴드 동아리 준비" maxlength="40" enterkeyhint="done">
                 <span class="field-err" id="errCustom">목적을 한 줄 적어 주세요.</span>
               </label>
             </div>
-          </section>
-
-          <section class="about-sec" id="secEmail" aria-labelledby="secEmailT">
-            <h3 class="about-title" id="secEmailT"><em>03</em>안내 받으실 이메일 주소</h3>
-            <p class="reassure">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.6"/><path d="m4 7.5 8 5.8 8-5.8"/></svg>
-              <span>예약 확정 티켓과 오시는 길 안내를 보내드려요</span>
-            </p>
-            <label class="field">
-              <span class="field-label">이메일</span>
-              <input class="big-input" id="inEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="monk" enterkeyhint="done">
-              <span class="field-err" id="errEmail">이메일 주소를 확인해 주세요.</span>
-            </label>
-            <div class="domain-chips" id="domainChips" role="group" aria-label="이메일 도메인 자동완성">
-              <button class="domain-chip" type="button" data-domain="@naver.com" aria-pressed="false">@naver.com</button>
-              <button class="domain-chip" type="button" data-domain="@gmail.com" aria-pressed="false">@gmail.com</button>
-              <button class="domain-chip" type="button" data-domain="@hanmail.net" aria-pressed="false">@hanmail.net</button>
-            </div>
-            <p class="email-preview" id="emailPreview" aria-live="polite"></p>
           </section>
 
           <p class="review-tip">신청 후에도 <b>예약조회</b>에서 확인·취소할 수 있어요.</p>
@@ -529,6 +510,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/app.js?v=20261221o"></script>
+<script src="assets/app.js?v=20261221p"></script>
 </body>
 </html>

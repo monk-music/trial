@@ -908,17 +908,6 @@ body.hascta .toast{bottom:calc(92px + env(safe-area-inset-bottom))}
 .birth-input::placeholder{font-size:15px;letter-spacing:-.01em}
 .year-hint{margin-top:8px;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:-.01em}
 
-.domain-chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
-.domain-chip{
-  min-height:38px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);background:var(--paper);
-  font-size:12.5px;font-weight:800;letter-spacing:-.01em;color:var(--ink2);
-  transition:background .15s,border-color .15s,color .15s,transform .12s;
-}
-.domain-chip:hover{border-color:var(--purple-line);background:var(--purple-soft);color:var(--purple-ink)}
-.domain-chip:active{transform:scale(.96)}
-.domain-chip[aria-pressed="true"]{background:var(--purple-soft);border-color:var(--purple);color:var(--purple-ink);box-shadow:0 0 0 2px var(--b-ring)}
-.email-preview{margin-top:9px;min-height:18px;font-size:12px;font-weight:800;color:var(--mint-ink);letter-spacing:-.01em}
-
 /* 18차 · 학부모 칩(알약 모양) 토글 (성함 입력칸 아래) */
 .parent-chip{
   display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:30px;padding:0 12px;margin-top:8px;border-radius:999px;
@@ -978,7 +967,7 @@ body.hascta .toast{bottom:calc(92px + env(safe-area-inset-bottom))}
 .purpose-custom{display:none;margin-top:12px}
 .purpose-custom.show{display:block;animation:fadeUp .22s both}
 
-/* 4페이지 · 성별 + 목적 + 이메일 한 장 */
+/* 4페이지 · 성별 + 목적 한 장 */
 .about-sec{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
 .about-title{display:flex;align-items:baseline;gap:7px;font-size:14.5px;font-weight:800;letter-spacing:-.035em;line-height:1.35;color:var(--ink);word-break:keep-all}
 .about-title em{flex:none;font-style:normal;font-family:var(--serif);font-size:10.5px;font-weight:600;letter-spacing:.15em;color:var(--purple)}

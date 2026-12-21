@@ -3,6 +3,15 @@
 - 공개 주소: https://monk-music.github.io/trial/
 - 과목별 직접 링크: `https://monk-music.github.io/trial/?subject=vocal` (지원 slug: `vocal`, `vocal-f`, `jazz-piano`, `guitar`, `bass`, `drum`, `saxophone`, `compose`, `midi`, `singer-songwriter`, `admission`)
 
+## 19차에서 바뀐 점 (이메일 칸 제거 · 카카오톡 알림톡 안내)
+- **4페이지 이메일 입력 블록 삭제 (욱쓰님 11:21 "아 알리톡이면 이메일 없어도 되네")**: `03 안내 받으실 이메일 주소`(`#secEmailT`) 제목·`#inEmail` 입력칸·`#errEmail`·`#domainChips`·`#emailPreview` 삭제. 4페이지는 01 성별 → 02 목적 → 신청 버튼만 남기고, 제목은 `마지막이에요, 두 가지만 알려주세요!`로 수정. 신청 버튼(`#submitBtn`) 활성 조건은 성별·목적(직접 입력 포함) 둘 다 선택.
+- **app.js 정리**: `blankForm().emailRaw/domain`·`effectiveEmail()`·`validEmail()`·이메일 도메인 자동완성(`activeDomain`·`syncEmailUI`·`pickDomain`·`.domain-chip` 클릭)·`submitBooking`의 이메일 검사·저장 booking의 `email` 필드(샘플 예약 포함)·`resetForm`의 `#inEmail`/`#errEmail` 삭제. 목적 직접 입력칸 Enter는 바로 신청(`submitBooking`, `enterkeyhint="done"`). 기존 localStorage 예약에 남아 있는 `email` 필드는 그냥 무시.
+- **완료 티켓의 `확정 안내` 행**: 이메일 주소 대신 `카카오톡 알림톡`. 성공 화면 문구 `확정 안내는 입력하신 이메일로 보내드려요.` → `확정 안내는 카카오톡 알림톡으로 보내드려요.`
+- **예약조회 목록(`res-meta`)**: `성함 · 연락처 · 이메일` → `성함 · 연락처`.
+- **개인정보 동의 상세 `수집 항목`**: `성명, 연락처, 출생연도, 성별, 배우려는 목적` (이메일 삭제).
+- `style.css`의 `.domain-chips`·`.domain-chip*`·`.email-preview` 규칙 삭제.
+- 캐시 버전 `v=20261221o → p`(index.html 두 곳).
+
 ## 18차에서 바뀐 점 (.ics 파일 빼고 구글 캘린더 링크만)
 - **`.ics` 파일 기능 전부 제거 (욱쓰님 10:37~10:39 "파일은 빼고 구글캘린더만하자" / "파일은 오바다" / "항상 편의성을 생각해야함")**: `downloadIcs`·`buildIcs`·VCALENDAR 생성·자동 다운로드·`캘린더 파일을 받았어요` 안내·관련 CSS(`.addcal` 등) 삭제.
 - **4페이지 체크박스 제거**: `☐ 까먹지 말기 (내 캘린더에 추가)` 행과 `.ics` 안내문 삭제. 저장 예약 객체의 `addCal` 필드도 제거(기존 localStorage 예약에 남은 필드는 그냥 무시).
