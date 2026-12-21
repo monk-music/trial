@@ -1277,7 +1277,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
       var k2 = keyOf(new Date(y, m, day));
       var open = !!openSet[k2], has = !!hasSet[k2], sel = state.date === k2, isToday = k2 === todayK;
       cells += '<button class="cal-day' + (open ? " open" : has ? " phone" : "") + (sel ? " sel" : "") + (isToday ? " today" : "") + '" type="button" data-date="' + k2 + '"' +
-        (has ? "" : " disabled") + ' aria-pressed="' + sel + '"' + (isToday ? ' aria-current="date"' : '') + ' aria-label="' + esc(fmtLong(k2) + (isToday ? " 오늘" : "") + (open ? " 예약가능" : has ? " 당일 전화 문의" : " 예약불가")) + '">' +
+        (has ? "" : " disabled") + ' aria-pressed="' + sel + '"' + (isToday ? ' aria-current="date"' : '') + ' aria-label="' + esc(fmtLong(k2) + (isToday ? " 오늘" : "") + (open ? " 예약가능" : has ? " 당일 문의" : " 예약불가")) + '">' +
         '<span class="cd">' + day + '</span>' + (isToday ? '<span class="ctoday" aria-hidden="true">오늘</span>' : (open ? '<span class="cdot" aria-hidden="true"></span>' : '')) + '</button>';
     }
     box.innerHTML =
@@ -1306,7 +1306,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
 
     title.textContent = fmtLong(state.date) + (dayDiff(state.date) === 0 ? " · 오늘" : dayDiff(state.date) === 1 ? " · 내일" : "");
     var open = openTimes(s, state.date), phone = phoneTimes(s, state.date);
-    count.textContent = open.length ? "예약가능 " + open.length + "칸" : (phone.length ? "당일 전화 문의" : "마감");
+    count.textContent = open.length ? "예약가능 " + open.length + "칸" : (phone.length ? "당일 문의" : "마감");
     count.className = "slot-count" + (open.length ? "" : " zero");
 
     box.innerHTML = TIMES.map(function (t) {
@@ -1318,14 +1318,14 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
         return '<div class="slot closed" aria-label="' + t + ' 마감"><span class="t">' + t + '</span><span class="s">마감</span></div>';
       }
       if (st === "phone") {
-        return '<button class="slot phone" type="button" data-time="' + t + '" aria-label="' + t + ' 당일 전화 문의"><span class="t">' + t + '</span><span class="s">당일 전화</span></button>';
+        return '<button class="slot phone" type="button" data-time="' + t + '" aria-label="' + t + ' 당일 문의"><span class="t">' + t + '</span><span class="s">당일 문의</span></button>';
       }
       var sel = state.time === t;
       return '<button class="slot open' + (sel ? " sel" : "") + '" type="button" data-time="' + t + '" aria-pressed="' + sel + '" aria-label="' + t + ' 예약가능, 이 시간으로 신청하기">' +
         '<span class="t">' + t + '</span><span class="s">' + (sel ? "선택됨" : "예약가능") + '</span></button>';
     }).join("");
 
-    note.innerHTML = esc(s.desc) + '<br>급하시면 전화 주세요 · <a href="tel:0312642233">031-264-2233</a>';
+    note.innerHTML = esc(s.desc) + '<br>궁금한 점은 오른쪽 아래 ‘문의’ 버튼을 눌러주세요';
   }
 
   function renderCta() {
@@ -1831,7 +1831,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     toastTimer = setTimeout(function () { el.classList.remove("on"); }, rich ? 4600 : 2600);
   }
   function todayPhoneNotice() {
-    toast('급하시면 바로 전화해 주세요 · <a href="tel:0312642233">031-264-2233</a>', true);
+    toast('궁금한 점은 오른쪽 아래 ‘문의’ 버튼을 눌러주세요');
   }
 
   /* ── 이벤트 바인딩 ────────────────────────────────────────────── */
