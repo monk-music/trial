@@ -586,7 +586,7 @@ body.probe #bar{display:none}
     r.quick = txt(doc, "#quickBtn").replace(/\s+/g, " ");
     r.openDays = doc.querySelectorAll(".cal-day.open").length;
     /* 응답 도착 */
-    win.__releaseSlots__();
+    win.__releaseSlots();
     await waitFor(function () { return doc.querySelectorAll(".cal-day.open").length > 0; }, 5000, "slots after release");
     await sleep(200);
     r.slotCountAfter = txt(doc, "#slotCount");
