@@ -3,6 +3,11 @@
 - 공개 주소: https://monk-music.github.io/trial/
 - 과목별 직접 링크: `https://monk-music.github.io/trial/?subject=vocal` (지원 slug: `vocal`, `vocal-f`, `jazz-piano`, `guitar`, `bass`, `drum`, `saxophone`, `compose`, `midi`, `singer-songwriter`, `admission`)
 
+## 17차에서 바뀐 점 (등록순서 카드 3장·가로줄 색 구분)
+- **등록순서 카드 3장 — 서로 살짝 다른 색(욱쓰님 10:24 "색상이 너무 똑같아서 살짝 다른색으로")**: 1번 `.order-card`는 과목 틴트(`--b-tint`), 2번은 과목 포인트 색조를 +34°, 3번은 −34° 돌린 연한 틴트(밝기 93.5%·채도 최소 34%), 테두리 각각 `--b-tint-line-b/c`. `tApplyBookTheme()`에 HSL 색조 이동 헬퍼 `tHueShift(hex, deg, minSat, lSet)` 추가, 파생 변수 `--b-tint-b/c`·`--b-tint-line-b/c`만 새로 주입(기존 `--b-tint`는 다른 컴포넌트 그대로). `#1~#3` 배지 테두리도 각 카드 라인 색에 맞춤.
+- **등록순서 아래 가로줄 — 또 다른 색**: `.order-guarantee` 박스는 과목 대비색(`--b-contrast`, `BOOK_CONTRAST`/보색)을 흰색과 88% 믹스한 틴트(`--b-tint-contr`)·테두리(`--b-tint-contr-line`), 앞의 점은 `--b-contrast` 그대로.
+- 참고: 지시서의 ±16°·흰색 89% 믹스는 RGB 차이가 0~3이라 육안으로 같은 색으로 보여서, 16색 팔레트 중 저채도(Espresso Brown·Charcoal Slate 등)에서도 구분되도록 각도·채도 하한을 조정함.
+
 ## 16차에서 바뀐 점 (개인정보 동의 체크박스 · 캘린더 .ics 체크박스)
 - **1페이지(성함) 개인정보 수집·이용 동의**: 이름 입력칸 위에 `☐ 개인정보 수집·이용 동의 (필수)` 한 줄 + `내용 보기` 토글(접힌 상세: 수집 항목·이용 목적·보유 기간·문의 031-264-2233). 라벨 전체가 눌리고, 기본 미체크. **체크 + 성함 2자 이상**일 때만 `다음` 활성(`state.form.consent`로 보존, 초안 복원·`resetForm`에서 초기화).
 - **4페이지 이메일 영역에 캘린더 체크박스**: 이메일 미리보기 아래에 `☐ 까먹지 말기 (내 캘린더에 추가)` + 작은 안내(`체크하면 신청 완료 때 폰 캘린더에 넣을 .ics 파일을 받아요 · 1시간 전 알림`). 기본 미체크, `state.form.addCal`로 보존.

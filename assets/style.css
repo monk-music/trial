@@ -20,6 +20,8 @@
   --b-tint:#f1efed;
   --b-tint-2:#e9e5e2;
   --b-tint-line:#d7cec7;
+  --b-tint-b:#f4f3e9;--b-tint-c:#f4e9eb;--b-tint-line-b:#dad7b9;--b-tint-line-c:#dab9c0;
+  --b-tint-contr:#e6ecf2;--b-tint-contr-line:#b6c6d9;
   --b-page:#f6f6f8;--b-bg2:#f6f6f8;--b-softbg:var(--b-tint);--b-card:#ffffff;
   --b-ink:#1c1b22;--b-ink2:#474652;--b-soft:#6e6d7a;--b-muted:#9b9aa7;
   --b-line:#ebeaf0;--b-line2:#dcdbe4;
@@ -641,6 +643,10 @@ a{color:inherit}
   border:1px solid var(--b-tint-line);
   box-shadow:0 1px 2px rgba(22,22,40,.03);
 }
+/* 17차: 카드 3장을 서로 살짝 다른 색으로 — 1번 과목 틴트 · 2번 +34° · 3번 −34° */
+.order-card:nth-child(1){background:var(--b-tint);border-color:var(--b-tint-line)}
+.order-card:nth-child(2){background:var(--b-tint-b);border-color:var(--b-tint-line-b)}
+.order-card:nth-child(3){background:var(--b-tint-c);border-color:var(--b-tint-line-c)}
 .order-card::after{content:none}
 .order-no{position:relative;display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;letter-spacing:-.01em;color:var(--soft);line-height:1.2}
 .order-no b{
@@ -648,15 +654,17 @@ a{color:inherit}
   background:#fff;border:1px solid var(--b-tint-line);color:var(--b-accent-ink);
   font-size:10.5px;font-weight:800;letter-spacing:0;
 }
+.order-card:nth-child(2) .order-no b{border-color:var(--b-tint-line-b)}
+.order-card:nth-child(3) .order-no b{border-color:var(--b-tint-line-c)}
 .order-card > b{position:relative;display:block;margin-top:9px;font-size:15.5px;font-weight:800;letter-spacing:-.035em;line-height:1.3;color:var(--ink);word-break:keep-all}
 .order-card p{position:relative;margin-top:5px;font-size:11.5px;font-weight:600;line-height:1.6;color:var(--soft);letter-spacing:-.01em;word-break:keep-all}
 @media (min-width:720px){ .order-card{padding:17px 18px 18px;min-height:140px} .order-card > b{font-size:16.5px} .order-card p{font-size:12px} }
 .order-guarantee{
   display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;padding:12px 14px;
-  border-radius:14px;background:var(--b-tint);border:1px solid var(--b-tint-line);
+  border-radius:14px;background:var(--b-tint-contr);border:1px solid var(--b-tint-contr-line);
   font-size:11.5px;font-weight:600;letter-spacing:-.02em;line-height:1.5;color:var(--ink2);text-align:center;word-break:keep-all;
 }
-.order-guarantee::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--b-accent);flex:none}
+.order-guarantee::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--b-contrast);flex:none}
 
 /* 플랜 — 나에게 맞는 플랜은? (화이트 카드 + 플랜별 단색 포인트 바·배지·연한 블록) */
 .plans-sec{margin-top:2px}

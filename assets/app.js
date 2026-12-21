@@ -613,6 +613,21 @@
     var q2 = l < .5 ? l * (1 + s) : l + s - l * s, p2 = 2 * l - q2;
     return tHex(hue(p2, q2, h + 1 / 3) * 255, hue(p2, q2, h) * 255, hue(p2, q2, h - 1 / 3) * 255);
   }
+  function tHueShift(hex, deg, minSat, lSet) { /* 색조 이동 — tComplement의 HSL 로직 재사용, h에 deg/360을 더하고 s·l 유지. minSat 주면 채도 하한, lSet 주면 밝기 고정 */
+    var c = tRgb(hex), r = c[0] / 255, g = c[1] / 255, b = c[2] / 255;
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b), h = 0, s = 0, l = (mx + mn) / 2, d = mx - mn;
+    if (d) {
+      s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn);
+      if (mx === r) h = (g - b) / d + (g < b ? 6 : 0); else if (mx === g) h = (b - r) / d + 2; else h = (r - g) / d + 4;
+      h /= 6;
+    }
+    h = ((h + deg / 360) % 1 + 1) % 1;
+    if (minSat && s < minSat) s = minSat;
+    if (lSet) l = lSet;
+    function hue(p, q, t) { if (t < 0) t += 1; if (t > 1) t -= 1; if (t < 1 / 6) return p + (q - p) * 6 * t; if (t < .5) return q; if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6; return p; }
+    var q2 = l < .5 ? l * (1 + s) : l + s - l * s, p2 = 2 * l - q2;
+    return tHex(hue(p2, q2, h + 1 / 3) * 255, hue(p2, q2, h) * 255, hue(p2, q2, h - 1 / 3) * 255);
+  }
   function tReadableOn(bg, ratio) { /* 흰 글씨와 ratio 이상 대비 나오도록 어둡게 */
     var c = bg;
     for (var i = 0; i <= 40 && tContrast(c, "#ffffff") < ratio; i++) c = tDarken(bg, i / 40);
@@ -813,8 +828,16 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     root.setProperty("--b-tint-2", tint2);
     /* 빠른예약 카드 글자 — 과목 포인트의 대비색(보색 계열), 틴트·호버 틴트 위 4.5:1 이상 보장 */
     var bContrast = BOOK_CONTRAST[String(accent).toLowerCase()] || tComplement(accent);
-    root.setProperty("--b-contrast", tEnsureContrast(bContrast, tint2, 4.5));
+    var bContrastInk = tEnsureContrast(bContrast, tint2, 4.5);
+    root.setProperty("--b-contrast", bContrastInk);
     root.setProperty("--b-tint-line", tMix(accent, "#ffffff", .67));
+    /* 17차: 등록순서 카드 3장·아래 가로줄 색 구분 — 1번은 과목 틴트, 2·3번은 색조 ±34° 이동한 연한 틴트, 가로줄은 대비색 틴트 */
+    root.setProperty("--b-tint-b", tHueShift(accent, 34, .34, .935));
+    root.setProperty("--b-tint-c", tHueShift(accent, -34, .34, .935));
+    root.setProperty("--b-tint-line-b", tHueShift(accent, 34, .30, .79));
+    root.setProperty("--b-tint-line-c", tHueShift(accent, -34, .30, .79));
+    root.setProperty("--b-tint-contr", tMix(bContrastInk, "#ffffff", .88));
+    root.setProperty("--b-tint-contr-line", tMix(bContrastInk, "#ffffff", .65));
     root.setProperty("--b-ring", tAlpha(accent, .18));
     root.setProperty("--b-shadow", tAlpha(deep, .42));
     root.setProperty("--b-shadow-soft", tAlpha(deep, .13));
