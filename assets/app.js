@@ -1006,10 +1006,9 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
       ? '<button class="' + cls + '" type="button" data-plan="' + key + '" aria-pressed="' + sel + '">'
       : '<article class="' + cls + '" data-plan="' + key + '">';
     var end = selectable ? "</button>" : "</article>";
-    var pick = selectable ? '<span class="plan-pick">선택</span>' : "";
     if (key === "hobby") {
       return tag +
-        '<span class="plan-top"><span class="plan-tag">취미</span>' + pick + '</span>' +
+        '<span class="plan-top"><span class="plan-tag">취미</span></span>' +
         '<span class="plan-title-row"><span class="plan-h3">취미<small>정규 · 고급</small></span></span>' +
         '<span class="plan-body">' +
           '<span class="ps-block">' +
@@ -1024,7 +1023,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     }
     if (key === "exam") {
       var ex = tag +
-        '<span class="plan-top"><span class="plan-tag">입시</span>' + pick + '</span>' +
+        '<span class="plan-top"><span class="plan-tag">입시</span></span>' +
         '<span class="plan-title-row"><span class="plan-h3">입시</span></span>' +
         '<span class="plan-lead">레벨테스트로 시작하는 입시 로드맵</span>' +
         '<span class="plan-steps"><span>예비반</span><i aria-hidden="true">→</i><span>기초반</span><i aria-hidden="true">→</i><span>정규반</span></span>' +
@@ -1039,7 +1038,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
       return ex + end;
     }
     return tag +
-      '<span class="plan-top"><span class="plan-tag">오디션</span>' + pick + '</span>' +
+      '<span class="plan-top"><span class="plan-tag">오디션</span></span>' +
       '<span class="plan-title-row"><span class="plan-h3">오디션</span></span>' +
       '<span class="plan-lead">실전 오디션 집중 트레이닝</span>' +
       '<span class="plan-body">' +

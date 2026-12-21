@@ -9,6 +9,8 @@
 - **.ics 내보내기**: 체크하고 신청을 완료하면 `.ics` 파일을 자동 다운로드(Blob + `a[download]`). `BEGIN:VCALENDAR`(VERSION 2.0·PRODID·CALSCALE:GREGORIAN·METHOD:PUBLISH) / `VEVENT`(UID `monk-trial-{예약번호}@monk-music.github.io`·DTSTAMP·DTSTART/DTEND KST→UTC `Z` 30분·SUMMARY `몽크 무료체험 · 보컬(남)` 식·LOCATION 학원 주소·DESCRIPTION 문의·예약번호) / `VALARM` `TRIGGER:-PT1H`. 텍스트 RFC5545 이스케이프·75옥타브 줄바꿈(CRLF).
 - **파일명**: `몽크 무료체험_보컬(남)_12-22(화) 14시.ics` 식 — 입시 전용(admission)은 `몽크 원장님 직접 테스트·상담_입시상담예약_…`, 색소폰은 `몽크 1·1 레벨테스트 및 상담_색소폰_…`(콜론은 `·`로 치환).
 - **성공 화면**: 예약 티켓 아래에 `📅 캘린더에 추가` 버튼(체크 여부와 무관하게 표시, 다시 받기). 자동 다운로드됐거나 버튼으로 받으면 `캘린더 파일을 받았어요 · 1시간 전에 알림을 보내드려요` 안내.
+- **등록순서 박스 틴트 (욱쓰님 09:44~09:50 추가)**: `.order-card` 3개·`.order-guarantee` 박스를 흰색 대신 과목 랜덤 포인트의 연한 틴트(`var(--b-tint)`)·테두리(`var(--b-tint-line)`)로. 틴트 위에서 묻히지 않게 `.order-no b`(#1~#3) 배지는 흰색 배경으로, `.order-guarantee::before` 점은 과목 accent 그대로.
+- **플랜 카드 `선택` 표시 제거 (욱쓰님 09:35 추가)**: `planHTML()`의 오른쪽 `선택`+라디오 원(`.plan-pick` 및 관련 CSS) 삭제 — `.plan-top`에는 `취미`/`입시`/`오디션` 배지(`.plan-tag`)만 남고 카드 아무 곳이나 누르면 그대로 선택된다.
 
 
 ## 15차에서 바뀐 점 (신청 시트 7단계 → 4단계)

@@ -67,6 +67,41 @@ async function run() {
 
   var r = { subject: subject, stage: stage };
 
+  /* 페이지 단순 보기·스크롤·플랜 클릭 확인 */
+  if (stage === "page") {
+    var planKey = q.get("plan");
+    var scrollSel = q.get("scroll");
+    if (planKey) {
+      var p1 = D().querySelector('.plan[data-plan="' + planKey + '"]');
+      if (p1) { p1.click(); await sleep(150); }
+      if (q.get("again") === "1" && p1) { p1.click(); await sleep(150); }
+    }
+    if (scrollSel) {
+      await sleep(250);
+      var el = D().querySelector(scrollSel);
+      if (el) w.scrollTo(0, el.getBoundingClientRect().top + w.scrollY - 60);
+    }
+    await sleep(350);
+    r.plan = {
+      pickCount: D().querySelectorAll(".plan-pick").length,
+      cards: Array.prototype.map.call(D().querySelectorAll(".plan"), function (p) {
+        return {
+          plan: p.getAttribute("data-plan"),
+          selected: p.classList.contains("selected"),
+          pressed: p.getAttribute("aria-pressed"),
+          top: (p.querySelector(".plan-top") || {}).textContent
+        };
+      }),
+      orderBg: (function () { var c = D().querySelector(".order-card"); return c ? w.getComputedStyle(c).backgroundColor : null; })(),
+      orderBorder: (function () { var c = D().querySelector(".order-card"); return c ? w.getComputedStyle(c).borderColor : null; })(),
+      orderNoBg: (function () { var c = D().querySelector(".order-no b"); return c ? w.getComputedStyle(c).backgroundColor : null; })(),
+      guarBg: (function () { var c = D().querySelector(".order-guarantee"); return c ? w.getComputedStyle(c).backgroundColor : null; })(),
+      guarDot: (function () { var c = D().querySelector(".order-guarantee"); return c ? w.getComputedStyle(c, "::before").backgroundColor : null; })()
+    };
+    log(r);
+    return;
+  }
+
   /* 시트 열기 (가장 빠른 체험 → sheet step 0) */
   var qb = D().querySelector("#quickBtn");
   r.quickExists = !!qb;
