@@ -729,6 +729,8 @@ body.probe #bar{display:none}
       if (y) win.scrollTo(0, y);
       var sel = q.get("sel");
       if (sel) { var el = doc.querySelector(sel); if (el) { try { el.scrollIntoView({ block: "start" }); } catch (e) {} } await sleep(350); }
+      var up = parseInt(q.get("up") || "0", 10);
+      if (up) { try { win.scrollBy(0, -up); } catch (e) {} await sleep(200); }
       setBar("READY " + name);
     } catch (e) {
       setBar("ERR " + String(e && e.message || e));
