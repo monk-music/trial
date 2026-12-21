@@ -106,16 +106,6 @@ a{color:inherit}
 .brand{display:inline-flex;align-items:center;text-decoration:none;min-height:34px}
 .brand-logo{display:block;width:auto;height:30px}
 
-/* 23차 — 이번 달 표시 (KST 기준 JS가 {M}월 무료체험예약으로 갱신, 기본값 12월) */
-.hero-month{
-  display:inline-flex;align-items:center;gap:5px;flex:none;min-height:32px;padding:0 12px;
-  border-radius:999px;background:var(--p1-card,#ffffff);border:1px solid var(--p1-card-line,#e3d9d2);
-  color:var(--p1-ink,#25232a);font-size:12.5px;font-weight:800;letter-spacing:-.02em;line-height:1.2;
-  white-space:nowrap;box-shadow:0 6px 16px -14px var(--p1-shadow,rgba(60,50,70,.42));
-  transition:background-color 1.35s cubic-bezier(.37,0,.63,1),border-color 1.35s cubic-bezier(.37,0,.63,1),color 1.35s cubic-bezier(.37,0,.63,1);
-}
-.hero-month::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--p1-accent,#6c5a52);flex:none;transition:background-color 1.35s cubic-bezier(.37,0,.63,1)}
-
 /* 2페이지 상단 예약조회 버튼 */
 .lookup-btn{
   display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 13px;
@@ -258,6 +248,20 @@ a{color:inherit}
 .subjects-inner{max-width:1120px;margin:0 auto}
 .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .eyebrow{font-size:10.5px;font-weight:700;letter-spacing:.16em;color:var(--p1-accent,#6c5a52);text-transform:uppercase;line-height:1.3;transition:color 1.35s cubic-bezier(.37,0,.63,1)}
+/* 24차 — '{M}월 무료체험예약 접수중' 라벨 (KST 기준 JS가 갱신) : 알약 없이 라이브 점 + 텍스트, INSTRUMENTS 옆 한 줄 */
+.sec-eyebrow{display:flex;align-items:center;flex-wrap:wrap;gap:5px 9px;min-height:16px}
+.sec-live{
+  display:inline-flex;align-items:center;gap:6px;flex:none;
+  color:var(--p1-ink,#25232a);font-size:11px;font-weight:800;letter-spacing:-.015em;line-height:1.3;
+  white-space:nowrap;transition:color 1.35s cubic-bezier(.37,0,.63,1);
+}
+.sec-live::before{
+  content:"";width:5px;height:5px;border-radius:50%;flex:none;
+  background:var(--p1-accent,#6c5a52);
+  box-shadow:0 0 0 2.5px color-mix(in srgb,var(--p1-accent,#6c5a52) 20%,transparent);
+  transition:background-color 1.35s cubic-bezier(.37,0,.63,1),box-shadow 1.35s cubic-bezier(.37,0,.63,1);
+}
+.sec-eyebrow .eyebrow{margin-left:1px;padding-left:10px;border-left:1px solid var(--p1-card-line,#e3d9d2);transition:color 1.35s cubic-bezier(.37,0,.63,1),border-color 1.35s cubic-bezier(.37,0,.63,1)}
 .sec-head h2{margin-top:6px;font-size:20px;font-weight:700;letter-spacing:-.035em;color:var(--p1-ink,#25232a);line-height:1.3;transition:color 1.35s cubic-bezier(.37,0,.63,1)}
 .sec-hint{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:500;color:var(--p1-sub,#776d91);letter-spacing:-.01em;padding-bottom:2px;transition:color 1.35s cubic-bezier(.37,0,.63,1)}
 .sec-hint b{font-weight:700;color:var(--p1-ink,#4a4756)}
@@ -362,7 +366,6 @@ a{color:inherit}
   .brand-logo{height:27px}
   .hero-card{padding:14px 14px 13px;border-radius:22px}
   .hero-inner{gap:9px}
-  .hero-month{min-height:28px;padding:0 10px;font-size:11px;gap:4px}
   .hc-xmas{width:90px;height:56px}
   .hc-brand{font-size:11.5px;letter-spacing:.03em;gap:5px}
   .hc-air{font-size:9px}
@@ -388,7 +391,6 @@ a{color:inherit}
   .hero-inner{gap:14px}
   .brand-logo{height:36px}
   .hero-card{padding:24px 28px 22px;border-radius:30px}
-  .hero-month{min-height:36px;padding:0 15px;font-size:13px}
   /* 데스크톱: 왼쪽 텍스트와 아트 사이, 비어 있는 카드 중간·우측 공간에 크게 배치 */
   .hc-xmas{
     right:calc(170px + 18px);top:0;bottom:0;width:auto;height:auto;

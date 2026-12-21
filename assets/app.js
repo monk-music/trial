@@ -736,7 +736,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     }, T_HERO_MS);
   }
 
-  /* ── 23차 월테마 — KST 현재 월 표시({M}월 무료체험예약) · 12월 크리스마스 연출 ──
+  /* ── 23차 월테마 — KST 현재 월 표시({M}월 무료체험예약 접수중, 24차 과목 섹션 아이브로우로 이동) · 12월 크리스마스 연출 ──
      KST 12월일 때만 히어로 카드에 은은한 눈송이·라인 트리·별·세리프 Merry Christmas를 얹는다.
      카드 텍스트·버튼·2페이지·신청 시트는 건드리지 않고, 색은 지금 카드 테마(--t-*)를 따라간다. */
   var T_XMAS_FLAKES = [
@@ -802,7 +802,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
   function tApplyMonthTheme() {
     var m = kstMonth();
     var label = $("#heroMonth");
-    if (label) label.textContent = m + "월 무료체험예약";
+    if (label) label.textContent = m + "월 무료체험예약 접수중";
     var card = $("#heroCard");
     if (card) {
       var xmas = m === 12;

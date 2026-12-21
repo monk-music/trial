@@ -3,6 +3,12 @@
 - 공개 주소: https://monk-music.github.io/trial/
 - 과목별 직접 링크: `https://monk-music.github.io/trial/?subject=vocal` (지원 slug: `vocal`, `vocal-f`, `jazz-piano`, `guitar`, `bass`, `drum`, `saxophone`, `compose`, `midi`, `singer-songwriter`, `admission`)
 
+## 24차에서 바뀐 점 ('12월 무료체험예약 접수중' 위치·디자인 정리)
+- **상단 알약 제거 (욱쓰님 15:39)**: 1페이지 `.hero-top` 로고 오른쪽에 있던 알약형 라벨 `#heroMonth`(`.hero-month`)를 삭제 — 로고 줄은 로고만 남겨 깔끔하게 복원. `.hero-month` CSS 규칙(기본·≤400px·≥900px)도 삭제.
+- **`어떤 걸 배워볼까요?` 위 아이브로우로 이동 (욱쓰님 15:40~15:42)**: 과목 섹션 `.sec-head`의 `INSTRUMENTS · 11` 줄을 `.sec-eyebrow`로 묶고 왼쪽에 `#heroMonth`(`.sec-live`)를 추가 — 문구는 `{M}월 무료체험예약 접수중`(KST `kstMonth()` 기준, 12월 `12월 무료체험예약 접수중` → 1월 1일 KST에 `1월 무료체험예약 접수중` 자동 전환). 알약 박스 없이 작은 라이브 점(5px, 카드 `● ON AIR`처럼 포인트 색 + 20% 링) + 텍스트(11px·800, `--p1-ink`), 오른쪽 `INSTRUMENTS · 11`과는 얇은 세로 구분선(`--p1-card-line`)으로 나눠 한 줄에 정리. 색은 기존 `--p1-*` 테마 변수를 따라 슬라이드 전환과 함께 1.35초 부드럽게 바뀜.
+- **12월 크리스마스 월테마는 그대로**: `#heroCard.is-xmas`의 라인 트리·오너먼트·`Merry Christmas`·눈송이, 1월 자동 제거(`tApplyMonthTheme`·`tScheduleMonthRollover`) 유지.
+- `index.html`(heroMonth 이동·캐시 버전), `assets/style.css`, `assets/app.js`의 라벨 문구만 변경. 캐시 버전 `v=20261221u → v`(index.html 두 곳).
+
 ## 23차에서 바뀐 점 (월테마 — 자동 월 표시 · 12월 크리스마스)
 - **매월 자동 월 표시 `{M}월 무료체험예약`**: 1페이지 상단(`.hero-top`) 로고 오른쪽에 알약형 라벨 `#heroMonth`를 추가(HTML 기본값 `12월 무료체험예약`). `kstMonth()`가 `Date.now() + 9시간`의 `getUTCMonth()+1`로 기기 시간대와 무관하게 KST(Asia/Seoul) 월을 계산해 `tApplyMonthTheme()`가 `{M}월 무료체험예약`으로 갱신. KST 다음 자정 +1.5초에 다시 계산하는 롤오버 타이머(`tScheduleMonthRollover`)가 있어 탭을 켜 둔 채 1월 1일이 돼도 `1월 무료체험예약`으로 자동 전환. `tPosterSeason()`도 같은 KST 월을 쓰도록 변경. 라벨 색은 카드 테마 변수(`--p1-card/--p1-card-line/--p1-ink/--p1-accent`)를 물려받아 슬라이드 전환과 함께 1.35초 부드럽게 바뀜.
 - **12월 크리스마스 월테마 (KST `month === 12`일 때만 자동 활성)**: `#heroCard`에 `is-xmas` 클래스와 아래 두 레이어를 JS가 삽입하고, 1월이 되면 제거.
