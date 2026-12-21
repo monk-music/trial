@@ -914,6 +914,47 @@ body.hascta .toast{bottom:calc(92px + env(safe-area-inset-bottom))}
 .domain-chip[aria-pressed="true"]{background:var(--purple-soft);border-color:var(--purple);color:var(--purple-ink);box-shadow:0 0 0 2px var(--b-ring)}
 .email-preview{margin-top:9px;min-height:18px;font-size:12px;font-weight:800;color:var(--mint-ink);letter-spacing:-.01em}
 
+/* 16차 · 개인정보 수집·이용 동의 체크박스 (1페이지) + 캘린더 추가 체크박스 (4페이지) */
+.consent{margin-top:16px}
+.consent-row{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.consent-check{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:30px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.consent-check input{position:absolute;left:0;top:50%;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
+.consent-box{
+  flex:none;width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line2);background:var(--paper);
+  display:grid;place-items:center;color:#fff;transition:border-color .15s,background .15s,box-shadow .15s;
+}
+.consent-box svg{width:12px;height:12px;opacity:0;transform:scale(.6);transition:opacity .15s,transform .15s}
+.consent-check:hover .consent-box{border-color:var(--purple-line)}
+.consent-check input:checked + .consent-box{background:var(--purple);border-color:var(--purple)}
+.consent-check input:checked + .consent-box svg{opacity:1;transform:scale(1)}
+.consent-check input:focus-visible + .consent-box{outline:2.5px solid var(--purple);outline-offset:2px}
+.consent-label{font-size:11.5px;font-weight:700;color:var(--ink2);letter-spacing:-.02em;line-height:1.4;word-break:keep-all}
+.consent-label em{font-style:normal;font-weight:800;color:var(--purple-ink)}
+.consent-more{
+  flex:none;min-height:30px;padding:0 8px;border-radius:8px;font-size:10.5px;font-weight:800;letter-spacing:-.02em;
+  color:var(--soft);text-decoration:underline;text-underline-offset:2px;transition:background .15s,color .15s;
+}
+.consent-more:hover{background:var(--bg);color:var(--ink2)}
+.consent-more[aria-expanded="true"]{background:var(--purple-soft);color:var(--purple-ink)}
+.consent-detail{
+  margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);
+  font-size:11px;font-weight:600;color:var(--ink2);line-height:1.55;letter-spacing:-.01em;word-break:keep-all;
+  animation:fadeUp .2s both;
+}
+.consent-detail ul{display:flex;flex-direction:column;gap:3px}
+.consent-detail li b{display:inline-block;min-width:47px;font-weight:800;color:var(--ink)}
+.consent-detail p{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line2);color:var(--soft);font-weight:700}
+.step[data-step="0"] .field{margin-top:14px}
+
+.addcal{
+  margin-top:10px;padding:10px 12px 9px;border-radius:14px;border:1px solid var(--line2);background:var(--paper);
+  transition:border-color .15s,background .15s;
+}
+.addcal.on{border-color:var(--purple-line);background:var(--purple-soft)}
+.addcal-check{width:100%}
+.addcal-sub{margin-top:4px;padding-left:28px;font-size:10.5px;font-weight:600;color:var(--soft);line-height:1.5;letter-spacing:-.01em;word-break:keep-all}
+.addcal.on .addcal-sub{color:var(--ink2)}
+
 .gender-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px}
 .gender-btn{
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:112px;
@@ -1057,6 +1098,16 @@ body.hascta .toast{bottom:calc(92px + env(safe-area-inset-bottom))}
 .proto-note{margin:5px 0 0;padding:5px 10px;border:1px dashed var(--line2);border-radius:11px;font-size:10px;font-weight:600;color:var(--muted);line-height:1.45;text-align:center;word-break:keep-all}
 .success-actions{display:grid;grid-template-columns:1fr 1.25fr;gap:8px;margin-top:7px;padding-bottom:2px}
 .success-actions .btn-secondary,.success-actions .btn-primary{min-height:46px;font-size:14px;border-radius:15px}
+.success-cal{margin-top:7px}
+.cal-add{
+  width:100%;min-height:46px;border-radius:15px;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  background:var(--paper);border:1.5px solid var(--purple-line);color:var(--purple-ink);
+  font-size:13.5px;font-weight:800;letter-spacing:-.03em;
+  transition:background .15s,border-color .15s,transform .12s;
+}
+.cal-add:hover{background:var(--purple-soft);border-color:var(--purple)}
+.cal-add:active{transform:scale(.98)}
+.cal-note{margin-top:5px;font-size:10.5px;font-weight:700;color:var(--mint-ink);line-height:1.45;text-align:center;word-break:keep-all}
 
 /* ── 예약조회 모달 ─────────────────────────────────────────────── */
 .modal{
