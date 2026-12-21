@@ -103,8 +103,12 @@ async function run() {
     r.pickedDay = day ? day.getAttribute("aria-label") : null;
     var slot = D().querySelector(".slot.open");
     if (slot) {
-      slot.click(); await sleep(350);
-      r.afterSlot = fabInfo();
+      slot.click(); await sleep(700);
+      r.sheetAfterSlotOpen = D().querySelector("#sheet").classList.contains("on");
+      r.duringSheet = fabInfo();
+      D().querySelector("#sheetClose").click();
+      await sleep(600);
+      r.afterClose = fabInfo();
       var bar = D().querySelector("#ctaBar");
       var br = bar ? bar.getBoundingClientRect() : null;
       r.ctaBar = { on: bar ? bar.classList.contains("on") : null, rect: br ? { x: Math.round(br.left), y: Math.round(br.top), w: Math.round(br.width), h: Math.round(br.height) } : null };
