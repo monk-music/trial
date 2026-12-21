@@ -1179,6 +1179,17 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
   function planPurposeKey(plan) {
     return plan === "hobby" ? "hobby" : plan === "exam" ? "exam" : plan === "audition" ? "audition" : "";
   }
+  function planFreeHTML() {
+    return '<span class="plan-free">' +
+      '<span class="plan-free-label">무료혜택 공통프로그램</span>' +
+      '<span class="plan-free-list">' +
+        '<span><em>녹음수업</em>디테일 모니터링</span>' +
+        '<span><em>영상평가</em>영상촬영 모니터링</span>' +
+        '<span><em>월말평가</em>월 1회 공개평가</span>' +
+        '<span><em>디지털싱글앨범 발매</em>학원 작곡팀 연계</span>' +
+      '</span>' +
+    '</span>';
+  }
   function planHTML(key, selectable) {
     var sel = state.selectedPlan === key;
     var cls = "plan" + (sel ? " selected" : "") + (selectable ? "" : " plan-static");
@@ -1206,16 +1217,20 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
         '<span class="plan-top"><span class="plan-tag">입시</span></span>' +
         '<span class="plan-title-row"><span class="plan-h3">입시</span></span>' +
         '<span class="plan-lead">레벨테스트로 시작하는 입시 로드맵</span>' +
-        '<span class="plan-steps"><span>예비반</span><i aria-hidden="true">→</i><span>기초반</span><i aria-hidden="true">→</i><span>정규반</span></span>' +
-        '<span class="plan-list">' +
-          '<span><i class="n">#1</i>레벨테스트 및 예비반 입시 가능성 검토</span>' +
-          '<span><i class="n">#2</i>온라인 영상일지</span>' +
-          '<span><i class="n">#3</i>레벨별 맞춤수업</span>' +
-          '<span><i class="n">#4</i>공통프로그램</span>' +
-          '<span><i class="n">#5</i>레벨별 앙상블</span>' +
-        '</span>';
-      if (!selectable) ex += '<span class="plan-desc">원장님께서 직접 테스트 및 상담을 진행합니다. 전공·레벨 진단부터 남은 일정에 맞춘 1:1 입시 로드맵을 함께 세워요.</span>';
-      return ex + end;
+        '<span class="plan-body">' +
+          '<span class="ps-block">' +
+            '<span class="plan-steps"><span>예비반</span><i aria-hidden="true">→</i><span>기초반</span><i aria-hidden="true">→</i><span>정규반</span></span>' +
+            '<span class="plan-list">' +
+              '<span><i class="n">#1</i>레벨테스트 및 예비반 입시 가능성 검토</span>' +
+              '<span><i class="n">#2</i>온라인 영상일지</span>' +
+              '<span><i class="n">#3</i>레벨별 맞춤수업</span>' +
+              '<span><i class="n">#4</i>공통프로그램</span>' +
+              '<span><i class="n">#5</i>레벨별 앙상블</span>' +
+            '</span>' +
+          '</span>' +
+          (!selectable ? '<span class="plan-desc">원장님께서 직접 테스트 및 상담을 진행합니다. 전공·레벨 진단부터 남은 일정에 맞춘 1:1 입시 로드맵을 함께 세워요.</span>' : '') +
+        '</span>' +
+        planFreeHTML() + end;
     }
     return tag +
       '<span class="plan-top"><span class="plan-tag">오디션</span></span>' +
@@ -1231,15 +1246,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
           '<span class="ps-lines"><span>1:1 오디션 곡 집중 레슨</span><span>실전 자가반주·작곡까지 악기레슨 병행</span></span>' +
         '</span>' +
       '</span>' +
-      '<span class="plan-free">' +
-        '<span class="plan-free-label">무료혜택 공통프로그램</span>' +
-        '<span class="plan-free-list">' +
-          '<span><em>녹음수업</em>디테일 모니터링</span>' +
-          '<span><em>영상평가</em>영상촬영 모니터링</span>' +
-          '<span><em>월말평가</em>월 1회 공개평가</span>' +
-          '<span><em>디지털싱글앨범 발매</em>학원 작곡팀 연계</span>' +
-        '</span>' +
-      '</span>' + end;
+      planFreeHTML() + end;
   }
   function renderPlans() {
     var s = bySlug(state.subject);

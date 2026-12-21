@@ -811,9 +811,14 @@ button.plan:active{transform:translateY(0) scale(.995)}
 .ps-lines span{display:block}
 .plan-steps{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:10px;font-size:11px;font-weight:800;letter-spacing:-.02em;color:var(--pl-key)}
 .plan-steps i{font-style:normal;color:var(--b-muted);font-weight:700}
+/* 입시 카드 내부 박스(29차): 흐름 단계를 칩처럼, 박스 안에서는 위쪽 여백 제거 */
+.ps-block .plan-steps{margin-top:0}
+.ps-block .plan-steps span{display:inline-flex;align-items:center;min-height:21px;padding:0 8px;border-radius:6px;background:#ffffff;border:1px solid var(--pl-soft-line);font-size:10.5px;font-weight:800;letter-spacing:-.01em}
+.plan-body > .plan-desc{margin-top:0}
 .plan-list{display:grid;gap:6px;margin-top:11px}
 .plan-list > span{position:relative;display:block;padding-left:28px;font-size:11px;font-weight:600;color:var(--ink2);letter-spacing:-.02em;line-height:1.5;word-break:keep-all}
 .plan-list .n{position:absolute;left:0;top:1px;display:inline-flex;align-items:center;justify-content:center;min-width:21px;height:17px;border-radius:5px;background:var(--pl-soft);border:1px solid var(--pl-soft-line);font-style:normal;font-size:9px;font-weight:800;color:var(--pl-key);letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.ps-block .plan-list .n{background:#ffffff}
 .plan-classes{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
 .plan-class{display:inline-flex;align-items:center;min-height:28px;padding:0 9px;border-radius:10px;background:var(--pl-soft);border:1px solid var(--pl-soft-line);font-size:11px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
 .plan.selected .plan-class{background:#ffffff;border-color:var(--pl-line)}
