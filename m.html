@@ -54,6 +54,33 @@ async function run() {
 
   var r = { subject: subject, stage: stage };
 
+  if (stage === "page") {
+    await sleep(400);
+    var cards = Array.prototype.map.call(D().querySelectorAll(".order-card"), function (c) {
+      return {
+        bg: w.getComputedStyle(c).backgroundColor,
+        border: w.getComputedStyle(c).borderColor,
+        noBorder: (function () { var b = c.querySelector(".order-no b"); return b ? w.getComputedStyle(b).borderColor : null; })()
+      };
+    });
+    var g = D().querySelector(".order-guarantee");
+    r.order = {
+      cards: cards,
+      guarBg: g ? w.getComputedStyle(g).backgroundColor : null,
+      guarBorder: g ? w.getComputedStyle(g).borderColor : null,
+      guarDot: g ? w.getComputedStyle(g, "::before").backgroundColor : null,
+      cardCount: cards.length,
+      sameCardBg: cards.length === 3 && cards[0].bg === cards[1].bg && cards[1].bg === cards[2].bg,
+      sameCardBorder: cards.length === 3 && cards[0].border === cards[1].border && cards[1].border === cards[2].border,
+      guarDiffers: cards.length === 3 && g && cards[0].bg !== w.getComputedStyle(g).backgroundColor
+    };
+    var el = D().querySelector(".order-sec");
+    if (el) w.scrollTo(0, el.getBoundingClientRect().top + w.scrollY - 54);
+    await sleep(350);
+    log(r);
+    return;
+  }
+
   var qb = D().querySelector("#quickBtn");
   r.quickExists = !!qb;
   if (!qb) { log(r); return; }
