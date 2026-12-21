@@ -180,6 +180,50 @@ async function run() {
     log(r); return;
   }
 
+  /* done: 학부모 켜고 끝까지 신청 — 저장 isParent·기존 4페이지 흐름 회귀 확인 */
+  if (stage === "done") {
+    D().querySelector("#inParent").click();
+    await sleep(200);
+    setVal("#inName", "김하늘");
+    await sleep(80);
+    D().querySelector("#next1").click();
+    await sleep(550);
+    var pv = {
+      q1: D().querySelector("#sheetQ1").textContent,
+      phoneLabel: D().querySelector("#phoneLabel").textContent
+    };
+    setVal("#inPhone", "01012345678");
+    await sleep(80);
+    D().querySelector("#next2").click();
+    await sleep(550);
+    setVal("#inBirth", "2014");
+    await sleep(80);
+    D().querySelector("#next3").click();
+    await sleep(750);
+    r.parentStep2 = pv;
+    r.step4 = {
+      q: D().querySelector('.step[data-step="3"] .q').textContent,
+      hasAlimNote: /카카오톡 알림톡/.test((D().querySelector("#alimTalkNote") || {}).textContent || ""),
+      hasEmail: !!D().querySelector("#inEmail")
+    };
+    D().querySelector('.gender-btn[data-gender="female"]').click();
+    await sleep(150);
+    D().querySelector('.purpose-btn[data-purpose="hobby"]').click();
+    await sleep(250);
+    r.submitDisabled = D().querySelector("#submitBtn").disabled;
+    D().querySelector("#submitBtn").click();
+    await sleep(1900);
+    r.successOn = D().querySelector("#successView").classList.contains("on");
+    r.successSub = D().querySelector("#successSub").textContent.replace(/\s+/g, " ").trim();
+    r.passText = D().querySelector("#successPass").textContent.replace(/\s+/g, " ").trim();
+    try {
+      var st = JSON.parse(W().localStorage.getItem("monk_trial_v1") || "{}");
+      var ub = st.userBookings || [];
+      r.saved = ub[ub.length - 1];
+    } catch (e) { r.err = String(e); }
+    log(r); return;
+  }
+
   log(r);
 }
 </script>
