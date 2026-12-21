@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>32차 실연동 검증 하네스 (임시)</title>
+<style>
+html,body{margin:0;padding:0;background:#dfe3ea;overflow:auto}
+#bar{font:11px/1.4 monospace;color:#333;padding:3px 6px;background:#e8ecf3}
+#f{display:block;border:0;background:#fff;width:384px;height:844px}
+#out{display:none;white-space:pre-wrap;font:11px/1.35 monospace;padding:8px}
+body.probe #f{display:none}
+body.probe #out{display:block}
+body.probe #bar{display:none}
+</style>
+</head>
+<body>
+<div id="bar">INIT</div>
+<iframe id="f"></iframe>
+<pre id="out"></pre>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var W = parseInt(q.get("w") || "384", 10), H = parseInt(q.get("h") || "844", 10);
+  var FR = document.getElementById("f");
+  var BAR = document.getElementById("bar");
+  function setBar(t) { BAR.textContent = t; document.title = t; }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function $(doc, sel) { return doc.querySelector(sel); }
+  function $$(doc, sel) { return Array.prototype.slice.call(doc.querySelectorAll(sel)); }
+  function txt(doc, sel) { var el = doc.querySelector(sel); return el ? el.textContent.trim().replace(/\s+/g, " ") : null; }
+  function setVal(win, doc, sel, v) {
+    var el = doc.querySelector(sel);
+    if (!el) throw new Error("no field " + sel);
+    el.focus(); el.value = v;
+    el.dispatchEvent(new win.Event("input", { bubbles: true }));
+  }
+  async function waitFor(fn, ms, label) {
+    var t0 = Date.now();
+    while (Date.now() - t0 < (ms || 8000)) {
+      try { var v = fn(); if (v) return v; } catch (e) {}
+      await sleep(60);
+    }
+    throw new Error("waitFor timeout: " + (label || ""));
+  }
+  function waitLoad(fr, ms) {
+    return new Promise(function (resolve, reject) {
+      var done = false;
+      var t = setTimeout(function () { if (!done) { done = true; reject(new Error("load timeout")); } }, ms || 15000);
+      fr.onload = function () { if (done) return; done = true; clearTimeout(t); setTimeout(resolve, 120); };
+    });
+  }
+  function mkFrame(w, h) {
+    var fr = document.createElement("iframe");
+    if (document.body.classList.contains("probe")) {
+      fr.style.cssText = "position:absolute;left:-9999px;top:0;border:0;background:#fff;width:" + (w || 384) + "px;height:" + (h || 844) + "px";
+    } else {
+      fr.id = "f"; fr.style.width = (w || 384) + "px"; fr.style.height = (h || 844) + "px";
+    }
+    document.body.appendChild(fr);
+    return fr;
+  }
+
+  /* ── mock 데이터 (실시간 API 응답 스키마와 동일) ─────────────── */
+  var SLOTS_MOCK = { ok: true, rev: "mrev1", from: "2026-12-22", to: "2027-01-21", now: "2026-12-22 02:30", slots: {
+    vocal: { "2026-12-23": [{ t: "19:30", teacherId: "t-vhs", teacherName: "V한상욱", lead: 240 }, { t: "20:30", teacherId: "t-vhs", teacherName: "V한상욱", lead: 0 }] },
+    "vocal-f": { "2026-12-29": [{ t: "16:00", teacherId: "t-vsi", teacherName: "V이수인", lead: 240 }] },
+    "jazz-piano": { "2026-12-23": [{ t: "17:00", teacherId: "t-kdw", teacherName: "C김동욱", lead: 0 }] },
+    compose: { "2026-12-23": [{ t: "17:00", teacherId: "t-kdw", teacherName: "C김동욱", lead: 0 }] },
+    midi: { "2026-12-23": [{ t: "17:00", teacherId: "t-kdw", teacherName: "C김동욱", lead: 0 }] },
+    "singer-songwriter": { "2026-12-23": [{ t: "17:00", teacherId: "t-kdw", teacherName: "C김동욱", lead: 0 }] },
+    guitar: { "2026-12-22": [{ t: "15:30", teacherId: "t-gpc", teacherName: "G박찬열", lead: 240 }, { t: "16:30", teacherId: "t-gpc", teacherName: "G박찬열", lead: 0 }], "2026-12-28": [{ t: "18:00", teacherId: "t-gsj", teacherName: "G김성재", lead: 0 }] },
+    bass: { "2026-12-28": [{ t: "15:30", teacherId: "t-bjy", teacherName: "B이진원", lead: 240 }, { t: "17:00", teacherId: "t-bjy", teacherName: "B이진원", lead: 0 }, { t: "19:30", teacherId: "t-bjy", teacherName: "B이진원", lead: 0 }] },
+    drum: { "2026-12-22": [{ t: "14:00", teacherId: "t-djh", teacherName: "D김형수", lead: 240 }, { t: "14:00", teacherId: "t-dpt", teacherName: "D박태원", lead: 240 }, { t: "15:00", teacherId: "t-dpt", teacherName: "D박태원", lead: 0 }, { t: "16:00", teacherId: "t-djh", teacherName: "D김형수", lead: 0 }] },
+    saxophone: {}, admission: {}
+  } };
+  var BOOK_OK = { ok: true, notified: true, registered: true, key: "WEB:1a2b3c4d-0000-4000-8000-000000000000", id: "1a2b3c4d-0000-4000-8000-000000000000", bookingId: "1a2b3c4d-0000-4000-8000-000000000000", date: "2026-12-28", time: "15:30", slotTime: "15:30", teacherId: "t-bjy", teacherName: "B이진원", subject: "베이스", subjectSlug: "bass", subjectLabel: "베이스", name: "홍길동", studentId: "s-1", enrollmentId: "e-1" };
+  var LOOKUP_OK = { ok: true, count: 3, bookings: [
+    { key: "WEB:aaaa1111-1111-4111-8111-111111111111", date: "2026-12-28", time: "15:30", subjectSlug: "bass", subjectLabel: "베이스", subject: "베이스", teacherName: "B이진원", cancelled: false, registered: true },
+    { key: "WEB:bbbb2222-2222-4222-8222-222222222222", date: "2026-12-29", time: "17:00", subjectSlug: "guitar", subjectLabel: "기타", subject: "기타", teacherName: "G김성재", cancelled: false, registered: false },
+    { key: "WEB:cccc3333-3333-4333-8333-333333333333", date: "2026-12-23", time: "19:30", subjectSlug: "vocal", subjectLabel: "보컬(남)", subject: "보컬", teacherName: "V한상욱", cancelled: true, registered: false }
+  ] };
+  var MOCK_FETCH_FN = [
+    "function reply(obj){ return Promise.resolve({ ok:true, status:200, text:function(){ return Promise.resolve(JSON.stringify(obj)); } }); }",
+    "window.fetch = function(url, opts){",
+    "  url = String(url); opts = opts || {};",
+    "  var method = String(opts.method || 'GET').toUpperCase();",
+    "  var h = opts.headers || {};",
+    "  var ct = h['Content-Type'] || h['content-type'] || '';",
+    "  var hdrKeys = Object.keys(h);",
+    "  var body = opts.body == null ? '' : String(opts.body);",
+    "  window.__calls.push({ url: url, method: method, ct: ct, hdrKeys: hdrKeys, body: body });",
+    "  if (url.indexOf('api=slots') >= 0) {",
+    "    if (window.__HOLD_SLOTS__) return new Promise(function(res){ window.__releaseSlots = function(){ window.__HOLD_SLOTS__ = false; res({ ok:true, status:200, text:function(){ return Promise.resolve(JSON.stringify(SLOTS)); } }); }; });",
+    "    if (SCEN === 'slotsfail' && !window.__FORCE_OK__) return Promise.reject(new TypeError('Failed to fetch'));",
+    "    return reply(SLOTS);",
+    "  }",
+    "  if (url.indexOf('api=book') >= 0) {",
+    "    if (SCEN === 'bookfail') return reply({ ok:false, code:'error', error:'선택한 시간은 마감되었습니다. 시간을 새로고침한 뒤 다시 선택해 주세요.' });",
+    "    var p = JSON.parse(body || '{}');",
+    "    var out = JSON.parse(JSON.stringify(BOOK_OK));",
+    "    if (p.name) out.name = p.name;",
+    "    if (p.date) out.date = p.date;",
+    "    if (p.time) out.time = p.time;",
+    "    return reply(out);",
+    "  }",
+    "  if (url.indexOf('api=lookup') >= 0) {",
+    "    if (SCEN === 'lookupfail' && !window.__lkTry) { window.__lkTry = 1; return Promise.reject(new TypeError('Failed to fetch')); }",
+    "    var data = JSON.parse(JSON.stringify(LOOKUP));",
+    "    data.bookings.forEach(function(b){ if (window.__CANCELED__ && b.key === window.__CANCELED__) b.cancelled = true; });",
+    "    return reply(data);",
+    "  }",
+    "  if (url.indexOf('api=cancel') >= 0) {",
+    "    if (SCEN === 'cancelfail') return reply({ ok:false, code:'error', error:'이미 확정된 예약은 학원으로 연락해 주세요(031-264-2233).' });",
+    "    var cp = JSON.parse(body || '{}');",
+    "    window.__CANCELED__ = cp.key;",
+    "    return reply({ ok:true, cancelled:true, already:false, key: cp.key, date:'2026-12-28', time:'15:30' });",
+    "  }",
+    "  return Promise.reject(new Error('unexpected url ' + url));",
+    "};"
+  ].join("\n");
+
+  var indexCache = null;
+  function getIndexHtml() {
+    if (!indexCache) indexCache = fetch("./index.html?cb=" + Date.now()).then(function (r) { return r.text(); });
+    return indexCache;
+  }
+  function makeMockScript(scen, hold) {
+    return "(function(){ window.__calls=[]; window.__errors=[]; window.addEventListener('error', function(e){ window.__errors.push(String(e.message||e)); }); window.addEventListener('unhandledrejection', function(e){ window.__errors.push('rej:' + String(e.reason && e.reason.message || e.reason)); }); var SCEN=" + JSON.stringify(scen) + "; var SLOTS=" + JSON.stringify(SLOTS_MOCK) + "; var BOOK_OK=" + JSON.stringify(BOOK_OK) + "; var LOOKUP=" + JSON.stringify(LOOKUP_OK) + "; if(" + (hold ? "true" : "false") + ") window.__HOLD_SLOTS__=true;\n" + MOCK_FETCH_FN + "\n})();";
+  }
+  async function loadMock(scen, hold, w, h) {
+    var html = await getIndexHtml();
+    var script = makeMockScript(scen, hold);
+    var tag = '<script src="assets/app.js';
+    var i = html.indexOf(tag);
+    if (i < 0) throw new Error("app.js tag not found in index.html");
+    var hacked = html.slice(0, i) + "<script>" + script + "</script>\n" + html.slice(i);
+    var fr = mkFrame(w || 384, h || 844);
+    var p = waitLoad(fr, 15000);
+    fr.srcdoc = hacked;
+    await p;
+    return fr;
+  }
+  async function loadLive(url, w, h) {
+    var fr = mkFrame(w || 384, h || 844);
+    var p = waitLoad(fr, 20000);
+    fr.src = url;
+    await p;
+    return fr;
+  }
+
+  /* ── 공통 드라이빙 ──────────────────────────────────────────── */
+  async function openSubject(win, doc, slug) {
+    var card = await waitFor(function () { return doc.querySelector('.card[data-subject="' + slug + '"]'); }, 5000, "card " + slug);
+    card.click();
+    await waitFor(function () { return doc.querySelector("#view-book") && !doc.querySelector("#view-book").hidden; }, 5000, "book view");
+  }
+  async function waitSlots(doc, label) {
+    await waitFor(function () { return doc.querySelectorAll(".cal-day.open").length > 0 || doc.querySelector(".api-err"); }, 12000, label || "slots");
+  }
+  function slotTexts(doc) {
+    return $$(doc, ".slot.open").map(function (el) { return el.querySelector(".t").textContent + " " + el.querySelector(".s").textContent; });
+  }
+  async function openSheetAt(win, doc, dateKey, time) {
+    var cell = await waitFor(function () { return doc.querySelector('.cal-day[data-date="' + dateKey + '"]'); }, 5000, "cal day " + dateKey);
+    cell.click();
+    await sleep(200);
+    var btn = await waitFor(function () { return doc.querySelector('.slot.open[data-time="' + time + '"]'); }, 3000, "slot " + time);
+    btn.click();
+    await waitFor(function () { return doc.querySelector("#sheet").classList.contains("on"); }, 3000, "sheet on");
+    await sleep(450);
+  }
+  async function fillAndSubmit(win, doc, f) {
+    f = f || {};
+    if (f.isParent) { doc.querySelector("#inParent").click(); await sleep(150); }
+    setVal(win, doc, "#inName", f.name || "홍길동"); await sleep(80);
+    doc.querySelector("#next1").click(); await sleep(420);
+    setVal(win, doc, "#inPhone", f.phone || "01012345678"); await sleep(80);
+    doc.querySelector("#next2").click(); await sleep(420);
+    setVal(win, doc, "#inBirth", f.birth || "1995"); await sleep(80);
+    doc.querySelector("#next3").click(); await sleep(420);
+    doc.querySelector('.gender-btn[data-gender="' + (f.gender || "female") + '"]').click(); await sleep(80);
+    doc.querySelector('.purpose-btn[data-purpose="' + (f.purpose || "hobby") + '"]').click(); await sleep(80);
+    doc.querySelector("#submitBtn").click();
+  }
+  function callsOf(win, part) {
+    return (win.__calls || []).filter(function (c) { return c.url.indexOf(part) >= 0; });
+  }
+  function parseBody(c) { try { return JSON.parse(c.body || "{}"); } catch (e) { return { __raw: c.body }; } }
+
+  /* ══════════════════════════════════════════════════════════════
+     PROBES
+     ══════════════════════════════════════════════════════════════ */
+  var PROBES = {};
+
+  /* 1) 실시간(라이브 /exec) — bass 2단계 달력·12/28 B이진원 슬롯·시트 직행 */
+  PROBES.live_bass = async function () {
+    var fr = await loadLive("./?subject=bass&cb=" + Date.now());
+    var win = fr.contentWindow, doc = fr.contentDocument;
+    var r = { errors: [] };
+    await waitSlots(doc, "live bass slots");
+    r.calTitle = txt(doc, ".cal-title");
+    r.quick = txt(doc, "#quickBtn").replace(/\s+/g, " ");
+    r.slotCountInit = txt(doc, "#slotCount");
+    r.slotTitleInit = txt(doc, "#slotTitle");
+    r.openDays = $$(doc, ".cal-day.open").map(function (el) { return el.getAttribute("data-date"); });
+    r.has1228 = !!doc.querySelector('.cal-day[data-date="2026-12-28"]');
+    r.nextDisabled = doc.querySelector('.cal-nav[data-cal="1"]').disabled;
+    if (r.has1228) {
+      doc.querySelector('.cal-day[data-date="2026-12-28"]').click();
+      await sleep(250);
+      r.slots1228 = slotTexts(doc);
+      r.slotCount1228 = txt(doc, "#slotCount");
+      r.slotTitle1228 = txt(doc, "#slotTitle");
+      var b = doc.querySelector('.slot.open[data-time="15:30"]');
+      r.aria1530 = b ? b.getAttribute("aria-label") : null;
+      if (b) {
+        b.click();
+        await sleep(600);
+        r.sheetOpen = doc.querySelector("#sheet").classList.contains("on");
+        r.sheetContext = txt(doc, "#sheetContext");
+        r.sheetQ0 = txt(doc, "#sheetQ0");
+        r.sheetPickHidden = doc.querySelector("#sheetPick").hidden;
+      }
+    }
+    r.errs = win.__errors || [];
+    try { fr.remove(); } catch (e) {}
+    return r;
+  };
+
+  /* 2) 실시간 — drum/guitar 오늘(12/22 화) 슬롯 + 다중 강사 표기 */
+  PROBES.live_drum = async function () {
+    var out = {};
+    var fr = await loadLive("./?subject=drum&cb=" + Date.now());
+    var win = fr.contentWindow, doc = fr.contentDocument;
+    await waitSlots(doc, "live drum slots");
+    out.drumTitle = txt(doc, "#slotTitle");
+    out.drumCount = txt(doc, "#slotCount");
+    out.drumSlots = slotTexts(doc);
+    var today = doc.querySelector('.cal-day.today');
+    out.todayKey = today ? today.getAttribute("data-date") : null;
+    out.todayOpen = today ? today.classList.contains("open") : null;
+    try { fr.remove(); } catch (e) {}
+
+    var fr2 = await loadLive("./?subject=guitar&cb=" + Date.now());
+    var win2 = fr2.contentWindow, doc2 = fr2.contentDocument;
+    await waitSlots(doc2, "live guitar slots");
+    out.guitarTitle = txt(doc2, "#slotTitle");
+    out.guitarCount = txt(doc2, "#slotCount");
+    out.guitarSlots = slotTexts(doc2);
+    var cell = doc2.querySelector('.cal-day[data-date="2026-12-22"]');
+    if (cell && !cell.disabled) {
+      cell.click(); await sleep(200);
+      out.guitar1222 = slotTexts(doc2);
+    }
+    try { fr2.remove(); } catch (e) {}
+    return out;
+  };
+
+  /* 3) 실시간 — 색소폰·입시상담은 전화/카톡 문의 안내 */
+  PROBES.live_exam = async function () {
+    var out = {};
+    for (var k = 0; k < 2; k++) {
+      var slug = k === 0 ? "saxophone" : "admission";
+      var fr = await loadLive("./?subject=" + slug + "&cb=" + Date.now());
+      var doc = fr.contentDocument;
+      await sleep(600);
+      out[slug] = {
+        noticeHidden: doc.querySelector("#examNotice").hidden,
+        title: txt(doc, "#examNoticeTitle"),
+        desc: txt(doc, "#examNoticeDesc"),
+        telHref: doc.querySelector("#examNotice .en-btn.tel").getAttribute("href"),
+        kakaoHref: doc.querySelector("#examNotice .en-btn.kakao").getAttribute("href"),
+        gridHidden: doc.querySelector(".book-grid").hidden,
+        quickHidden: doc.querySelector("#quickBtn").hidden,
+        bannerName: txt(doc, "#bannerName"),
+        curTitle: txt(doc, "#curTitle"),
+        planCount: doc.querySelectorAll("#planGrid .plan").length,
+        ctaOn: doc.querySelector("#ctaBar").classList.contains("on")
+      };
+      try { fr.remove(); } catch (e) {}
+    }
+    return out;
+  };
+
+  /* 4) 실시간 — 예약조회(없는 사람 → 결과 없음, 샘플 버튼 없음) */
+  PROBES.live_lookup = async function () {
+    var fr = await loadLive("./?cb=" + Date.now());
+    var win = fr.contentWindow, doc = fr.contentDocument;
+    var r = {};
+    await sleep(400);
+    doc.querySelector("#lookupHome").click();
+    await waitFor(function () { return doc.querySelector("#lookupModal").classList.contains("on") && doc.querySelector("#lookupForm"); }, 3000, "lookup form");
+    r.hasSample = !!doc.querySelector("#lkSampleBtn") || !!doc.querySelector(".lk-sample");
+    setVal(win, doc, "#lkName", "없는예약자"); await sleep(60);
+    setVal(win, doc, "#lkPhone", "01099998888"); await sleep(60);
+    r.phoneFormatted = doc.querySelector("#lkPhone").value;
+    doc.querySelector("#lookupForm .lk-btn").click();
+    var got = await waitFor(function () { return doc.querySelector(".lk-empty") || doc.querySelector(".res") || doc.querySelector(".lk-error"); }, 12000, "lookup result");
+    r.resultClass = got.className;
+    r.emptyText = txt(doc, ".lk-empty");
+    try { fr.remove(); } catch (e) {}
+    return r;
+  };
+
+  /* 5) mock — 3→4단계 신청(POST api=book) 일반 + 성공 티켓 */
+  PROBES.mock_book = async function () {
+    var fr = await loadMock("full");
+    var win = fr.contentWindow, doc = fr.contentDocument;
+    var r = {};
+    await openSubject(win, doc, "bass");
+    await waitSlots(doc, "mock bass slots");
+    r.slots1228 = null;
+    await openSheetAt(win, doc, "2026-12-28", "15:30");
+    r.sheetContext = txt(doc, "#sheetContext");
+    r.sheetQ0 = txt(doc, "#sheetQ0");
+    r.parentQ0 = doc.querySelector("#sheetQ0").textContent;
+    await fillAndSubmit(win, doc, { name: "홍길동", phone: "01012345678", birth: "1995", gender: "female", purpose: "hobby" });
+    await waitFor(function () { return doc.querySelector("#successView").classList.contains("on"); }, 6000, "success view");
+    await sleep(500);
+    var bookCalls = callsOf(win, "api=book");
+    r.bookCalls = bookCalls.length;
+    var c = bookCalls[bookCalls.length - 1] || {};
+    r.bookUrlHasApi = /[\?&]api=book/.test(c.url || "");
+    r.bookMethod = c.method;
+    r.bookCT = c.ct;
+    r.bookHdrKeys = c.hdrKeys;
+    r.bookBody = parseBody(c);
+    r.slotsCallsAfterBook = callsOf(win, "api=slots").length;
+    r.successTitle = txt(doc, ".success-title");
+    r.successSub = txt(doc, "#successSub");
+    r.passNo = txt(doc, ".pass-top .no");
+    r.passRows = $$(doc, ".pass-rows .pass-row").map(function (el) { return el.querySelector(".k").textContent + ": " + el.querySelector(".v").textContent; });
+    r.hasProtoNote = !!doc.querySelector(".proto-note");
+    r.gcalHref = (doc.querySelector("#successCal") || {}).href || "";
+    r.activeSlotCountAfter = $$(doc, ".slot.open.sel").length;
+    r.errs = win.__errors || [];
+    try { fr.remove(); } catch (e) {}
+    return r;
+  };
+
+  /* 6) mock — 학부모 ON: 문구 + payload(isParent:true, phone=학부모 연락처, name=아이 이름, birth/gender=아이) */
+  PROBES.mock_parent = async function () {
+    var fr = await loadMock("full");
+    var win = fr.contentWindow, doc = fr.contentDocument;
+    var r = {};
+    await openSubject(win, doc, "bass");
+    await waitSlots(doc, "mock parent slots");
+    await openSheetAt(win, doc, "2026-12-28", "17:00");
+    if (!doc.querySelector("#inParent").getAttribute("aria-pressed") === "true") { /* noop */ }
+    doc.querySelector("#inParent").click(); await sleep(150);
+    r.q0 = doc.querySelector("#sheetQ0").textContent;
+    r.nameLabel = doc.querySelector("#nameLabel").textContent;
+    r.q1 = doc.querySelector("#sheetQ1").textContent;
+    r.phoneLabel = doc.querySelector("#phoneLabel").textContent;
+    r.q2 = doc.querySelector("#sheetQ2").textContent;
+    r.birthLabel = doc.querySelector("#birthLabel").textContent;
+    r.secGenderT = doc.querySelector("#secGenderT").textContent;
+    setVal(win, doc, "#inName", "김하늘"); await sleep(80);
+    doc.querySelector("#next1").click(); await sleep(420);
+    setVal(win, doc, "#inPhone", "01022223333"); await sleep(80);
+    doc.querySelector("#next2").click(); await sleep(420);
+    setVal(win, doc, "#inBirth", "2015"); await sleep(80);
+    doc.querySelector("#next3").click(); await sleep(420);
+    doc.querySelector('.gender-btn[data-gender="male"]').click(); await sleep(80);
+    doc.querySelector('.purpose-btn[data-purpose="exam"]').click(); await sleep(80);
+    doc.querySelector("#submitBtn").click();
+    await waitFor(function () { return doc.querySelector("#successView").classList.contains("on"); }, 6000, "parent success view");
+    await sleep(400);
+    var bookCalls = callsOf(win, "api=book");
+    r.bookBody = parseBody(bookCalls[bookCalls.length - 1] || {});
+    r.successSub = txt(doc, "#successSub");
+    r.passRows = $$(doc, ".pass-rows .pass-row").map(function (el) { return el.querySelector(".k").textContent + ": " + el.querySelector(".v").textContent; });
+    r.errs = win.__errors || [];
+    try { fr.remove(); } catch (e) {}
+    return r;
+  };
+
+  /* 7) mock — 신청 실패(마감): #submitError 표시 · 선택 해제 · 다시 가능 */
+  PROBES.mock_bookfail = async function () {
+    var fr = await loadMock("bookfail");
+    var win = fr.contentWindow, doc = fr.contentDocument;
+    var r = {};
+    await openSubject(win, doc, "bass");
+    await waitSlots(doc, "mock bookfail slots");
+    await openSheetAt(win, doc, "2026-12-28", "15:30");
+    await fillAndSubmit(win, doc, { name: "홍길동", phone: "01012345678", birth: "1995" });
+    await waitFor(function () { return doc.querySelector("#submitError") && !doc.querySelector("#submitError").hidden; }, 5000, "submit error shown");
+    await sleep(400);
+    r.error = txt(doc, "#submitError");
+    r.btnLoading = doc.querySelector("#submitBtn").classList.contains("loading");
+    r.btnDisabled = doc.querySelector("#submitBtn").disabled;
+    r.successShown = doc.querySelector("#successView").classList.contains("on");
+    r.selLeft = $$(doc, ".slot.open.sel").length;
+    r.ctaOn = doc.querySelector("#ctaBar").classList.contains("on");
+    r.bookCalls = callsOf(win, "api=book").length;
+    r.errs = win.__errors || [];
+    try { fr.remove(); } catch (e) {}
+    return r;
+  };
+
+  /* 8) mock — 예약조회(확정/접수/취소) + 미등록 취소 성공 흐름 */
+  PROBES.mock_lookup = async function () {
+    var fr = await loadMock("full");
+    var win = fr.contentWindow, doc = fr.contentDocument;
+    var r = {};
+    await sleep(300);
+    doc.querySelector("#lookupHome").click();
+    await waitFor(function () { return doc.querySelector("#lookupForm"); }, 2500, "lookup form");
+    setVal(win, doc, "#lkName", "홍길동"); await sleep(60);
+    setVal(win, doc, "#lkPhone", "01012345678"); await sleep(60);
+    doc.querySelector("#lookupForm .lk-btn").click();
+    await waitFor(function () { return doc.querySelectorAll(".res").length === 3; }, 4000, "lookup results");
+    r.cards = $$(doc, ".res").map(function (el) {
+      return { st: el.querySelector(".st").textContent, when: el.querySelector(".res-when").textContent.trim().replace(/\s+/g, " "), meta: el.querySelector(".res-meta").textContent, hasCancel: !!el.querySelector(".cn"), contact: (el.querySelector(".res-contact") || {}).textContent || "", actions: $$(el, ".res-actions button").map(function (b) { return b.textContent; }) };
+    });
+    var lkCall = callsOf(win, "api=lookup")[0] || {};
+    r.lookupUrl = lkCall.url;
+    r.lookupMethod = lkCall.method;
+    r.sampleGone = !doc.querySelector(".lk-sample");
+    /* 미등록(guitar) 예약 취소 */
+    var cn = $$(doc, ".res .cn")[0];
+    r.hasCancelBtn = !!cn;
+    if (cn) {
+      cn.click(); await sleep(150);
+      r.confirmText = txt(doc, ".confirm-box p");
+      var yes = doc.querySelector('.confirm-box [data-lk="cancelYes"]');
+      r.yesKey = yes ? yes.getAttribute("data-id") : null;
+      if (yes) yes.click();
+      await waitFor(function () { return callsOf(win, "api=cancel").length > 0 && doc.querySelectorAll(".res").length === 3; }, 5000, "cancel done");
+      await sleep(400);
+      var cc = callsOf(win, "api=cancel")[0] || {};
+      r.cancelUrl = cc.url;
+      r.cancelMethod = cc.method;
+      r.cancelCT = cc.ct;
+      r.cancelBody = parseBody(cc);
+      r.cancelCalls = callsOf(win, "api=cancel").length;
+      r.lookupCalls = callsOf(win, "api=lookup").length;
+      r.cardsAfter = $$(doc, ".res").map(function (el) { return { st: el.querySelector(".st").textContent, canceled: el.classList.contains("canceled") }; });
+      r.toast = txt(doc, "#toast");
+    }
+    r.errs = win.__errors || [];
+    try { fr.remove(); } catch (e) {}
+    return r;
+  };
+
+  /* 9) mock — 조회 실패 → 다시 시도 → 성공 */
+  PROBES.mock_lookupfail = async function () {
+    var fr = await loadMock("lookupfail");
+    var win = fr.contentWindow, doc = fr.contentDocument;
+    var r = {};
+    await sleep(300);
+    doc.querySelector("#lookupHome").click();
+    await waitFor(function () { return doc.querySelector("#lookupForm"); }, 2500, "lookup form");
+    setVal(win, doc, "#lkName", "홍길동"); await sleep(60);
+    setVal(win, doc, "#lkPhone", "01012345678"); await sleep(60);
+    doc.querySelector("#lookupForm .lk-btn").click();
+    await waitFor(function () { return doc.querySelector(".lk-error"); }, 5000, "lookup error");
+    r.errorTitle = txt(doc, ".lk-error b");
+    r.errorMsg = txt(doc, ".lk-error p");
+    var retry = doc.querySelector('.lk-error [data-lk="retry"]');
+    r.hasRetry = !!retry;
+    if (retry) retry.click();
+    await waitFor(function () { return doc.querySelectorAll(".res").length === 3; }, 4000, "lookup after retry");
+    r.resultsAfterRetry = doc.querySelectorAll(".res").length;
+    r.lookupCalls = callsOf(win, "api=lookup").length;
+    r.errs = win.__errors || [];
+    try { fr.remove(); } catch (e) {}
+    return r;
+  };
+
+  /* 10) mock — 취소 서버 오류(확정 예약) 메시지를 확인 박스에 표시 */
+  PROBES.mock_cancelfail = async function () {
+    var fr = await loadMock("cancelfail");
+    var win = fr.contentWindow, doc = fr.contentDocument;
+    var r = {};
+    await sleep(300);
+    doc.querySelector("#lookupHome").click();
+    await waitFor(function () { return doc.querySelector("#lookupForm"); }, 2500, "lookup form");
+    setVal(win, doc, "#lkName", "홍길동"); await sleep(60);
+    setVal(win, doc, "#lkPhone", "01012345678"); await sleep(60);
+    doc.querySelector("#lookupForm .lk-btn").click();
+    await waitFor(function () { return doc.querySelectorAll(".res").length === 3; }, 4000, "lookup results");
+    var cn = $$(doc, ".res .cn")[0];
+    cn.click(); await sleep(150);
+    doc.querySelector('.confirm-box [data-lk="cancelYes"]').click();
+    await waitFor(function () { return doc.querySelector(".confirm-err"); }, 5000, "confirm err");
+    r.confirmErr = txt(doc, ".confirm-err");
+    r.confirmBoxStill = !!doc.querySelector(".confirm-box");
+    r.cancelCalls = callsOf(win, "api=cancel").length;
+    r.errs = win.__errors || [];
+    try { fr.remove(); } catch (e) {}
+    return r;
+  };
+
+  /* 11) mock — 색소폰 안내 + 일반 과목 복귀 */
+  PROBES.mock_exam = async function () {
+    var fr = await loadMock("full");
+    var win = fr.contentWindow, doc = fr.contentDocument;
+    var r = {};
+    await sleep(200);
+    await openSubject(win, doc, "saxophone");
+    r.sax = {
+      noticeHidden: doc.querySelector("#examNotice").hidden,
+      title: txt(doc, "#examNoticeTitle"),
+      desc: txt(doc, "#examNoticeDesc"),
+      gridHidden: doc.querySelector(".book-grid").hidden,
+      quickHidden: doc.querySelector("#quickBtn").hidden,
+      curTitle: txt(doc, "#curTitle"),
+      planCount: doc.querySelectorAll("#planGrid .plan").length,
+      bannerName: txt(doc, "#bannerName")
+    };
+    /* 과목 칩 → admission */
+    var chip = doc.querySelector('.sub-chip[data-subject="admission"]');
+    chip.click(); await sleep(450);
+    r.adm = {
+      noticeHidden: doc.querySelector("#examNotice").hidden,
+      title: txt(doc, "#examNoticeTitle"),
+      desc: txt(doc, "#examNoticeDesc"),
+      gridHidden: doc.querySelector(".book-grid").hidden,
+      quickHidden: doc.querySelector("#quickBtn").hidden,
+      curTitle: txt(doc, "#curTitle"),
+      planCount: doc.querySelectorAll("#planGrid .plan").length
+    };
+    /* 일반 과목 복귀 */
+    var chip2 = doc.querySelector('.sub-chip[data-subject="bass"]');
+    chip2.click();
+    await waitSlots(doc, "bass slots after exam");
+    await sleep(200);
+    r.back = {
+      noticeHidden: doc.querySelector("#examNotice").hidden,
+      gridHidden: doc.querySelector(".book-grid").hidden,
+      quickHidden: doc.querySelector("#quickBtn").hidden,
+      slotCount: txt(doc, "#slotCount"),
+      quick: txt(doc, "#quickBtn").replace(/\s+/g, " ")
+    };
+    r.errs = win.__errors || [];
+    try { fr.remove(); } catch (e) {}
+    return r;
+  };
+
+  /* 12) mock — 시간표 실패(더미 대체 없음) → 다시 시도 → 성공 */
+  PROBES.mock_slotsfail = async function () {
+    var fr = await loadMock("slotsfail");
+    var win = fr.contentWindow, doc = fr.contentDocument;
+    var r = {};
+    await waitFor(function () { return doc.querySelector(".card"); }, 5000, "home cards");
+    await openSubject(win, doc, "bass");
+    await waitFor(function () { return doc.querySelector("#dateCal .api-err"); }, 5000, "cal error");
+    r.calErrTitle = txt(doc, "#dateCal .api-err b");
+    r.calErrMsg = txt(doc, "#dateCal .api-err p");
+    r.retryBtn = txt(doc, "#dateCal .api-err .retry-btn");
+    r.slotTitle = txt(doc, "#slotTitle");
+    r.slotCount = txt(doc, "#slotCount");
+    r.slotsText = txt(doc, "#slots");
+    r.quick = txt(doc, "#quickBtn").replace(/\s+/g, " ");
+    r.openDaysBefore = doc.querySelectorAll(".cal-day.open").length;
+    r.slotOpenBefore = doc.querySelectorAll(".slot.open").length;
+    /* 실패 후 재시도 → 성공 */
+    win.__FORCE_OK__ = true;
+    doc.querySelector("#dateCal [data-retry-slots]").click();
+    await waitFor(function () { return doc.querySelectorAll(".cal-day.open").length > 0; }, 5000, "retry slots loaded");
+    await sleep(200);
+    r.slotCountAfter = txt(doc, "#slotCount");
+    r.openDaysAfter = doc.querySelectorAll(".cal-day.open").length;
+    r.quickAfter = txt(doc, "#quickBtn").replace(/\s+/g, " ");
+    r.errGone = !doc.querySelector("#dateCal .api-err");
+    r.errs = win.__errors || [];
+    try { fr.remove(); } catch (e) {}
+    return r;
+  };
+
+  /* 13) mock — 로딩 스켈레톤 표시 → 응답 도착 후 슬롯 */
+  PROBES.mock_loading = async function () {
+    var fr = await loadMock("full", true);
+    var win = fr.contentWindow, doc = fr.contentDocument;
+    var r = {};
+    await waitFor(function () { return doc.querySelector(".card"); }, 5000, "home cards");
+    await openSubject(win, doc, "bass");
+    await waitFor(function () { return doc.querySelector("#dateCal .cal-skel"); }, 3000, "cal skeleton");
+    r.calSkelCells = doc.querySelectorAll("#dateCal .cal-skel-cell").length;
+    r.calSkelText = txt(doc, "#dateCal .api-loading");
+    r.slotSkelCount = doc.querySelectorAll("#slots .slot-skel").length;
+    r.slotTitle = txt(doc, "#slotTitle");
+    r.slotCount = txt(doc, "#slotCount");
+    r.quick = txt(doc, "#quickBtn").replace(/\s+/g, " ");
+    r.openDays = doc.querySelectorAll(".cal-day.open").length;
+    /* 응답 도착 */
+    win.__releaseSlots__();
+    await waitFor(function () { return doc.querySelectorAll(".cal-day.open").length > 0; }, 5000, "slots after release");
+    await sleep(200);
+    r.slotCountAfter = txt(doc, "#slotCount");
+    r.skelGone = !doc.querySelector("#dateCal .cal-skel");
+    r.errs = win.__errors || [];
+    try { fr.remove(); } catch (e) {}
+    return r;
+  };
+
+  /* 14) 라이브 preset 링크 (실시간 슬롯 + POST는 mock으로 가로채 payload만 확인) */
+  PROBES.live_preset = async function (paramName, paramVal) {
+    var url = "./?subject=bass&date=2026-12-28&time=15:30&" + paramName + "=" + encodeURIComponent(paramVal) + "&from=admin&cb=" + Date.now();
+    var fr = await loadLive(url);
+    var win = fr.contentWindow, doc = fr.contentDocument;
+    var r = { urlParam: paramName };
+    await waitFor(function () { return doc.querySelector("#sheet").classList.contains("on"); }, 8000, "preset sheet open");
+    /* 실시간 슬롯 로딩 완료 대기 후 fetch 가로채기(book POST만 mock) */
+    await waitFor(function () { return doc.querySelectorAll(".cal-day.open").length > 0; }, 12000, "preset live slots");
+    await sleep(300);
+    r.sheetPickHidden = doc.querySelector("#sheetPick").hidden;
+    r.pickKicker = txt(doc, "#sheetPickKicker");
+    r.pickWhen = txt(doc, "#sheetPickWhen");
+    r.pickMeta = txt(doc, "#sheetPickMeta");
+    r.sheetContext = txt(doc, "#sheetContext");
+    var origFetch = win.fetch;
+    win.__bookCalls = [];
+    win.fetch = function (u, o) {
+      u = String(u);
+      if (u.indexOf("api=book") >= 0) {
+        win.__bookCalls.push({ url: u, method: (o && o.method) || "GET", ct: (o && o.headers && o.headers["Content-Type"]) || "", body: (o && o.body) || "" });
+        var p = JSON.parse((o && o.body) || "{}");
+        var out = JSON.parse(JSON.stringify(BOOK_OK));
+        out.name = p.name; out.date = p.date; out.time = p.time;
+        out.teacherId = p.teacherId; out.teacherName = "B이진원";
+        return Promise.resolve({ ok: true, status: 200, text: function () { return Promise.resolve(JSON.stringify(out)); } });
+      }
+      return origFetch(u, o);
+    };
+    await fillAndSubmit(win, doc, { name: "홍길동", phone: "01012345678", birth: "1995" });
+    await waitFor(function () { return doc.querySelector("#successView").classList.contains("on"); }, 6000, "preset success");
+    r.bookCalls = win.__bookCalls.length;
+    var bc = win.__bookCalls[win.__bookCalls.length - 1] || {};
+    r.bookCT = bc.ct;
+    r.bookBody = parseBody(bc);
+    r.passRows = $$(doc, ".pass-rows .pass-row").map(function (el) { return el.querySelector(".k").textContent + ": " + el.querySelector(".v").textContent; });
+    try { fr.remove(); } catch (e) {}
+    return r;
+  };
+
+  /* ── PROBE 실행기 ────────────────────────────────────────────── */
+  async function runProbe(name, extra) {
+    var out = { probe: name, results: {}, errors: [] };
+    try {
+      if (name === "live_preset") {
+        out.results = await PROBES.live_preset(extra.param, extra.val);
+      } else {
+        out.results = await PROBES[name]();
+      }
+    } catch (e) { out.errors.push(String(e && e.stack || e)); }
+    document.getElementById("out").textContent = JSON.stringify(out, null, 1);
+    setBar("DONE " + name);
+  }
+
+  /* ── SHOT 모드 (스크린샷용) ─────────────────────────────────── */
+  async function runShot(name) {
+    var fr, win, doc;
+    var sc = q.get("scen") || "full";
+    try {
+      if (q.get("mock") === "1" || sc !== "full") {
+        fr = await loadMock(sc, q.get("hold") === "1", W, H);
+      } else if (q.get("s")) {
+        fr = await loadLive("./?subject=" + q.get("s") + "&cb=" + Date.now(), W, H);
+      } else {
+        fr = await loadLive("./?cb=" + Date.now(), W, H);
+      }
+      win = fr.contentWindow; doc = fr.contentDocument;
+      if (name === "home") {
+        await sleep(1500);
+      } else if (name === "bass" || name === "bass-top") {
+        if (q.get("mock") === "1" || sc !== "full") { await openSubject(win, doc, "bass"); await waitSlots(doc); }
+        else await waitSlots(doc);
+        await waitFor(function () { return doc.querySelector('.cal-day[data-date="2026-12-28"]'); }, 8000, "day");
+        doc.querySelector('.cal-day[data-date="2026-12-28"]').click();
+        await sleep(300);
+        if (name === "bass") {
+          var g = doc.querySelector(".book-grid");
+          if (g) { try { g.scrollIntoView({ block: "start" }); } catch (e) { win.scrollTo(0, 600); } }
+        }
+        await sleep(500);
+      } else if (name === "bass-sheet") {
+        if (q.get("mock") === "1" || sc !== "full") { await openSubject(win, doc, "bass"); await waitSlots(doc); }
+        else await waitSlots(doc);
+        await openSheetAt(win, doc, "2026-12-28", "15:30");
+        await sleep(700);
+      } else if (name === "success") {
+        await openSubject(win, doc, "bass"); await waitSlots(doc);
+        await openSheetAt(win, doc, "2026-12-28", "15:30");
+        await fillAndSubmit(win, doc, { name: "홍길동", phone: "01012345678", birth: "1995", gender: "female", purpose: "hobby" });
+        await waitFor(function () { return doc.querySelector("#successView").classList.contains("on"); }, 6000, "success");
+        await sleep(900);
+      } else if (name === "parent-success") {
+        await openSubject(win, doc, "bass"); await waitSlots(doc);
+        await openSheetAt(win, doc, "2026-12-28", "17:00");
+        await fillAndSubmit(win, doc, { isParent: true, name: "김하늘", phone: "01022223333", birth: "2015", gender: "male", purpose: "exam" });
+        await waitFor(function () { return doc.querySelector("#successView").classList.contains("on"); }, 6000, "success");
+        await sleep(900);
+      } else if (name === "lookup") {
+        await sleep(500);
+        doc.querySelector("#lookupHome").click();
+        await waitFor(function () { return doc.querySelector("#lookupForm"); }, 2500, "form");
+        setVal(win, doc, "#lkName", "홍길동"); await sleep(60);
+        setVal(win, doc, "#lkPhone", "01012345678"); await sleep(60);
+        doc.querySelector("#lookupForm .lk-btn").click();
+        await waitFor(function () { return doc.querySelectorAll(".res").length === 3; }, 4000, "results");
+        await sleep(500);
+      } else if (name === "slotsfail") {
+        await openSubject(win, doc, "bass");
+        await waitFor(function () { return doc.querySelector("#dateCal .api-err"); }, 5000, "cal err");
+        await sleep(400);
+      } else if (name === "loading") {
+        await openSubject(win, doc, "bass");
+        await waitFor(function () { return doc.querySelector("#dateCal .cal-skel"); }, 3000, "skel");
+        await sleep(500);
+      } else if (name === "exam") {
+        await sleep(900);
+      } else if (name === "bookfail") {
+        await openSubject(win, doc, "bass"); await waitSlots(doc);
+        await openSheetAt(win, doc, "2026-12-28", "15:30");
+        await fillAndSubmit(win, doc, { name: "홍길동", phone: "01012345678", birth: "1995" });
+        await waitFor(function () { return doc.querySelector("#submitError") && !doc.querySelector("#submitError").hidden; }, 5000, "err");
+        await sleep(500);
+      }
+      var y = parseInt(q.get("y") || "0", 10);
+      if (y) win.scrollTo(0, y);
+      var sel = q.get("sel");
+      if (sel) { var el = doc.querySelector(sel); if (el) { try { el.scrollIntoView({ block: "start" }); } catch (e) {} } await sleep(350); }
+      setBar("READY " + name);
+    } catch (e) {
+      setBar("ERR " + String(e && e.message || e));
+    }
+  }
+
+  /* ── 시작 ───────────────────────────────────────────────────── */
+  var probe = q.get("probe");
+  if (probe) {
+    document.body.className = "probe";
+    runProbe(probe, { param: q.get("param"), val: q.get("val") });
+    return;
+  }
+  var shot = q.get("shot");
+  if (shot) {
+    if (q.get("s") === "exam") { FR.src = "./?subject=saxophone&cb=" + Date.now(); FR.style.width = W + "px"; FR.style.height = H + "px"; FR.onload = function () { setTimeout(function () { setBar("READY exam"); }, 900); }; return; }
+    FR.remove();
+    runShot(shot);
+    return;
+  }
+  FR.style.width = W + "px"; FR.style.height = H + "px";
+  FR.src = (q.get("s") ? "./?subject=" + q.get("s") + "&" : "./?") + "cb=" + Date.now();
+  FR.onload = function () { setTimeout(function () { setBar("READY"); }, 1200); };
+})();
+</script>
+</body>
+</html>
