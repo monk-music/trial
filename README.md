@@ -4,6 +4,11 @@
 - 과목별 직접 링크: `https://monk-music.github.io/trial/?subject=vocal` (지원 slug: `vocal`, `vocal-f`, `jazz-piano`, `guitar`, `bass`, `drum`, `saxophone`, `compose`, `midi`, `singer-songwriter`, `admission`)
 - 관리자 시간표 `체험 등록` 링크: `https://monk-music.github.io/trial/?subject=vocal&date=2026-12-23&time=19:00&teacherId=t01&from=admin` — `subject`·`date`·`time`이 모두 유효하면 2페이지를 건너뛰고 3페이지(성함 입력 시트)가 바로 열림
 
+## 31차에서 바뀐 점 (학부모 ON 시 3·4페이지 아이 출생연도·성별 문구 연동)
+- **3페이지(출생연도)**: `#sheetQ2`(`출생연도를 알려주세요` ↔ `아이의 출생연도를 알려주세요`)와 `#birthLabel`(`출생연도` ↔ `아이 출생연도`)에 id를 추가하고 `applyParentUI()`에서 1·2페이지와 함께 전환.
+- **4페이지(성별)**: `#secGenderT`(`성별을 선택해 주세요` ↔ `아이의 성별을 선택해 주세요`)를 `innerHTML`로 전환하면서 `<em>01</em>` 번호 요소는 그대로 유지.
+- 학부모 칩을 끄면 1~4페이지 모두 기존 문구로 복귀. 캐시 버전 `v=20261221zc → v=20261222a`(index.html 두 곳).
+
 ## 30차에서 바뀐 점 (PC 화면 폭·카드·글씨 확대 — 모바일 100% 유지)
 - **모든 변경은 `@media (min-width: 960px)` / `@media (min-width: 1200px)` 안에만 격리** — 384px 모바일 스타일은 그대로.
 - **컨테이너 폭**: 1페이지 `.subjects-inner` 1120 → 1160(≥960) → **1240px(≥1200)** · 2페이지 `.book-wrap` 920 → 1060(≥960) → **1120px(≥1200)** · 신청 시트 `.sheet` 458 → **540px**, 예약조회 모달 `.modal` 452 → **520px**.

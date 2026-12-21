@@ -1604,7 +1604,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     $("#submitBtn").disabled = state.submitting || !(validGender() && validPurpose());
   }
 
-  /* ── 학부모 칩 (1단계 성함 → 아이 이름, 2단계 연락처 문구도 전환) ── */
+  /* ── 학부모 칩 (1·2단계 성함·연락처 → 3·4단계 출생연도·성별 문구도 전환) ── */
   function applyParentUI() {
     var on = !!state.form.isParent;
     var cb = $("#inParent"); if (cb) cb.setAttribute("aria-pressed", on ? "true" : "false");
@@ -1615,6 +1615,9 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     var q1 = $("#sheetQ1"); if (q1) q1.textContent = on ? "학부모님 연락처를 알려주세요" : "연락처를 알려주세요";
     var pl = $("#phoneLabel"); if (pl) pl.textContent = on ? "학부모 연락처" : "휴대폰 번호";
     var ep = $("#errPhone"); if (ep) ep.textContent = on ? "학부모 연락처를 정확히 입력해 주세요." : "휴대폰 번호를 정확히 입력해 주세요.";
+    var q2 = $("#sheetQ2"); if (q2) q2.textContent = on ? "아이의 출생연도를 알려주세요" : "출생연도를 알려주세요";
+    var bl = $("#birthLabel"); if (bl) bl.textContent = on ? "아이 출생연도" : "출생연도";
+    var gt = $("#secGenderT"); if (gt) gt.innerHTML = "<em>01</em>" + (on ? "아이의 성별을 선택해 주세요" : "성별을 선택해 주세요");
   }
 
   /* ── 개인정보 동의 상세 토글 ─────────────────────────────────── */
