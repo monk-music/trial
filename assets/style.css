@@ -653,11 +653,17 @@ a{color:inherit}
 .order-card p{position:relative;margin-top:5px;font-size:11.5px;font-weight:600;line-height:1.6;color:var(--soft);letter-spacing:-.01em;word-break:keep-all}
 @media (min-width:720px){ .order-card{padding:17px 18px 18px;min-height:140px} .order-card > b{font-size:16.5px} .order-card p{font-size:12px} }
 .order-guarantee{
-  display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;padding:12px 14px;
+  display:flex;align-items:center;justify-content:center;gap:8px;margin-top:0;padding:12px 14px;
   border-radius:14px;background:#ecfdf5;border:1px solid #bbf7d0;
   font-size:11.5px;font-weight:600;letter-spacing:-.02em;line-height:1.5;color:var(--ink2);text-align:center;word-break:keep-all;
 }
 .order-guarantee::before{content:"";width:5px;height:5px;border-radius:50%;background:#059669;flex:none}
+/* 모바일: 날짜 패널과 시간 패널 사이 · 데스크톱(2열): 두 패널 아래 전체 폭 */
+@media (min-width:860px){
+  .book-grid > .date-panel{grid-column:1;grid-row:1}
+  .book-grid > .slot-panel{grid-column:2;grid-row:1}
+  .book-grid > .order-guarantee{grid-column:1 / -1;grid-row:2}
+}
 
 /* 플랜 — 나에게 맞는 플랜은? (화이트 카드 + 플랜별 단색 포인트 바·배지·연한 블록) */
 .plans-sec{margin-top:2px}

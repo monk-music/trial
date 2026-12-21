@@ -958,7 +958,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
       ? (s.admission ? "원장님께서 직접 레벨테스트 및 입시 상담을 40분간 진행합니다." : "강사님과 1:1 레벨테스트 및 입시 상담이 30분간 진행됩니다.")
       : "강사님과 1:1 레슨으로 30분간 체험수업이 진행됩니다.";
     if (o2d) o2d.textContent = examOnly ? "레벨테스트 및 입시 상담 후 커리큘럼과 수업스케쥴을 배정합니다." : "체험수업 후 상담을 통해 커리큘럼과 수업스케쥴을 배정합니다.";
-    if (og) og.textContent = examOnly ? "레벨테스트·상담 시에는 악기나 준비물 없이 편하게 오시면 됩니다!" : "체험 시에는 악기나 준비물 없이 편하게 몸만 오시면 됩니다!";
+    if (og) og.textContent = examOnly ? "레벨테스트·상담 시에는 악기나 준비물 없이 편하게 오시면 됩니다!" : "체험 시에는 악기나 준비물 없이 편하게 오시면 됩니다!";
     var sbm = $("#submitBtn");
     if (sbm) sbm.textContent = examOnly ? (s.admission ? "1초 만에 입시 상담 신청 완료" : "1초 만에 레벨테스트 신청 완료") : "1초 만에 무료체험 신청 완료";
     var stl = $(".success-title");
