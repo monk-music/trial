@@ -106,10 +106,39 @@ async function run() {
   qb.click();
   await sleep(600);
 
+  r.step0 = {
+    inConsentExists: !!D().querySelector("#inConsent"),
+    consentCheckLabel: !!D().querySelector("label.consent-check"),
+    next1Text: D().querySelector("#next1").textContent,
+    next1DisabledEmpty: D().querySelector("#next1").disabled,
+    moreText: D().querySelector("#consentMore").textContent,
+    detailHidden0: D().querySelector("#consentDetail").hidden,
+    agreeText: (D().querySelector(".consent-agree") || {}).textContent || null,
+    order: (function () {
+      var nm = D().querySelector("#inName").getBoundingClientRect();
+      var cm = D().querySelector("#consentMore").getBoundingClientRect();
+      var bt = D().querySelector("#next1").getBoundingClientRect();
+      return { nameTop: Math.round(nm.top), moreTop: Math.round(cm.top), btnTop: Math.round(bt.top) };
+    })()
+  };
+  setVal("#inName", "김");
+  await sleep(60);
+  r.step0.next1DisabledOneChar = D().querySelector("#next1").disabled;
   setVal("#inName", "김하늘");
   await sleep(60);
-  D().querySelector('label.consent-check[for="inConsent"]').click();
-  await sleep(80);
+  r.step0.next1DisabledNameOnly = D().querySelector("#next1").disabled;
+  D().querySelector("#consentMore").click();
+  await sleep(250);
+  r.step0.detailHidden1 = D().querySelector("#consentDetail").hidden;
+  r.step0.moreExpanded = D().querySelector("#consentMore").getAttribute("aria-expanded");
+  r.step0.moreTextOpen = D().querySelector("#consentMore").textContent;
+  r.step0.detailText = D().querySelector("#consentDetail").textContent.replace(/\s+/g, " ").trim();
+  if (stage === "step0open") { log(r); return; }
+  D().querySelector("#consentMore").click();
+  await sleep(200);
+  r.step0.detailHidden2 = D().querySelector("#consentDetail").hidden;
+  r.step0.moreTextClosed = D().querySelector("#consentMore").textContent;
+  if (stage === "step0") { log(r); return; }
   D().querySelector("#next1").click();
   await sleep(480);
   setVal("#inPhone", "01012345678");

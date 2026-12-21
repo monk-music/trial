@@ -507,7 +507,7 @@
   }
 
   /* ── 상태 ─────────────────────────────────────────────────────── */
-  function blankForm() { return { name: "", phone: "", birth: "", gender: "", emailRaw: "", domain: "", purposeKey: "", custom: "", consent: false }; }
+  function blankForm() { return { name: "", phone: "", birth: "", gender: "", emailRaw: "", domain: "", purposeKey: "", custom: "" }; }
   var state = {
     view: "home", subject: null, date: null, time: null,
     step: 0, form: blankForm(), doneBooking: null, submitting: false,
@@ -517,7 +517,6 @@
   var calView = null; /* 데스크톱 한 달 달력이 보고 있는 달 {y, m} */
 
   function validName() { return state.form.name.trim().length >= 2; }
-  function validConsent() { return state.form.consent === true; }
   function phoneDigits() { return state.form.phone.replace(/\D/g, ""); }
   function validPhone() { var d = phoneDigits(); return d.length >= 10 && d.length <= 11 && d.charAt(0) === "0"; }
   function validBirth() {
@@ -1342,7 +1341,6 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
 
     renderSheetContext();
     if (step === 3) { updateGenderUI(); updatePurposeUI(); syncEmailUI(); }
-    syncConsentUI();
     syncStepButtons();
 
     if (scrollBody) {
@@ -1386,30 +1384,28 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
   }
 
   function syncStepButtons() {
-    $("#next1").disabled = !(validName() && validConsent());
+    $("#next1").disabled = !validName();
     $("#next2").disabled = !validPhone();
     $("#next3").disabled = !validBirth();
     $("#submitBtn").disabled = state.submitting || !(validGender() && validPurpose() && validEmail());
     syncEmailUI();
   }
 
-  /* ── 개인정보 동의 · 캘린더 추가 체크박스 UI ─────────────────── */
-  function syncConsentUI() {
-    var cb = $("#inConsent");
-    if (cb) cb.checked = !!state.form.consent;
-  }
+  /* ── 개인정보 동의 상세 토글 ─────────────────────────────────── */
+  var CONSENT_MORE_TXT = "개인정보 수집·이용 동의 내용 보기";
+  var CONSENT_LESS_TXT = "개인정보 수집·이용 동의 내용 접기";
   function toggleConsentDetail() {
     var more = $("#consentMore"), detail = $("#consentDetail");
     if (!more || !detail) return;
     var open = detail.hidden;
     detail.hidden = !open;
     more.setAttribute("aria-expanded", open ? "true" : "false");
-    more.textContent = open ? "접기" : "내용 보기";
+    more.textContent = open ? CONSENT_LESS_TXT : CONSENT_MORE_TXT;
   }
   function collapseConsentDetail() {
     var more = $("#consentMore"), detail = $("#consentDetail");
     if (detail) detail.hidden = true;
-    if (more) { more.setAttribute("aria-expanded", "false"); more.textContent = "내용 보기"; }
+    if (more) { more.setAttribute("aria-expanded", "false"); more.textContent = CONSENT_MORE_TXT; }
   }
   /* ── 이메일 도메인 자동완성 ───────────────────────────────────── */
   function activeDomain() {
@@ -1460,7 +1456,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
   }
   function submitBooking() {
     if (state.submitting || state.doneBooking) return;
-    if (!validName() || !validConsent()) { goStep(0); return; }
+    if (!validName()) { goStep(0); return; }
     if (!validPhone()) { goStep(1); return; }
     if (!validBirth()) { goStep(2); return; }
     if (state.step !== 3) goStep(3);
@@ -1480,7 +1476,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
       subject: state.subject, date: state.date, time: state.time,
       name: state.form.name.trim(), phone: state.form.phone, phoneDigits: phoneDigits(),
       birthYear: state.form.birth, gender: state.form.gender, genderLabel: genderLabel(),
-      email: effectiveEmail(), purposeLabel: purposeLabel(), consent: true,
+      email: effectiveEmail(), purposeLabel: purposeLabel(),
       canceled: false, created: Date.now()
     };
     store.userBookings.push(booking);
@@ -1611,7 +1607,6 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     $$(".gender-btn").forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
     $$(".purpose-btn").forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
     $("#purposeCustom").classList.remove("show");
-    syncConsentUI();
     collapseConsentDetail();
     syncEmailUI();
     syncStepButtons();
@@ -1851,16 +1846,12 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
       if (state.doneBooking) return;
       if (state.step > 0) goStep(state.step - 1);
     });
-    $("#next1").addEventListener("click", function () { if (validName() && validConsent()) goStep(1); });
+    $("#next1").addEventListener("click", function () { if (validName()) goStep(1); });
     $("#next2").addEventListener("click", function () { if (validPhone()) goStep(2); });
     $("#next3").addEventListener("click", function () { if (validBirth()) goStep(3); });
     $("#submitBtn").addEventListener("click", submitBooking);
     $("#successClose").addEventListener("click", closeSheet);
-    /* 개인정보 동의 */
-    $("#inConsent").addEventListener("change", function () {
-      state.form.consent = this.checked;
-      syncStepButtons();
-    });
+    /* 개인정보 동의 상세 토글 */
     $("#consentMore").addEventListener("click", toggleConsentDetail);
     $("#successLookup").addEventListener("click", function () {
       var b = state.doneBooking;
@@ -1881,7 +1872,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
       syncStepButtons();
     });
     inName.addEventListener("keydown", function (e) {
-      if (e.key === "Enter" && validName() && validConsent()) { e.preventDefault(); goStep(1); }
+      if (e.key === "Enter" && validName()) { e.preventDefault(); goStep(1); }
     });
     inPhone.addEventListener("input", function () {
       inPhone.value = formatPhone(inPhone.value);
