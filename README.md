@@ -1,8 +1,13 @@
-# 몽크실용음악학원 · 1:1 무료체험 간편예약 (32차 · 실시간 API 실연동)
+# 몽크실용음악학원 · 1:1 무료체험 간편예약 (33차 · 고객 화면 강사명 숨김)
 
 - 공개 주소: https://monk-music.github.io/trial/
 - 과목별 직접 링크: `https://monk-music.github.io/trial/?subject=vocal` (지원 slug: `vocal`, `vocal-f`, `jazz-piano`, `guitar`, `bass`, `drum`, `saxophone`, `compose`, `midi`, `singer-songwriter`, `admission`)
 - 관리자 시간표 `체험 등록` 링크: `https://monk-music.github.io/trial/?subject=vocal&date=2026-12-23&time=19:00&teacherId=t01&from=admin` — `subject`·`date`·`time`이 모두 유효하면 2페이지를 건너뛰고 3페이지(성함 입력 시트)가 바로 열림
+
+## 33차에서 바뀐 점 (고객 화면 강사명 숨김)
+- **시간 슬롯 버튼**: `.slot`에 시간(`15:30`)만 표시하고 강사명 서브텍스트(`B이진원`, `D김형수·D박태원` 등)와 `aria-label`의 강사 이름을 제거. 같은 시각 여러 강사는 그대로 한 칸으로 묶고 서버가 자동 배정한다.
+- **신청 완료 티켓·예약조회 카드**: `담당 강사` 줄과 `강사 ○○○ ·` 서브텍스트를 제거해 고객 화면에서 강사 이름을 보이지 않는다. `from=admin` 관리자 직행 선택 요약의 강사 안내는 유지.
+- 캐시 버전 `v=20261222b → c`(index.html 두 곳: style.css · app.js).
 
 ## 32차에서 바뀐 점 (실시간 GAS API 실연동 — 슬롯·예약·조회·취소)
 

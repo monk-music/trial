@@ -1546,12 +1546,9 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
 
     box.innerHTML = groups.length ? groups.map(function (g) {
       var sel = state.time === g.t;
-      var names = (g.teachers || []).map(function (x) { return x.teacherName; }).filter(Boolean);
-      var nameTxt = names.join("·");
-      var subTxt = sel ? (nameTxt || "선택됨") : (nameTxt || "예약가능");
-      var aria = g.t + " 예약가능" + (nameTxt ? ", " + names.join(", ") : "") + ", 이 시간으로 신청하기";
+      var aria = g.t + " 예약가능, 이 시간으로 신청하기";
       return '<button class="slot open' + (sel ? " sel" : "") + '" type="button" data-time="' + g.t + '" aria-pressed="' + sel + '" aria-label="' + esc(aria) + '">' +
-        '<span class="t">' + g.t + '</span><span class="s">' + esc(subTxt) + '</span></button>';
+        '<span class="t">' + g.t + '</span></button>';
     }).join("") : '<div class="empty-slots">' + (dayDiff(state.date) === 0 ? "오늘은 남은 예약 가능한 시간이 없어요." : "이 날은 예약 가능한 시간이 없어요.") + '<br>다른 날짜를 선택하거나 학원으로 전화 주세요.</div>';
 
     if (presetMissing) {
@@ -1974,7 +1971,6 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     var kakao = "https://map.kakao.com/link/search/" + q;
     var rows = passRow("신청자", esc(b.name) + " · " + esc(b.phone));
     if (b.birthYear) rows += passRow(b.isParent ? "아이 출생연도·성별" : "출생연도·성별", esc(b.birthYear) + "년생 · " + esc(b.genderLabel || ""));
-    if (b.teacherName) rows += passRow("담당 강사", esc(b.teacherName));
     rows += passRow("확정 안내", "카카오톡 알림톡");
     rows += passRow("목적", esc(b.purposeLabel));
     $("#successPass").innerHTML =
@@ -2111,7 +2107,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     var nm = String(lookupState.name || "").trim();
     var stClass = b.cancelled ? " off" : (!b.registered ? " pending" : "");
     var stText = b.cancelled ? "취소됨" : (b.registered ? "예약 확정" : "예약 접수 · 확인 중");
-    var sub = (b.teacherName ? "강사 " + b.teacherName + " · " : "") + (s.slotSub || "");
+    var sub = s.slotSub || "";
     var actions = "";
     if (!b.cancelled) {
       if (confirming) {
