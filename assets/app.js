@@ -628,7 +628,11 @@
     return lightBg ? tReadableOn(bg, ratio) : "#ffffff";
   }
   function tShuffle(arr) { var a = arr.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
-  function tPosterSeason() { var m = (new Date()).getMonth() + 1; if (m === 12) return "christmas"; if (m === 1) return "newyear"; return ""; }
+  /* KST(UTC+9) 기준 현재 월 1~12 — 기기 시간대와 무관하게 한국 달력 기준 */
+  function kstMonth(nowMs) {
+    return new Date((nowMs == null ? Date.now() : nowMs) + 9 * 3600 * 1000).getUTCMonth() + 1;
+  }
+  function tPosterSeason() { var m = kstMonth(); if (m === 12) return "christmas"; if (m === 1) return "newyear"; return ""; }
 
 function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=id%30,layout=Math.floor(id/30);let art='';const path=(d,c=fg,w=4)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;const circ=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;switch(motif){case 0:art=circ(110,110,86,'#21212a')+Array.from({length:7},(_,i)=>`<circle cx="110" cy="110" r="${30+i*8}" fill="none" stroke="${soft}" stroke-opacity=".27"/>`).join('')+circ(110,110,23,'#d32f2f')+circ(110,110,3,fg)+path('M183 28l22 20-63 83',accent,5);break;case 1:art=`<rect x="14" y="62" width="192" height="98" rx="8" fill="#26232b"/>`+Array.from({length:14},(_,i)=>`<rect x="${20+i*13.2}" y="69" width="12" height="84" rx="2" fill="#fff9e8"/>`).join('')+[0,1,3,4,5,7,8,10,11,12].map(i=>`<rect x="${28+i*13.2}" y="69" width="8" height="49" rx="1" fill="#302b40"/>`).join('');break;case 2:art=[28,48,86,114,72,142,108,54,92,36,58].map((h,i)=>path(`M${30+i*16} ${110-h/2}v${h}`,i%3===0?accent:soft,8)).join('');break;case 3:art=`<g transform="rotate(32 110 110)"><path d="M93 97c-34-25-58 8-43 35-18 32 5 66 35 59 35 4 53-30 35-59 13-24 0-41-12-35Z" fill="${accent}" stroke="${fg}" stroke-width="2"/><rect x="92" y="19" width="13" height="111" rx="3" fill="${soft}"/><rect x="85" y="11" width="27" height="32" rx="5" fill="${soft}"/>${circ(99,139,13,'#302b40')}${path('M95 32v126m7-126v126','#302b40',1.2)}</g>`;break;case 4:art=`<rect x="78" y="20" width="64" height="110" rx="32" fill="${soft}"/>`+[0,1,2,3,4].map(i=>path(`M86 ${40+i*12}h48`,bg,2)).join('')+path('M64 91v9a46 46 0 0 0 92 0v-9M110 146v45m-32 0h64',accent,5);break;case 5:art=path('M42 121V95a68 68 0 0 1 136 0v26',soft,11)+`<rect x="27" y="105" width="39" height="65" rx="14" fill="${accent}"/><rect x="154" y="105" width="39" height="65" rx="14" fill="${accent}"/>`+[20,40,56,34].map((h,i)=>path(`M${86+i*16} ${110-h/2}v${h}`,fg,4)).join('');break;case 6:art=circ(110,133,55,accent)+circ(110,133,43,bg)+circ(110,133,32,base)+`<ellipse cx="50" cy="71" rx="40" ry="12" fill="${soft}"/><ellipse cx="170" cy="71" rx="40" ry="12" fill="${soft}"/>`+path('M50 71v118m120-118v118M40 189h20m100 0h20M78 65l64 76m0-76-64 76',fg,4);break;case 7:art=`<g transform="rotate(-9 110 110)"><rect x="14" y="49" width="192" height="122" rx="12" fill="${accent}"/><rect x="27" y="61" width="166" height="65" rx="5" fill="#302b40"/>${circ(65,94,24,soft)}${circ(155,94,24,soft)}${circ(65,94,8,bg)}${circ(155,94,8,bg)}<path d="M65 135h90l12 23H53Z" fill="${fg}"/></g>`;break;case 8:art=`<rect x="26" y="34" width="168" height="152" rx="10" fill="#302b40"/>`+[54,91,128,165].map((x,i)=>path(`M${x} 52v116`,soft,5)+`<rect x="${x-10}" y="${[70,120,90,145][i]}" width="20" height="15" rx="4" fill="${accent}"/>`).join('');break;case 9:art=[70,90,110,130,150].map(y=>path(`M22 ${y}h176`,soft,1.2)).join('')+`<g fill="${accent}"><ellipse cx="62" cy="129" rx="16" ry="10" transform="rotate(-20 62 129)"/><ellipse cx="135" cy="100" rx="16" ry="10" transform="rotate(-20 135 100)"/></g>`+path('M75 127V54l73-17v63',accent,6);break;case 10:art=path('M32 79h106l30-25v83l-30-25H32Z',accent,10)+path('M53 79V55m24 24V55m24 24V55M34 112q-25 39 22 42h64',fg,6);break;case 11:art=path('M116 25q55-12 45 35l-20 94q-9 48-58 30-38-14-12-50l27-16',accent,15)+path('M116 43l-19 75m25-58-9 26m5-16-9 26',fg,3)+circ(75,155,13,soft);break;case 12:art=`<g transform="rotate(35 110 110)"><ellipse cx="110" cy="151" rx="48" ry="53" fill="${accent}"/><rect x="101" y="18" width="18" height="146" rx="4" fill="${soft}"/><rect x="96" y="13" width="28" height="34" rx="4" fill="${fg}"/>${path('M106 24v155m8-155v155',bg,2)}<rect x="92" y="166" width="36" height="8" rx="2" fill="${fg}"/></g>`;break;case 13:art=`<rect x="48" y="16" width="124" height="188" rx="12" fill="${fg}"/>`+circ(110,63,27,base)+circ(110,148,43,accent)+circ(110,148,29,bg)+circ(110,148,12,soft);break;case 14:art=`<rect x="13" y="33" width="194" height="154" rx="12" fill="${accent}"/>`+circ(91,110,61,'#25232a')+circ(91,110,43,base)+circ(91,110,15,accent)+path('M181 53v52l-32 43',fg,7)+circ(181,53,8,soft);break;case 15:art=`<path d="M83 24h54l37 171H46Z" fill="${accent}" stroke="${fg}" stroke-width="2"/>`+path('M110 175V45m0 130 41-94',fg,5)+circ(151,81,8,soft)+circ(110,175,7,bg);break;case 16:art=`<rect x="20" y="38" width="180" height="144" rx="10" fill="${fg}"/>`+[48,88,128,168].map((x,i)=>path(`M${x} 58v100`,base,4)+`<rect x="${x-9}" y="${[80,125,62,105][i]}" width="18" height="18" rx="4" fill="${accent}"/>`).join('');break;case 17:art=Array.from({length:19},(_,i)=>{const n=12+Math.round(135*Math.abs(Math.sin(i*1.37))*Math.sin((i+1)*Math.PI/20));return path(`M${20+i*10} ${110-n/2}v${n}`,i%4===0?accent:fg,4)}).join('');break;case 18:art=`<rect x="22" y="52" width="176" height="120" rx="9" fill="${fg}"/><rect x="32" y="88" width="156" height="74" rx="5" fill="${base}"/>`+[44,70,96,122,148,174].map(x=>circ(x,70,5,accent)).join('')+[104,118,132,146].map(y=>path(`M40 ${y}h140`,soft,1)).join('');break;case 19:art=`<rect x="33" y="76" width="154" height="108" rx="8" fill="${accent}"/><path d="M37 76V39h146v37" fill="${base}" stroke="${fg}" stroke-width="3"/>`+circ(110,130,32,fg)+path('M110 130l36-43m-36 43-22-39',soft,4);break;case 20:art=[63,157].map(x=>circ(x,89,43,fg)+circ(x,89,29,accent)+circ(x,89,8,bg)+[0,120,240].map(a=>`<circle cx="${x}" cy="68" r="9" fill="${base}" transform="rotate(${a} ${x} 89)"/>`).join('')).join('')+path('M63 132l47 48 47-48',accent,5);break;case 21:art=`<path d="M24 164 75 39l21 125M124 164 145 39l51 125" fill="${base}"/>`+path('M24 164h172',fg,4)+circ(110,58,20,accent)+[44,77,110,143,176].map((x,i)=>circ(x,176,10+i%2*4,fg)).join('');break;case 22:art=[35,80,125,170].map((x,i)=>`<rect x="${x}" y="34" width="25" height="150" rx="8" fill="${i%2?accent:base}"/>`+[65,110,155].map((y,j)=>circ(x+12,y,5,(i+j)%2?fg:soft)).join('')).join('');break;case 23:art=path('M15 113h39l15-45 25 91 24-124 25 114 16-36h46',accent,6)+path('M15 183h190M15 38h190',soft,1);break;case 24:art=`<g transform="rotate(-8 110 110)"><rect x="24" y="24" width="143" height="172" rx="5" fill="${fg}"/>${circ(144,110,61,'#25232a')}${circ(144,110,16,accent)}<rect x="28" y="28" width="116" height="164" fill="${accent}"/>${circ(86,102,36,base)}${path('M45 155h82',fg,3)}</g>`;break;case 25:art=`<rect x="16" y="54" width="188" height="115" rx="9" fill="${fg}"/>`+[0,1,2,3,4,5,6,7,8,9].map(i=>`<rect x="${22+i*17.5}" y="104" width="16" height="57" fill="#fff9ed"/>`).join('')+[0,1,3,4,5,7,8].map(i=>`<rect x="${32+i*17.5}" y="104" width="10" height="35" fill="#25232a"/>`).join('')+path('M28 78h34m12 0h34m12 0h34',accent,8);break;case 26:art=circ(110,110,80,accent)+circ(110,110,65,base)+Array.from({length:8},(_,i)=>`<rect x="96" y="25" width="28" height="13" rx="4" fill="${fg}" transform="rotate(${i*45} 110 110)"/>`).join('');break;case 27:art=Array.from({length:8},(_,i)=>`<rect x="${24+i*22}" y="${30+i*6}" width="19" height="${160-i*12}" rx="5" fill="${i%2?accent:fg}"/>`).join('')+path('M27 57l149 93m-130 9L175 46',soft,4);break;case 28:art=`<path d="M40 22h140v176H40Z" fill="${base}" stroke="${fg}" stroke-width="2"/>`+[56,68,80,92,104,130,142,154,166,178].map(y=>path(`M53 ${y}h114`,fg,1)).join('')+circ(78,91,7,accent)+circ(124,154,7,accent)+path('M85 91V56m46 98v-36',accent,4);break;case 29:art=[0,1,2].map(i=>`<circle cx="${80+i*30}" cy="${85+i*20}" r="54" fill="none" stroke="${i===1?accent:fg}" stroke-width="${6-i}"/>`).join('')+circ(110,110,13,accent);break;}const frame=layout===0?circ(110,110,102,base):layout===3?`<path d="M110 5 215 110 110 215 5 110Z" fill="${base}"/>`:layout===4?`<rect x="7" y="26" width="206" height="168" rx="75" fill="${base}"/>`:layout===1?`<rect x="17" y="17" width="186" height="186" rx="17" fill="${base}" transform="rotate(-8 110 110)"/><rect x="10" y="10" width="200" height="200" rx="18" fill="none" stroke="${soft}" stroke-opacity=".5"/>`:`<circle cx="110" cy="110" r="103" fill="none" stroke="${soft}" stroke-dasharray="2 6"/><circle cx="110" cy="110" r="90" fill="${base}"/>`;const seasonal=season==='christmas'?`<g transform="translate(246 30)"><path d="M18 0 31 20H25l13 18H-2l13-18H5Z" fill="${soft}"/><path d="M18 38v7" stroke="${accent}" stroke-width="5"/><path d="M18 -5v9m-4.5-4.5h9" stroke="${accent}" stroke-width="2"/></g>`:season==='newyear'||season==='lunar'||season==='chuseok'?`<g transform="translate(254 36)">${circ(10,10,18,accent)}${path('M10 -14v48M-14 10h48',soft,1.5)}</g>`:'';return`<svg viewBox="0 0 320 280" aria-hidden="true" focusable="false"><g transform="translate(50 30)">${frame}${art}</g>${seasonal}${decor===1?path('M18 55h25m-12-12v25M272 217h25m-12-12v25',accent,1.6)+circ(33,220,5,soft)+circ(282,82,5,accent):decor===2?path('M16 50l20-10m-20 18 20-10M284 223l20-10m-20 18 20-10',accent,1.6)+circ(34,225,3,soft)+circ(284,77,3,accent):path('M24 49v14m-7-7h14M286 207v14m-7-7h14',accent,1.6)+circ(37,225,3,soft)+circ(282,80,3,accent)}</svg>`;}
 
@@ -688,6 +692,8 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     card.style.setProperty("--t-kicker-bg", tAlpha(fg, .08));
     card.style.setProperty("--t-air", d.isLight ? "#1fa77e" : "#BCEFD7");
     card.style.setProperty("--t-shadow", tAlpha(deep, .38));
+    /* 12월 월테마 눈송이 색 — 어두운 테마는 흰 눈, 밝은 테마는 포인트 색의 은은한 설화 */
+    card.style.setProperty("--t-snow", d.isLight ? tAlpha(accent, .5) : "rgba(255,255,255,.8)");
     /* 아래 과목 카드·섹션 틴트·보더·배지·번호·CTA 색감 연동 */
     home.style.setProperty("--p1-page", tMix(bg, "#ffffff", .62));
     home.style.setProperty("--p1-section", tMix(bg, "#ffffff", .84));
@@ -730,7 +736,69 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     }, T_HERO_MS);
   }
 
-  /* ── 2페이지 테마 — 깨끗한 화이트 바탕 위, 과목별 차분한 스튜디오 포인트 1색 ──
+  /* ── 23차 월테마 — KST 현재 월 표시({M}월 무료체험예약) · 12월 크리스마스 연출 ──
+     KST 12월일 때만 히어로 카드에 은은한 눈송이·라인 트리·별·세리프 Merry Christmas를 얹는다.
+     카드 텍스트·버튼·2페이지·신청 시트는 건드리지 않고, 색은 지금 카드 테마(--t-*)를 따라간다. */
+  var T_XMAS_FLAKES = [
+    [4, 2.4, 12, -1.2, 8, .55], [12, 3.2, 15, -6.4, -12, .42], [19, 2, 11, -8.8, 6, .62],
+    [27, 2.8, 16, -3, -8, .5], [35, 2.2, 13, -10.5, 10, .6], [43, 3.4, 17, -5.2, -14, .38],
+    [51, 2, 12, -2.2, 7, .65], [58, 2.6, 14, -11, -9, .46], [65, 3, 16, -7.6, 11, .42],
+    [72, 2.2, 11, -4, -7, .6], [79, 3.2, 15, -9.4, 12, .4], [86, 2.4, 12, -6, -10, .56],
+    [92, 2, 14, -2.8, 5, .58], [96, 2.8, 17, -12.4, -6, .36]
+  ];
+  var T_XMAS_TREE = '<svg class="hc-xmas-tree" viewBox="0 0 20 28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+    '<path d="M10 1.2l1.35 2.9 3.15 1.3-3.15 1.3L10 9.6 8.65 6.7 5.5 5.4l3.15-1.3L10 1.2Z" fill="currentColor" stroke="none"/>' +
+    '<path d="M10 9.8 6.2 14.4h7.6L10 9.8Z"/><path d="M10 13.6 4.8 18.6h10.4L10 13.6Z"/><path d="M10 17.8 3.2 23.4h13.6L10 17.8Z"/><path d="M10 23.4v3.6"/></svg>';
+  var T_XMAS_STAR = '<svg class="hc-xmas-star" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 .9l1.75 5.35L15.1 8l-5.35 1.75L8 15.1 6.25 9.75.9 8l5.35-1.75L8 .9Z" fill="currentColor"/></svg>';
+
+  function tBuildXmas(card) {
+    if (!card || card.querySelector(".hc-xmas")) return;
+    var strip = document.createElement("div");
+    strip.className = "hc-xmas";
+    strip.setAttribute("aria-hidden", "true");
+    strip.innerHTML = '<span class="hc-xmas-rule l"></span>' + T_XMAS_TREE +
+      '<span class="hc-xmas-merry">Merry Christmas</span>' + T_XMAS_STAR +
+      '<span class="hc-xmas-rule r"></span>';
+    var stage = card.querySelector(".hero-stage");
+    if (stage && stage.parentNode === card) card.insertBefore(strip, stage);
+    else card.appendChild(strip);
+    var snow = document.createElement("div");
+    snow.className = "hc-snow";
+    snow.setAttribute("aria-hidden", "true");
+    snow.innerHTML = T_XMAS_FLAKES.map(function (f) {
+      return '<i style="--x:' + f[0] + '%;--s:' + f[1] + 'px;--d:' + f[2] + 's;--dl:' + f[3] + 's;--dx:' + f[4] + 'px;--o:' + f[5] + '"></i>';
+    }).join("");
+    card.appendChild(snow);
+  }
+
+  var monthThemeTimer = null;
+  function tApplyMonthTheme() {
+    var m = kstMonth();
+    var label = $("#heroMonth");
+    if (label) label.textContent = m + "월 무료체험예약";
+    var card = $("#heroCard");
+    if (card) {
+      var xmas = m === 12;
+      card.classList.toggle("is-xmas", xmas);
+      if (xmas) {
+        tBuildXmas(card);
+      } else {
+        var old = card.querySelectorAll(".hc-xmas, .hc-snow");
+        for (var i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]);
+      }
+    }
+    return m;
+  }
+  function tScheduleMonthRollover() {
+    if (monthThemeTimer) clearTimeout(monthThemeTimer);
+    var now = Date.now();
+    var k = new Date(now + 9 * 3600 * 1000);
+    var nextKstMidnight = Date.UTC(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate() + 1) - 9 * 3600 * 1000;
+    monthThemeTimer = setTimeout(function () {
+      tApplyMonthTheme();
+      tScheduleMonthRollover();
+    }, Math.max(1000, nextKstMidnight - now + 1500));
+  }  /* ── 2페이지 테마 — 깨끗한 화이트 바탕 위, 과목별 차분한 스튜디오 포인트 1색 ──
      8차: 페이지 배경은 항상 화이트(#f6f6f8), 단색 포인트만 사용
      14차: 과목 고정색 → 방문(새로고침)마다 셔플된 16색 스튜디오/카페 팔레트에서
      과목별 랜덤 단색 포인트(--b-accent)를 배정. 한 방문 안에서는 과목끼리 겹치지 않고
@@ -2006,6 +2074,8 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
   function init() {
     renderHome();
     tInitHero();
+    tApplyMonthTheme();
+    tScheduleMonthRollover();
     bindUI();
     var slug = currentSubjectFromURL();
     try {

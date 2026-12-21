@@ -106,6 +106,16 @@ a{color:inherit}
 .brand{display:inline-flex;align-items:center;text-decoration:none;min-height:34px}
 .brand-logo{display:block;width:auto;height:30px}
 
+/* 23차 — 이번 달 표시 (KST 기준 JS가 {M}월 무료체험예약으로 갱신, 기본값 12월) */
+.hero-month{
+  display:inline-flex;align-items:center;gap:5px;flex:none;min-height:32px;padding:0 12px;
+  border-radius:999px;background:var(--p1-card,#ffffff);border:1px solid var(--p1-card-line,#e3d9d2);
+  color:var(--p1-ink,#25232a);font-size:12.5px;font-weight:800;letter-spacing:-.02em;line-height:1.2;
+  white-space:nowrap;box-shadow:0 6px 16px -14px var(--p1-shadow,rgba(60,50,70,.42));
+  transition:background-color 1.35s cubic-bezier(.37,0,.63,1),border-color 1.35s cubic-bezier(.37,0,.63,1),color 1.35s cubic-bezier(.37,0,.63,1);
+}
+.hero-month::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--p1-accent,#6c5a52);flex:none;transition:background-color 1.35s cubic-bezier(.37,0,.63,1)}
+
 /* 2페이지 상단 예약조회 버튼 */
 .lookup-btn{
   display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 13px;
@@ -123,7 +133,7 @@ a{color:inherit}
 .hero-card{
   --t-bg:#F3DDE9;--t-fg:#294763;--t-accent:#2f6b4f;--t-btn-bg:#2f6b4f;--t-btn-ink:#ffffff;
   --t-sub:rgba(41,71,99,.78);--t-line:rgba(41,71,99,.16);--t-line2:rgba(41,71,99,.34);
-  --t-air:#1fa77e;--t-kicker-bg:rgba(41,71,99,.08);--t-shadow:rgba(90,60,80,.38);
+  --t-air:#1fa77e;--t-kicker-bg:rgba(41,71,99,.08);--t-shadow:rgba(90,60,80,.38);--t-snow:rgba(255,255,255,.8);
   position:relative;border-radius:26px;padding:15px 15px 14px;
   background-color:var(--t-bg);color:var(--t-fg);
   border:1px solid var(--t-line);
@@ -188,6 +198,46 @@ a{color:inherit}
 .hero-cta:hover{filter:brightness(1.05)}
 .hero-cta:active{transform:scale(.985)}
 .hero-cta svg{width:14px;height:14px;flex:none}
+
+/* ═══════════════════════════════════════════════════════════════
+   23차 — 12월 크리스마스 월테마 (KST 12월에만 JS가 .hc-xmas·.hc-snow 삽입)
+   — 카드 팔레트(--t-fg·--t-accent)를 그대로 물려받아 5장 테마 전환과 함께 은은하게 흐른다
+   ═══════════════════════════════════════════════════════════════ */
+.hero-card .hc-head,.hero-card .hero-stage{position:relative;z-index:1}
+.hc-xmas{
+  position:relative;z-index:1;display:flex;align-items:center;gap:7px;margin-top:8px;
+  color:var(--t-accent);pointer-events:none;
+  transition:color 1.35s cubic-bezier(.37,0,.63,1);
+  animation:hcXmasIn .7s cubic-bezier(.2,.85,.25,1) both;
+}
+.hc-xmas-rule{flex:1;min-width:8px;height:1px;opacity:.34;background:linear-gradient(90deg,rgba(0,0,0,0),currentColor)}
+.hc-xmas-rule.r{transform:scaleX(-1)}
+.hc-xmas-tree{width:15px;height:21px;flex:none;display:block;overflow:visible}
+.hc-xmas-merry{
+  flex:none;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:600;
+  font-size:12.5px;letter-spacing:.045em;line-height:1;white-space:nowrap;
+}
+.hc-xmas-star{width:11px;height:11px;flex:none;display:block;animation:hcTwinkle 3.6s ease-in-out infinite alternate}
+.hc-snow{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;border-radius:inherit}
+.hc-snow i{
+  position:absolute;left:var(--x);top:-10px;width:var(--s);height:var(--s);border-radius:50%;
+  background:var(--t-snow,rgba(255,255,255,.78));opacity:0;
+  transition:background-color 1.35s cubic-bezier(.37,0,.63,1);
+  animation:hcSnow var(--d) linear var(--dl) infinite;
+}
+.hc-snow i:nth-child(4n){box-shadow:0 0 4px var(--t-snow,rgba(255,255,255,.78))}
+@keyframes hcSnow{
+  0%{opacity:0;transform:translate3d(0,-12px,0)}
+  10%{opacity:var(--o,.5)}
+  80%{opacity:var(--o,.5)}
+  100%{opacity:0;transform:translate3d(var(--dx,0),520px,0)}
+}
+@keyframes hcTwinkle{from{opacity:.5;transform:scale(.88) rotate(0deg)}to{opacity:1;transform:scale(1.08) rotate(22deg)}}
+@keyframes hcXmasIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){
+  .hc-snow{display:none}
+  .hc-xmas,.hc-xmas-star{animation:none}
+}
 
 @media (prefers-reduced-motion: reduce){
   .hero-slide{transition:none}
@@ -307,6 +357,11 @@ a{color:inherit}
   .brand-logo{height:27px}
   .hero-card{padding:14px 14px 13px;border-radius:22px}
   .hero-inner{gap:9px}
+  .hero-month{min-height:28px;padding:0 10px;font-size:11px;gap:4px}
+  .hc-xmas{gap:6px;margin-top:6px}
+  .hc-xmas-tree{width:13px;height:18px}
+  .hc-xmas-merry{font-size:11.5px}
+  .hc-xmas-star{width:9px;height:9px}
   .hc-brand{font-size:11.5px;letter-spacing:.03em;gap:5px}
   .hc-air{font-size:9px}
   .hero-card .lookup-btn{min-height:32px;padding:0 10px;font-size:11.5px}
@@ -331,6 +386,11 @@ a{color:inherit}
   .hero-inner{gap:14px}
   .brand-logo{height:36px}
   .hero-card{padding:24px 28px 22px;border-radius:30px}
+  .hero-month{min-height:36px;padding:0 15px;font-size:13px}
+  .hc-xmas{gap:9px;margin-top:10px}
+  .hc-xmas-tree{width:18px;height:25px}
+  .hc-xmas-merry{font-size:15px}
+  .hc-xmas-star{width:13px;height:13px}
   .hc-brand{font-size:16px;letter-spacing:.08em;gap:9px}
   .hc-air{font-size:11px}
   .hero-card .lookup-btn{min-height:38px;padding:0 15px;font-size:13px}
