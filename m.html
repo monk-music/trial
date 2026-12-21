@@ -134,7 +134,7 @@ body.probe #bar{display:none}
     var tag = '<script src="assets/app.js';
     var i = html.indexOf(tag);
     if (i < 0) throw new Error("app.js tag not found in index.html");
-    var hacked = html.slice(0, i) + "<script>" + script + "</script>\n" + html.slice(i);
+    var hacked = html.slice(0, i) + "<scr" + "ipt>" + script + "</scr" + "ipt>\n" + html.slice(i);
     var fr = mkFrame(w || 384, h || 844);
     var p = waitLoad(fr, 15000);
     fr.srcdoc = hacked;
