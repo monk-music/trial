@@ -16,7 +16,7 @@ body.probe #bar{display:none}
 </head>
 <body>
 <div id="bar">INIT</div>
-<iframe id="f"></iframe>
+<iframe id="f" aria-hidden="true" tabindex="-1"></iframe>
 <pre id="out"></pre>
 <script>
 (function () {
@@ -55,7 +55,7 @@ body.probe #bar{display:none}
     if (document.body.classList.contains("probe")) {
       fr.style.cssText = "position:absolute;left:-9999px;top:0;border:0;background:#fff;width:" + (w || 384) + "px;height:" + (h || 844) + "px";
     } else {
-      fr.id = "f"; fr.style.width = (w || 384) + "px"; fr.style.height = (h || 844) + "px";
+      fr.id = "f"; fr.setAttribute("aria-hidden", "true"); fr.style.width = (w || 384) + "px"; fr.style.height = (h || 844) + "px";
     }
     document.body.appendChild(fr);
     return fr;
