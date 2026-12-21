@@ -824,9 +824,11 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     var bContrastInk = tEnsureContrast(bContrast, tint2, 4.5);
     root.setProperty("--b-contrast", bContrastInk);
     root.setProperty("--b-tint-line", tMix(accent, "#ffffff", .67));
-    /* 18차 최종: 등록순서 카드 3장 — 색상환 전체(hue 0~360)에서 무작위 색조를 뽑되 과목 accent와 40° 이상 떨어지게 */
+    /* 18차 최종: 등록순서 카드 3장 — 색상환 전체(hue 0~360)에서 무작위 색조를 뽑되
+       과목 accent와 40° 이상 떨어지고, 고정 민트 안내 줄(#ecfdf5)과도 겹치지 않게 색조 145°±30°는 피함 */
+    var orderAccentHue = tHueDeg(accent);
     var orderH = Math.floor(Math.random() * 360);
-    for (var oi = 0; oi < 40 && tHueDist(orderH, tHueDeg(accent)) < 40; oi++) orderH = Math.floor(Math.random() * 360);
+    for (var oi = 0; oi < 60 && (tHueDist(orderH, orderAccentHue) < 40 || tHueDist(orderH, 145) < 30); oi++) orderH = Math.floor(Math.random() * 360);
     root.setProperty("--b-tint-order", "hsl(" + orderH + " 34% 93%)");
     root.setProperty("--b-tint-order-line", "hsl(" + orderH + " 30% 82%)");
     root.setProperty("--b-ring", tAlpha(accent, .18));
