@@ -3,6 +3,11 @@
 - 공개 주소: https://monk-music.github.io/trial/
 - 과목별 직접 링크: `https://monk-music.github.io/trial/?subject=vocal` (지원 slug: `vocal`, `vocal-f`, `jazz-piano`, `guitar`, `bass`, `drum`, `saxophone`, `compose`, `midi`, `singer-songwriter`, `admission`)
 
+## 22차에서 바뀐 점 (플친 문의 버튼 카카오 노랑)
+- **오른쪽 따라다니는 플친 문의 버튼을 카카오 옐로로 (욱쓰님 12:37 "문의 저거 노랑으로 하는게 나을듯")**: `.kakao-fab` 배경 `#fff → #FEE500`(카카오 노랑), 글씨·말풍선 아이콘 `#191600`(대비 14.2:1, 기존 흰 배경 위 `#3b1e1e`는 유지). 테두리 `#e3cf00`, 그림자는 노랑 계열에 맞춘 은은한 `rgba(90,74,0,…)`, `:hover` 테두리 `#b8a300`, `:active` 누름 효과 유지.
+- 위치·크기(`52×56px`·radius 18px)·링크(`https://pf.kakao.com/_xbRhcu/chat`)·`body.locked` 숨김은 21차 그대로.
+- 캐시 버전 `v=20261221s → t`(index.html 두 곳).
+
 ## 21차에서 바뀐 점 (오른쪽 따라다니는 카카오 플친 문의 버튼)
 - **오른쪽 고정 카카오 플친 문의 버튼 추가 (욱쓰님 12:28 "예약사이트에 플친챗 오른쪽 그거 따라다니는거 문의 그게 빠졌다")**: 1·2페이지 공통으로 화면 오른쪽 아래에 따라다니는 `<a class="kakao-fab" id="kakaoFab">` 버튼을 추가. 링크는 푸터와 같은 카카오 플러스친구 채팅 `https://pf.kakao.com/_xbRhcu/chat`(`target="_blank" rel="noopener noreferrer"`).
 - **모양**: 푸터 `.foot-sns.kakao`의 카카오 말풍선 SVG를 그대로 재사용(색 `#3b1e1e`, 22px)하고 아래에 `문의` 글씨(10.5px·굵게). 흰 배경 · 둥근 사각 알약(52×56px, radius 18px) · 옅은 그림자 · `:active` 누르면 살짝 줄어듦, `:hover` 과목 포인트 테두리.

@@ -829,15 +829,15 @@ body.hascta .toast{bottom:calc(92px + env(safe-area-inset-bottom))}
   position:fixed;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:34;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
   min-width:52px;min-height:56px;padding:9px 9px 8px;border-radius:18px;
-  background:#fff;border:1px solid var(--line2,#d8d4e0);color:var(--ink,#25232a);
+  background:#FEE500;border:1px solid #e3cf00;color:#191600;
   text-decoration:none;-webkit-tap-highlight-color:transparent;
-  box-shadow:0 2px 4px rgba(30,16,70,.06),0 10px 22px -12px rgba(30,16,70,.35);
+  box-shadow:0 2px 4px rgba(90,74,0,.10),0 10px 22px -12px rgba(90,74,0,.42);
   transition:transform .14s,box-shadow .16s,opacity .2s,visibility .2s;
 }
-.kakao-fab svg{width:22px;height:22px;display:block;color:#3b1e1e}
+.kakao-fab svg{width:22px;height:22px;display:block;color:#191600}
 .kakao-fab span{font-size:10.5px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
-.kakao-fab:hover{border-color:var(--b-accent,#6f5a4e)}
-.kakao-fab:active{transform:scale(.94) translateY(1px);box-shadow:0 1px 2px rgba(30,16,70,.08),0 4px 10px -6px rgba(30,16,70,.3)}
+.kakao-fab:hover{border-color:#b8a300}
+.kakao-fab:active{transform:scale(.94) translateY(1px);box-shadow:0 1px 2px rgba(90,74,0,.12),0 4px 10px -6px rgba(90,74,0,.36)}
 body.locked .kakao-fab{opacity:0;visibility:hidden;pointer-events:none}
 @media (min-width:900px){
   .kakao-fab{right:20px}
