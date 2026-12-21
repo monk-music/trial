@@ -1,8 +1,12 @@
-# 몽크실용음악학원 · 1:1 무료체험 간편예약 (33차 · 고객 화면 강사명 숨김)
+# 몽크실용음악학원 · 1:1 무료체험 간편예약 (34차 · 시간 아래 예약가능 복원)
 
 - 공개 주소: https://monk-music.github.io/trial/
 - 과목별 직접 링크: `https://monk-music.github.io/trial/?subject=vocal` (지원 slug: `vocal`, `vocal-f`, `jazz-piano`, `guitar`, `bass`, `drum`, `saxophone`, `compose`, `midi`, `singer-songwriter`, `admission`)
 - 관리자 시간표 `체험 등록` 링크: `https://monk-music.github.io/trial/?subject=vocal&date=2026-12-23&time=19:00&teacherId=t01&from=admin` — `subject`·`date`·`time`이 모두 유효하면 2페이지를 건너뛰고 3페이지(성함 입력 시트)가 바로 열림
+
+## 34차에서 바뀐 점 (시간 아래 '예약가능' 서브텍스트 복원)
+- **시간 슬롯 버튼**: 빈 시간 버튼(`.slot.open`) 아래 줄에 `<span class="s">예약가능</span>`(선택 시 `선택됨`) 서브텍스트를 복원(33차에서 강사명을 빼며 함께 빠졌던 것). 강사 이름은 그대로 노출하지 않는다. `aria-label`은 기존 `15:30 예약가능, 이 시간으로 신청하기` 유지.
+- 캐시 버전 `v=20261222c → d`(index.html 두 곳: style.css · app.js).
 
 ## 33차에서 바뀐 점 (고객 화면 강사명 숨김)
 - **시간 슬롯 버튼**: `.slot`에 시간(`15:30`)만 표시하고 강사명 서브텍스트(`B이진원`, `D김형수·D박태원` 등)와 `aria-label`의 강사 이름을 제거. 같은 시각 여러 강사는 그대로 한 칸으로 묶고 서버가 자동 배정한다.

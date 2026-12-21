@@ -1546,9 +1546,10 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
 
     box.innerHTML = groups.length ? groups.map(function (g) {
       var sel = state.time === g.t;
+      var subTxt = sel ? "선택됨" : "예약가능";
       var aria = g.t + " 예약가능, 이 시간으로 신청하기";
       return '<button class="slot open' + (sel ? " sel" : "") + '" type="button" data-time="' + g.t + '" aria-pressed="' + sel + '" aria-label="' + esc(aria) + '">' +
-        '<span class="t">' + g.t + '</span></button>';
+        '<span class="t">' + g.t + '</span><span class="s">' + subTxt + '</span></button>';
     }).join("") : '<div class="empty-slots">' + (dayDiff(state.date) === 0 ? "오늘은 남은 예약 가능한 시간이 없어요." : "이 날은 예약 가능한 시간이 없어요.") + '<br>다른 날짜를 선택하거나 학원으로 전화 주세요.</div>';
 
     if (presetMissing) {
