@@ -97,8 +97,10 @@ async function run() {
     r.book = fabInfo();
     r.bookViewShown = !D().querySelector("#view-book").hidden;
     // select a date + slot if possible -> cta bar shows
-    var day = D().querySelector(".cal-day:not([disabled])");
-    if (day) { day.click(); await sleep(300); }
+    var days = D().querySelectorAll(".cal-day.open:not([disabled])");
+    var day = days.length ? days[0] : null;
+    if (day) { day.click(); await sleep(350); }
+    r.pickedDay = day ? day.getAttribute("aria-label") : null;
     var slot = D().querySelector(".slot.open");
     if (slot) {
       slot.click(); await sleep(350);
