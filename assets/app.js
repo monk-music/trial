@@ -1384,7 +1384,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     $("#submitBtn").disabled = state.submitting || !(validGender() && validPurpose());
   }
 
-  /* ── 학부모 체크 (성함 → 아이 이름으로 전환) ─────────────────── */
+  /* ── 학부모 칩 (1단계 성함 → 아이 이름, 2단계 연락처 문구도 전환) ── */
   function applyParentUI() {
     var on = !!state.form.isParent;
     var cb = $("#inParent"); if (cb) cb.setAttribute("aria-pressed", on ? "true" : "false");
@@ -1392,6 +1392,9 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     var nl = $("#nameLabel"); if (nl) nl.textContent = on ? "아이 이름" : "성함";
     var inp = $("#inName"); if (inp) inp.placeholder = on ? "아이 이름" : "홍길동";
     var er = $("#errName"); if (er) er.textContent = on ? "아이 이름을 2자 이상 입력해 주세요." : "성함을 2자 이상 입력해 주세요.";
+    var q1 = $("#sheetQ1"); if (q1) q1.textContent = on ? "학부모님 연락처를 알려주세요" : "연락처를 알려주세요";
+    var pl = $("#phoneLabel"); if (pl) pl.textContent = on ? "학부모 연락처" : "휴대폰 번호";
+    var ep = $("#errPhone"); if (ep) ep.textContent = on ? "학부모 연락처를 정확히 입력해 주세요." : "휴대폰 번호를 정확히 입력해 주세요.";
   }
 
   /* ── 개인정보 동의 상세 토글 ─────────────────────────────────── */

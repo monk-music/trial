@@ -3,6 +3,11 @@
 - 공개 주소: https://monk-music.github.io/trial/
 - 과목별 직접 링크: `https://monk-music.github.io/trial/?subject=vocal` (지원 slug: `vocal`, `vocal-f`, `jazz-piano`, `guitar`, `bass`, `drum`, `saxophone`, `compose`, `midi`, `singer-songwriter`, `admission`)
 
+## 20차에서 바뀐 점 (학부모 칩을 성함 라벨 오른쪽으로 · 2단계 연락처에도 학부모 반영)
+- **학부모 칩 위치 이동 (욱쓰님 11:27 "학부모를 성함 오른쪽이 나을듯??")**: 1단계 성함 입력칸 아래에 있던 `#inParent.parent-chip`을 새 `.field-head` 줄(왼쪽 `성함` 라벨, 오른쪽 끝 `학부모` 칩)로 옮김. 성함 필드는 `<label class="field">` 대신 `<div class="field">`로 바꾸고 라벨은 `<label class="field-label" id="nameLabel" for="inName">`로 입력칸과 연결. 칩 모양·켜짐 색(과목 포인트 틴트·accent 테두리·글씨·ring)은 그대로 두고, 라벨 줄에 맞게 높이 30→26px·글씨 11.5→11px로 살짝 작게.
+- **2단계(전화번호)에도 학부모 반영 (욱쓰님 11:27 "연락처도 학부모 있어야할듯")**: `state.form.isParent`가 켜져 있으면 질문 `연락처를 알려주세요` → `학부모님 연락처를 알려주세요`(`#sheetQ1`), 라벨 `휴대폰 번호` → `학부모 연락처`(`#phoneLabel`), 에러 `휴대폰 번호를 정확히 입력해 주세요.` → `학부모 연락처를 정확히 입력해 주세요.`로 바뀐다. 칩을 끄면 원래 문구로 돌아오고, `applyParentUI()` 하나에서 1·2단계 문구를 함께 스위치하므로 칩 토글 시 즉시 반영.
+- 캐시 버전 `v=20261221q → r`(index.html 두 곳).
+
 ## 19차에서 바뀐 점 (이메일 칸 제거 · 카카오톡 알림톡 안내)
 - **4페이지 이메일 입력 블록 삭제 (욱쓰님 11:21 "아 알리톡이면 이메일 없어도 되네")**: `03 안내 받으실 이메일 주소`(`#secEmailT`) 제목·`#inEmail` 입력칸·`#errEmail`·`#domainChips`·`#emailPreview` 삭제. 4페이지는 01 성별 → 02 목적 → 신청 버튼만 남기고, 제목은 `마지막이에요, 두 가지만 알려주세요!`로 수정(욱쓰님 11:20). 신청 버튼(`#submitBtn`) 활성 조건은 성별·목적(직접 입력 포함) 둘 다 선택.
 - **4페이지 알림톡 안내 줄 추가 (욱쓰님 11:22 "알림톡이 간다는 내용이 있으면 좋아 / 신청란에도 마지막에도")**: 이메일 안내가 있던 목적 아래·`예약조회` 안내 위에 민트 `.reassure` 박스로 `신청하시면 카카오톡 알림톡으로 확정 안내를 보내드려요.`(`#alimTalkNote`, 카카오톡 말풍선 아이콘).
