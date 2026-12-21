@@ -831,11 +831,11 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     var bContrastInk = tEnsureContrast(bContrast, tint2, 4.5);
     root.setProperty("--b-contrast", bContrastInk);
     root.setProperty("--b-tint-line", tMix(accent, "#ffffff", .67));
-    /* 17차: 등록순서 카드 3장·아래 가로줄 색 구분 — 1번은 과목 틴트, 2·3번은 색조 ±34° 이동한 연한 틴트, 가로줄은 대비색 틴트 */
-    root.setProperty("--b-tint-b", tHueShift(accent, 34, .34, .935));
-    root.setProperty("--b-tint-c", tHueShift(accent, -34, .34, .935));
-    root.setProperty("--b-tint-line-b", tHueShift(accent, 34, .30, .79));
-    root.setProperty("--b-tint-line-c", tHueShift(accent, -34, .30, .79));
+    /* 17차: 등록순서 카드 3장·아래 가로줄 색 구분 — 1번은 과목 틴트, 2·3번은 색조 ±46° 이동한 연한 틴트, 가로줄은 대비색 틴트 */
+    root.setProperty("--b-tint-b", tHueShift(accent, 46, .38, .935));
+    root.setProperty("--b-tint-c", tHueShift(accent, -46, .38, .935));
+    root.setProperty("--b-tint-line-b", tHueShift(accent, 46, .32, .79));
+    root.setProperty("--b-tint-line-c", tHueShift(accent, -46, .32, .79));
     root.setProperty("--b-tint-contr", tMix(bContrastInk, "#ffffff", .88));
     root.setProperty("--b-tint-contr-line", tMix(bContrastInk, "#ffffff", .65));
     root.setProperty("--b-ring", tAlpha(accent, .18));

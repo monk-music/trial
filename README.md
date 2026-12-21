@@ -4,7 +4,7 @@
 - 과목별 직접 링크: `https://monk-music.github.io/trial/?subject=vocal` (지원 slug: `vocal`, `vocal-f`, `jazz-piano`, `guitar`, `bass`, `drum`, `saxophone`, `compose`, `midi`, `singer-songwriter`, `admission`)
 
 ## 17차에서 바뀐 점 (등록순서 카드 3장·가로줄 색 구분)
-- **등록순서 카드 3장 — 서로 살짝 다른 색(욱쓰님 10:24 "색상이 너무 똑같아서 살짝 다른색으로")**: 1번 `.order-card`는 과목 틴트(`--b-tint`), 2번은 과목 포인트 색조를 +34°, 3번은 −34° 돌린 연한 틴트(밝기 93.5%·채도 최소 34%), 테두리 각각 `--b-tint-line-b/c`. `tApplyBookTheme()`에 HSL 색조 이동 헬퍼 `tHueShift(hex, deg, minSat, lSet)` 추가, 파생 변수 `--b-tint-b/c`·`--b-tint-line-b/c`만 새로 주입(기존 `--b-tint`는 다른 컴포넌트 그대로). `#1~#3` 배지 테두리도 각 카드 라인 색에 맞춤.
+- **등록순서 카드 3장 — 서로 살짝 다른 색(욱쓰님 10:24 "색상이 너무 똑같아서 살짝 다른색으로")**: 1번 `.order-card`는 과목 틴트(`--b-tint`), 2번은 과목 포인트 색조를 +46°, 3번은 −46° 돌린 연한 틴트(밝기 93.5%·채도 최소 38%), 테두리 각각 `--b-tint-line-b/c`. `tApplyBookTheme()`에 HSL 색조 이동 헬퍼 `tHueShift(hex, deg, minSat, lSet)` 추가, 파생 변수 `--b-tint-b/c`·`--b-tint-line-b/c`만 새로 주입(기존 `--b-tint`는 다른 컴포넌트 그대로). `#1~#3` 배지 테두리도 각 카드 라인 색에 맞춤.
 - **등록순서 아래 가로줄 — 또 다른 색**: `.order-guarantee` 박스는 과목 대비색(`--b-contrast`, `BOOK_CONTRAST`/보색)을 흰색과 88% 믹스한 틴트(`--b-tint-contr`)·테두리(`--b-tint-contr-line`), 앞의 점은 `--b-contrast` 그대로.
 - 참고: 지시서의 ±16°·흰색 89% 믹스는 RGB 차이가 0~3이라 육안으로 같은 색으로 보여서, 16색 팔레트 중 저채도(Espresso Brown·Charcoal Slate 등)에서도 구분되도록 각도·채도 하한을 조정함.
 

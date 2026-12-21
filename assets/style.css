@@ -20,8 +20,8 @@
   --b-tint:#f1efed;
   --b-tint-2:#e9e5e2;
   --b-tint-line:#d7cec7;
-  --b-tint-b:#f4f3e9;--b-tint-c:#f4e9eb;--b-tint-line-b:#dad7b9;--b-tint-line-c:#dab9c0;
-  --b-tint-contr:#e6ecf2;--b-tint-contr-line:#b6c6d9;
+  --b-tint-b:#f3f5e8;--b-tint-c:#f5e8ed;--b-tint-line-b:#d6dbb8;--b-tint-line-c:#dbb8c6;
+  --b-tint-contr:#e6ecf2;--b-tint-contr-line:#b6c7da;
   --b-page:#f6f6f8;--b-bg2:#f6f6f8;--b-softbg:var(--b-tint);--b-card:#ffffff;
   --b-ink:#1c1b22;--b-ink2:#474652;--b-soft:#6e6d7a;--b-muted:#9b9aa7;
   --b-line:#ebeaf0;--b-line2:#dcdbe4;
@@ -643,7 +643,7 @@ a{color:inherit}
   border:1px solid var(--b-tint-line);
   box-shadow:0 1px 2px rgba(22,22,40,.03);
 }
-/* 17차: 카드 3장을 서로 살짝 다른 색으로 — 1번 과목 틴트 · 2번 +34° · 3번 −34° */
+/* 17차: 카드 3장을 서로 살짝 다른 색으로 — 1번 과목 틴트 · 2번 +46° · 3번 −46° */
 .order-card:nth-child(1){background:var(--b-tint);border-color:var(--b-tint-line)}
 .order-card:nth-child(2){background:var(--b-tint-b);border-color:var(--b-tint-line-b)}
 .order-card:nth-child(3){background:var(--b-tint-c);border-color:var(--b-tint-line-c)}
