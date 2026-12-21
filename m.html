@@ -90,6 +90,8 @@ function step4Checks(r) {
     hasInCustom: !!D().querySelector("#inCustom"),
     customEnterHint: (D().querySelector("#inCustom") || {}).getAttribute ? D().querySelector("#inCustom").getAttribute("enterkeyhint") : null,
     qText: (step3.querySelector(".q") || {}).textContent || null,
+    alimNote: (D().querySelector("#alimTalkNote") || {}).textContent ? D().querySelector("#alimTalkNote").textContent.replace(/\s+/g, " ").trim() : null,
+    alimNoteBg: D().querySelector("#alimTalkNote") ? fr.contentWindow.getComputedStyle(D().querySelector("#alimTalkNote")).backgroundColor : null,
     submitText: D().querySelector("#submitBtn").textContent,
     submitDisabled: D().querySelector("#submitBtn").disabled,
     aboutTitles: Array.prototype.map.call(step3.querySelectorAll(".about-title"), function (x) { return x.textContent.replace(/\s+/g, " ").trim(); }),
