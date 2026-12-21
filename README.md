@@ -3,6 +3,16 @@
 - 공개 주소: https://monk-music.github.io/trial/
 - 과목별 직접 링크: `https://monk-music.github.io/trial/?subject=vocal` (지원 slug: `vocal`, `vocal-f`, `jazz-piano`, `guitar`, `bass`, `drum`, `saxophone`, `compose`, `midi`, `singer-songwriter`, `admission`)
 
+## 18차에서 바뀐 점 (.ics 파일 빼고 구글 캘린더 링크만)
+- **`.ics` 파일 기능 전부 제거 (욱쓰님 10:37~10:39 "파일은 빼고 구글캘린더만하자" / "파일은 오바다" / "항상 편의성을 생각해야함")**: `downloadIcs`·`buildIcs`·VCALENDAR 생성·자동 다운로드·`캘린더 파일을 받았어요` 안내·관련 CSS(`.addcal` 등) 삭제.
+- **4페이지 체크박스 제거**: `☐ 까먹지 말기 (내 캘린더에 추가)` 행과 `.ics` 안내문 삭제. 저장 예약 객체의 `addCal` 필드도 제거(기존 localStorage 예약에 남은 필드는 그냥 무시).
+- **성공 화면 `📅 구글 캘린더에 추가` 링크 버튼**(anchor, 새 탭 `target="_blank" rel="noopener noreferrer"`, 체크 여부와 무관하게 항상 표시):
+  - `https://calendar.google.com/calendar/render?action=TEMPLATE&text=…&dates=…&details=…&location=…&ctz=Asia/Seoul` (모두 `encodeURIComponent`)
+  - `text` = `몽크 무료체험 · 보컬(남)` 식(기존 티켓 제목 규칙 그대로 — 입시 `몽크 원장님 직접 테스트·상담 · 입시상담예약`, 색소폰 `몽크 1:1 레벨테스트 및 상담 · 색소폰`), `dates` = KST 로컬 `YYYYMMDDTHHMMSS/YYYYMMDDTHHMMSS` 30분, `details` = `문의 031-264-2233 · 예약번호 T-…`, `location` = `경기 용인시 수지구 현암로 111 진성프라자 5·6층 몽크실용음악학원`
+  - 구글 캘린더 템플릿 링크로는 1시간 전 알림을 미리 지정할 수 없어 알림 문구는 뺌. 버튼 아래 짧은 안내 `내 캘린더에 일정이 딱 들어가요`만.
+- **메모**: 확정 메일(아직 미구현)에도 `.ics` 첨부 없이 구글 캘린더 링크만 넣는다.
+- 캐시 버전 `v=20261221j → k`(index.html 두 곳).
+
 ## 17차에서 바뀐 점 (등록순서 카드 3장·가로줄 색 구분)
 - **등록순서 카드 3장 — 서로 살짝 다른 색(욱쓰님 10:24 "색상이 너무 똑같아서 살짝 다른색으로")**: 1번 `.order-card`는 과목 틴트(`--b-tint`), 2번은 과목 포인트 색조를 +46°, 3번은 −46° 돌린 연한 틴트(밝기 93.5%·채도 최소 38%), 테두리 각각 `--b-tint-line-b/c`. `tApplyBookTheme()`에 HSL 색조 이동 헬퍼 `tHueShift(hex, deg, minSat, lSet)` 추가, 파생 변수 `--b-tint-b/c`·`--b-tint-line-b/c`만 새로 주입(기존 `--b-tint`는 다른 컴포넌트 그대로). `#1~#3` 배지 테두리도 각 카드 라인 색에 맞춤.
 - **등록순서 아래 가로줄 — 또 다른 색**: `.order-guarantee` 박스는 과목 대비색(`--b-contrast`, `BOOK_CONTRAST`/보색)을 흰색과 88% 믹스한 틴트(`--b-tint-contr`)·테두리(`--b-tint-contr-line`), 앞의 점은 `--b-contrast` 그대로.
