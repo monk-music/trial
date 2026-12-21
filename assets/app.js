@@ -1231,6 +1231,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
           (!selectable ? '<span class="plan-desc">원장님께서 직접 테스트 및 상담을 진행합니다. 전공·레벨 진단부터 남은 일정에 맞춘 1:1 입시 로드맵을 함께 세워요.</span>' : '') +
         '</span>' +
         planFreeHTML() + end;
+      return ex;
     }
     return tag +
       '<span class="plan-top"><span class="plan-tag">오디션</span></span>' +
