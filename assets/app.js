@@ -1318,14 +1318,14 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
         return '<div class="slot closed" aria-label="' + t + ' 마감"><span class="t">' + t + '</span><span class="s">마감</span></div>';
       }
       if (st === "phone") {
-        return '<button class="slot phone" type="button" data-time="' + t + '" aria-label="' + t + ' 당일 4시간 전 마감, 전화 문의"><span class="t">' + t + '</span><span class="s">당일 전화</span></button>';
+        return '<button class="slot phone" type="button" data-time="' + t + '" aria-label="' + t + ' 당일 전화 문의"><span class="t">' + t + '</span><span class="s">당일 전화</span></button>';
       }
       var sel = state.time === t;
       return '<button class="slot open' + (sel ? " sel" : "") + '" type="button" data-time="' + t + '" aria-pressed="' + sel + '" aria-label="' + t + ' 예약가능, 이 시간으로 신청하기">' +
         '<span class="t">' + t + '</span><span class="s">' + (sel ? "선택됨" : "예약가능") + '</span></button>';
     }).join("");
 
-    note.innerHTML = esc(s.desc) + '<br>당일은 4시간 전까지 온라인 예약이 가능해요 · 급하시면 전화 주세요 · <a href="tel:0312642233">031-264-2233</a>';
+    note.innerHTML = esc(s.desc) + '<br>급하시면 전화 주세요 · <a href="tel:0312642233">031-264-2233</a>';
   }
 
   function renderCta() {
@@ -1831,7 +1831,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     toastTimer = setTimeout(function () { el.classList.remove("on"); }, rich ? 4600 : 2600);
   }
   function todayPhoneNotice() {
-    toast('당일은 4시간 전까지 온라인 예약이 가능해요!<br>급하시면 바로 전화해 주세요 · <a href="tel:0312642233">031-264-2233</a>', true);
+    toast('급하시면 바로 전화해 주세요 · <a href="tel:0312642233">031-264-2233</a>', true);
   }
 
   /* ── 이벤트 바인딩 ────────────────────────────────────────────── */
