@@ -133,7 +133,7 @@ async function stageLogic() {
   res.servedLead = /slotFirstBeforeLead/.test(src);
   var fns = ["slotState", "slotFirstBeforeLead", "phoneTimes", "openTimes"].map(function (n) { return extractFn(src, n); });
   res.extracted = fns.map(function (f) { return !!f; });
-  var body = fns.join("\n").replace(/Date\.now\(\)/g, "NOW_MS");
+  var body = fns.join("\n").replace(/Date\.now\(\)/g, "getNow()");
   var TIMES = ["12:00", "13:30", "14:00", "15:30", "16:00", "17:00", "18:30", "19:30", "20:30"];
   var HOLIDAYS = { "2026-12-25": "크리스마스" };
   function pad(n) { return (n < 10 ? "0" : "") + n; }
