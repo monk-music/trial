@@ -960,6 +960,29 @@ body.locked .kakao-fab{opacity:0;visibility:hidden;pointer-events:none}
   flex:none;text-align:center;font-size:11px;font-weight:700;color:var(--soft);letter-spacing:-.01em;
   padding:0 4px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:26px;
 }
+/* 관리자 체험등록 등 미리 선택된 링크로 바로 신청서를 열었을 때 — 선택 요약(과목·날짜(요일)·시간) + [← 이전] */
+.sheet-pick{
+  flex:none;display:flex;align-items:center;gap:10px;
+  margin:2px 0 8px;padding:10px 10px 10px 12px;
+  background:var(--b-tint);border:1px solid var(--b-tint-line);border-radius:14px;
+}
+.sheet-pick[hidden]{display:none}
+.sheet-pick-info{flex:1;min-width:0}
+.sheet-pick-kicker{margin:0 0 3px;font-size:10px;font-weight:800;letter-spacing:.05em;color:var(--b-accent-ink);display:flex;align-items:center;gap:5px;line-height:1.2}
+.sheet-pick-kicker::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--b-accent);flex:none}
+.sheet-pick-when{margin:0;font-size:13.5px;font-weight:800;letter-spacing:-.02em;line-height:1.35;color:var(--ink);word-break:keep-all}
+.sheet-pick-meta{margin:3px 0 0;font-size:10.5px;font-weight:600;line-height:1.4;color:var(--soft);word-break:keep-all}
+.sheet-pick-back{
+  flex:none;display:inline-flex;align-items:center;gap:1px;
+  height:36px;padding:0 11px 0 6px;border-radius:99px;
+  background:#fff;border:1px solid var(--b-tint-line);color:var(--b-accent-ink);
+  font-size:12px;font-weight:800;letter-spacing:-.02em;font-family:inherit;
+  transition:background .15s,transform .12s;
+}
+.sheet-pick-back svg{width:14px;height:14px}
+.sheet-pick-back:hover{background:var(--b-tint-2)}
+.sheet-pick-back:active{transform:scale(.96)}
+@media (max-width:400px){ .sheet-pick-when{font-size:13px} }
 
 .sheet-viewport{position:relative;flex:1;min-height:0;display:flex;overflow:hidden}
 .sheet-track{display:flex;width:100%;height:100%;transition:transform .36s cubic-bezier(.22,.9,.25,1);will-change:transform}

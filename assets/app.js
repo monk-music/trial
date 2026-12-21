@@ -345,7 +345,14 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
-  function today0() { var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
+  /* KST(Asia/Seoul) 기준 날짜·시각 — 기기 시간대와 무관하게 한국 달력 기준 */
+  function kstParts(ms) { return new Date((ms == null ? Date.now() : ms) + 9 * 3600 * 1000); }
+  function kstTodayKey(ms) { var k = kstParts(ms); return k.getUTCFullYear() + "-" + pad(k.getUTCMonth() + 1) + "-" + pad(k.getUTCDate()); }
+  function kstSlotMs(key, time) {
+    var p = String(key).split("-"), hm = String(time).split(":");
+    return Date.UTC(+p[0], +p[1] - 1, +p[2], parseInt(hm[0], 10), parseInt(hm[1], 10), 0, 0) - 9 * 3600 * 1000;
+  }
+  function today0() { var k = kstParts(); return new Date(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate()); }
   function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
   function keyOf(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
   function parseKey(k) { var p = String(k).split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
@@ -473,10 +480,10 @@
     var idx = TIMES.indexOf(time);
     if (idx < 0 || !base[idx]) return "closed";
     if (isSlotBooked(subj.slug, key, time)) return "booked";
-    if (key === keyOf(today0())) {
-      var hm = time.split(":");
-      var slotAt = new Date(d.getFullYear(), d.getMonth(), d.getDate(), parseInt(hm[0], 10), parseInt(hm[1], 10), 0, 0);
-      if (slotAt.getTime() < Date.now() + 4 * 3600 * 1000) return "phone";
+    if (key === kstTodayKey()) {
+      var nowMs = Date.now(), slotMs = kstSlotMs(key, time);
+      if (slotMs <= nowMs) return "closed";                       /* 오늘 이미 지난 시간(KST 현재 시각 이전) → 체험 마감 */
+      if (slotMs < nowMs + 4 * 3600 * 1000) return "phone";        /* 아직 안 지났지만 당일 4시간 컷오프 안 → 당일 문의 */
     }
     return "open";
   }
@@ -487,7 +494,7 @@
   }
   function phoneTimes(subj, key) {
     var out = [];
-    if (key !== keyOf(today0())) return out;
+    if (key !== kstTodayKey()) return out;
     for (var i = 0; i < TIMES.length; i++) { if (slotState(subj, key, TIMES[i]) === "phone") out.push(TIMES[i]); }
     return out;
   }
@@ -511,7 +518,7 @@
   var state = {
     view: "home", subject: null, date: null, time: null,
     step: 0, form: blankForm(), doneBooking: null, submitting: false,
-    selectedPlan: null
+    selectedPlan: null, teacherId: null, entry: null
   };
   var savedHomeScroll = 0;
   var calView = null; /* 데스크톱 한 달 달력이 보고 있는 달 {y, m} */
@@ -962,12 +969,49 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
   function currentSubjectFromURL() {
     try { return resolveSlug(new URLSearchParams(location.search).get("subject")); } catch (e) { return null; }
   }
+  /* 관리자 시간표 [체험 등록] 링크: ?subject=..&date=YYYY-MM-DD&time=HH:MM&teacherId=..&from=admin
+     subject·date·time이 모두 유효하면 2페이지(날짜/시간 선택)를 건너뛰고 3페이지(성함 입력 시트)로 바로 연다 */
+  function validDateKey(k) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return false;
+    var d = parseKey(k);
+    return !isNaN(d.getTime()) && keyOf(d) === k;
+  }
+  function normTimeValue(v) {
+    var m = /^(\d{1,2}):(\d{2})$/.exec(String(v || "").trim());
+    if (!m) return null;
+    var hh = parseInt(m[1], 10), mm = parseInt(m[2], 10);
+    if (hh < 0 || hh > 23 || mm < 0 || mm > 59) return null;
+    return pad(hh) + ":" + pad(mm);
+  }
+  function parseBookingPreset() {
+    var q;
+    try { q = new URLSearchParams(location.search); } catch (e) { return null; }
+    var slug = resolveSlug(q.get("subject"));
+    if (!slug) return null;
+    var dateRaw = String(q.get("date") || "").trim();
+    var time = normTimeValue(q.get("time"));
+    if (!validDateKey(dateRaw) || !time) return null;
+    var from = String(q.get("from") || "").trim().toLowerCase();
+    var teacherId = String(q.get("teacherId") || "").trim();
+    return { subject: slug, date: dateRaw, time: time, teacherId: teacherId || null, from: from || "link", direct: true };
+  }
+  function applyBookingPreset(preset) {
+    if (!preset || preset.subject !== state.subject || !preset.date || !preset.time) return;
+    state.date = preset.date;
+    state.time = preset.time;
+    state.teacherId = preset.teacherId || null;
+    state.entry = { from: preset.from || "link", teacherId: preset.teacherId || null, direct: true };
+    var d = parseKey(preset.date);
+    calView = { y: d.getFullYear(), m: d.getMonth() };
+  }
   function resetForNewSubject() {
     var s = bySlug(state.subject);
     state.time = null;
     state.date = nearestOpenDate(s);
     state.step = 0;
     state.selectedPlan = (s.slug === "saxophone" || s.slug === "admission") ? "exam" : null;
+    state.teacherId = null;
+    state.entry = null;
     calView = null;
   }
   function goSubject(slug, opts) {
@@ -992,10 +1036,13 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     } catch (e) {}
     transition(function () { renderBook(slug); });
   }
-  function renderBook(slug) {
+  function renderBook(slug, opts) {
+    opts = opts || {};
     state.view = "book";
     state.subject = slug;
     resetForNewSubject();
+    var preset = (opts.preset && opts.preset.subject === slug) ? opts.preset : null;
+    if (preset) applyBookingPreset(preset);
 
     $("#view-home").hidden = true;
     var book = $("#view-book");
@@ -1007,10 +1054,25 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     applyStepUI(false);
     renderSubject();
     window.scrollTo(0, 0);
+
+    if (preset && opts.openSheet) {
+      /* 3페이지(성함 입력 시트)로 직행 — 브라우저/안드로이드 뒤로가기로 2페이지 수정으로 돌아오도록 히스토리 한 칸 추가 */
+      try {
+        history.pushState({ view: "book", subject: slug, depth: (history.state && history.state.depth) || 0, preset: preset, sheet: "pick" }, "", location.href);
+      } catch (e) {}
+      openSheet(0);
+    } else if (opts.scrollToPicker) {
+      setTimeout(function () {
+        var grid = document.querySelector(".book-grid");
+        if (grid) { try { grid.scrollIntoView({ block: "start" }); } catch (e) { grid.scrollIntoView(); } }
+      }, 80);
+    }
   }
   function showHome() {
     state.view = "home";
     state.time = null;
+    state.teacherId = null;
+    state.entry = null;
     hideSuccess();
     resetForm();
     state.step = 0;
@@ -1270,7 +1332,12 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     var canNext = new Date(y, m + 1, 1) <= new Date(maxD.getFullYear(), maxD.getMonth(), 1);
     var openSet = {}, hasSet = {};
     dates.forEach(function (d) { var k = keyOf(d); if (openTimes(s, k).length) { openSet[k] = 1; hasSet[k] = 1; } else if (dayHasSlots(s, k)) hasSet[k] = 1; });
-    var todayK = keyOf(new Date());
+    /* 관리자 체험등록 링크로 미리 선택된 날짜는 더미 시간표와 무관하게 선택 가능한 날로 표시 */
+    if (state.entry && state.entry.direct && state.date) {
+      var ed = parseKey(state.date);
+      if (ed.getFullYear() === y && ed.getMonth() === m) { openSet[state.date] = 1; hasSet[state.date] = 1; }
+    }
+    var todayK = kstTodayKey();
     var cells = "";
     for (var i = 0; i < startDow; i++) cells += '<span class="cal-pad" aria-hidden="true"></span>';
     for (var day = 1; day <= daysInMonth; day++) {
@@ -1305,12 +1372,17 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     }
 
     title.textContent = fmtLong(state.date) + (dayDiff(state.date) === 0 ? " · 오늘" : dayDiff(state.date) === 1 ? " · 내일" : "");
+    var entryTime = (state.entry && state.entry.direct && state.time) ? state.time : null;
     var open = openTimes(s, state.date), phone = phoneTimes(s, state.date);
+    if (entryTime && open.indexOf(entryTime) < 0) open = open.concat([entryTime]).sort();
+    var slotTimes = TIMES.slice();
+    if (entryTime && slotTimes.indexOf(entryTime) < 0) slotTimes.push(entryTime);
+    slotTimes.sort();
     count.textContent = open.length ? "예약가능 " + open.length + "칸" : (phone.length ? "당일 문의" : "마감");
     count.className = "slot-count" + (open.length ? "" : " zero");
 
-    box.innerHTML = TIMES.map(function (t) {
-      var st = slotState(s, state.date, t);
+    box.innerHTML = slotTimes.map(function (t) {
+      var st = (t === entryTime) ? "open" : slotState(s, state.date, t);
       if (st === "booked") {
         return '<div class="slot booked" aria-label="' + t + ' 신청됨"><span class="t">' + t + '</span><span class="s">신청됨</span></div>';
       }
@@ -1394,6 +1466,14 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     renderCta();
   }
 
+  /* [← 이전]·닫기(×)·배경·ESC: 미리 선택된 링크로 열린 시트는 히스토리를 한 칸 되돌려 2페이지(날짜/시간 선택)로 자연스럽게 복귀 */
+  function requestCloseSheet() {
+    if (isSheetOpen() && history.state && history.state.sheet === "pick") {
+      try { history.back(); return; } catch (e) {}
+    }
+    closeSheet();
+  }
+
   function hideSuccess() {
     state.doneBooking = null;
     $("#successView").classList.remove("on");
@@ -1404,10 +1484,32 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
   }
 
   /* ── 시트 스텝 UI (4단계) ────────────────────────────────────── */
+  /* 관리자 체험등록 등 미리 선택된 링크로 바로 신청서를 열었을 때 — 상단 선택 요약(과목·날짜(요일)·시간)과 [← 이전] */
+  function renderSheetPick() {
+    var pick = $("#sheetPick"), ctx = $("#sheetContext");
+    var s = bySlug(state.subject);
+    var show = !!(s && state.entry && state.entry.direct && state.date && state.time && !state.doneBooking);
+    if (pick) pick.hidden = !show;
+    if (ctx) ctx.hidden = show;
+    if (!show) return;
+    var kicker = $("#sheetPickKicker");
+    if (kicker) kicker.textContent = isExamOnly(s) ? "선택한 레벨테스트·상담" : "선택한 체험";
+    var when = $("#sheetPickWhen");
+    if (when) when.textContent = s.name + " · " + fmtLong(state.date) + " · " + state.time;
+    var meta = $("#sheetPickMeta");
+    if (meta) {
+      var parts = [];
+      if (state.entry.from === "admin") parts.push("관리자 체험등록");
+      if (state.teacherId) parts.push("강사 " + state.teacherId);
+      parts.push(s.slotSub);
+      meta.textContent = parts.join(" · ");
+    }
+  }
   function renderSheetContext() {
     var s = bySlug(state.subject);
     if (!s) return;
     var ctx = $("#sheetContext");
+    renderSheetPick();
     if (state.doneBooking) {
       ctx.textContent = "신청 완료 · " + fmtLong(state.doneBooking.date) + " " + state.doneBooking.time + " · " + s.name;
       return;
@@ -1557,6 +1659,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     var booking = {
       id: nextBookingId(state.date),
       subject: state.subject, date: state.date, time: state.time,
+      teacherId: state.teacherId || "",
       name: state.form.name.trim(), phone: state.form.phone, phoneDigits: phoneDigits(),
       birthYear: state.form.birth, gender: state.form.gender, genderLabel: genderLabel(),
       purposeLabel: purposeLabel(), isParent: !!state.form.isParent,
@@ -1571,6 +1674,13 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     $("#submitBtn").disabled = false;
 
     renderSuccess(booking);
+
+    /* 예약 완료 뒤에는 미리 선택된 링크 진입 상태를 풀고 히스토리 표시도 지운다 */
+    state.entry = null;
+    state.teacherId = null;
+    if (history.state && history.state.sheet === "pick") {
+      try { history.replaceState({ view: "book", subject: state.subject, depth: history.state.depth || 0 }, "", location.href); } catch (e) {}
+    }
 
     state.time = null;
     var ot = openTimes(s, state.date);
@@ -1849,8 +1959,15 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
       if (isLookupOpen()) closeLookup();
       if (isSheetOpen()) closeSheet();
       var slug = currentSubjectFromURL();
-      if (slug) transition(function () { renderBook(slug); });
-      else transition(showHome);
+      var st = history.state || {};
+      var ps = (st.preset && st.preset.direct) ? st.preset : null;
+      if (slug && ps && ps.subject === slug) {
+        transition(function () { renderBook(slug, { preset: ps, openSheet: false, scrollToPicker: true }); });
+      } else if (slug) {
+        transition(function () { renderBook(slug); });
+      } else {
+        transition(showHome);
+      }
     });
 
     document.addEventListener("click", function (e) {
@@ -1922,7 +2039,8 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     });
 
     /* 시트 */
-    $("#sheetClose").addEventListener("click", closeSheet);
+    $("#sheetClose").addEventListener("click", requestCloseSheet);
+    $("#sheetPickBack").addEventListener("click", requestCloseSheet);
     $("#sheetBack").addEventListener("click", function () {
       if (state.doneBooking) return;
       if (state.step > 0) goStep(state.step - 1);
@@ -2046,12 +2164,12 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     /* 바깥 클릭 · ESC */
     $("#veil").addEventListener("click", function () {
       closeLookup();
-      closeSheet();
+      requestCloseSheet();
     });
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") {
         if (isLookupOpen()) closeLookup();
-        else if (isSheetOpen()) closeSheet();
+        else if (isSheetOpen()) requestCloseSheet();
       }
     });
   }
@@ -2107,11 +2225,12 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     if (document.fonts && document.fonts.ready) { try { document.fonts.ready.then(tFitXmas); } catch (e) {} }
     bindUI();
     var slug = currentSubjectFromURL();
+    var preset = slug ? parseBookingPreset() : null;
     try {
-      history.replaceState({ view: slug ? "book" : "home", subject: slug || null, depth: 0 }, "", location.href);
+      history.replaceState({ view: slug ? "book" : "home", subject: slug || null, depth: 0, preset: preset }, "", location.href);
     } catch (e) {}
     if (slug) {
-      renderBook(slug);
+      renderBook(slug, { preset: preset, openSheet: !!preset });
     } else {
       state.view = "home";
       $("#view-home").hidden = false;
