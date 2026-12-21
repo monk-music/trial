@@ -23,8 +23,8 @@ body.probe #out{display:block}
   var y = parseFloat(q.get("y") || "0");
   var sel = q.get("sel") || "";
   var fr = document.getElementById("f");
-  if (q.get("probe")) { document.body.className = "probe"; runProbe(); return; }
-
+  var probeMode = !!q.get("probe");
+  if (!probeMode) {
   fr.style.width = w + "px";
   fr.style.height = h + "px";
   fr.onload = function () {
@@ -41,6 +41,7 @@ body.probe #out{display:block}
     }, 1800);
   };
   fr.src = "./?cb=30h-" + Date.now() + (s ? "&subject=" + encodeURIComponent(s) : "");
+  }
 
   var P1 = [".hero", ".hero-inner", ".hero-card", ".hc-brand", ".hc-air", ".hero-card .lookup-btn", ".hs-kicker", ".hs-title", ".hs-sub", ".hs-art", ".hero-cta", ".subjects", ".subjects-inner", ".sec-live", ".eyebrow", ".sec-head h2", ".sec-hint", ".grid", ".card", ".card-emblem", ".card-badge", ".card-no", ".card-en", ".card-name", ".card-line", ".card-go", ".home-foot", ".foot-title", ".foot-addr", ".foot-biz", ".foot-sns"];
   var P2 = [".book-top", ".back-btn", ".mini-brand svg", ".lookup-btn.sm", ".book-wrap", ".banner-card", ".banner-media", ".banner-info", ".banner-en", "#bannerName", ".banner-title-row .card-badge", ".banner-hook", ".hook-title", ".hook-body", ".cur-link", ".chip-strip", ".sub-chip", ".quick", ".quick-ico", ".quick-txt b", ".quick-txt em", ".quick-go", ".book-grid", ".date-panel", ".panel-head h2", ".panel-sub", ".panel-tag", ".cal-title", ".cal-nav", ".cal-dow span", ".cal-day", ".slot-panel", ".slot", ".slot .t", ".slot .s", ".slot-count", ".slot-note", ".order-guarantee", ".trial-note", ".tn-badge", ".trial-note b", ".tn-sub", ".cur-card", ".cur-head h2", ".cur-sub", ".cur-item", ".cur-no", ".cur-ko", ".cur-desc", ".cur-note", ".order-card", ".order-no", ".order-card > b", ".order-card p", ".plan", ".plan-tag", ".plan-h3", ".plan-lead", ".ps-block", ".ps-chip", ".ps-head b", ".ps-lines", ".plan-steps span", ".plan-list > span", ".plan-list .n", ".plan-free-label", ".plan-free-list > span", ".plan-desc", ".perks", ".perk", ".perk .perk-ico", ".perk b", ".perk > div > span", ".book-foot", ".book-foot .foot-title", ".book-foot .foot-sns"];
@@ -107,6 +108,7 @@ body.probe #out{display:block}
     }
     next();
   }
+  if (probeMode) { document.body.className = "probe"; runProbe(); }
 })();
 </script>
 </body>
