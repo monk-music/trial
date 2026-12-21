@@ -12,17 +12,24 @@ var q = new URLSearchParams(location.search);
 var p = q.get("p") || "";
 var hh = parseInt(q.get("h") || "820", 10);
 var chip = q.get("chip");
-var wantQuick = q.get("quick") === "1";
+var scrollTarget = q.get("scroll") || (q.get("quick") === "1" ? "quick" : "");
 var fr = document.getElementById("f");
 fr.style.height = hh + "px";
-function scrollQuick() {
+function selFor(t) {
+  if (t === "quick") return ".quick";
+  if (t === "plans") return "#plans";
+  if (t === "audition") return '.plan[data-plan="audition"]';
+  if (t === "hobby") return '.plan[data-plan="hobby"]';
+  return "";
+}
+function doScroll() {
   try {
     var w = fr.contentWindow, d = fr.contentDocument;
-    var el = d.querySelector(".quick");
+    var el = d.querySelector(selFor(scrollTarget));
     if (el) w.scrollTo(0, el.getBoundingClientRect().top + w.scrollY - 70);
   } catch (e) {}
 }
-if (chip !== null || wantQuick) {
+if (chip !== null || scrollTarget) {
   fr.onload = function () {
     setTimeout(function () {
       if (chip !== null) {
@@ -32,7 +39,7 @@ if (chip !== null || wantQuick) {
           if (c) c.click();
         } catch (e) {}
       }
-      [100, 400, 900, 1600].forEach(function (t) { setTimeout(scrollQuick, t); });
+      [100, 400, 900, 1600].forEach(function (t) { setTimeout(doScroll, t); });
     }, 300);
   };
 }
