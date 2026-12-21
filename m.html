@@ -109,7 +109,7 @@ async function run() {
   if (stage === "p0" || stage === "p1" || stage === "p0open") {
     r.parent = {
       checkbox: !!D().querySelector("#inParent"),
-      checked0: D().querySelector("#inParent").checked,
+      checked0: D().querySelector("#inParent").getAttribute("aria-pressed"),
       q0: D().querySelector("#sheetQ0").textContent,
       label0: D().querySelector("#nameLabel").textContent,
       ph0: D().querySelector("#inName").placeholder,
@@ -143,6 +143,10 @@ async function run() {
       r.parent.ph1 = D().querySelector("#inName").placeholder;
       r.parent.err1 = D().querySelector("#errName").textContent;
       r.parent.next1Disabled1 = D().querySelector("#next1").disabled;
+      r.parent.chipBg1 = w.getComputedStyle(D().querySelector("#inParent")).backgroundColor;
+      r.parent.chipBorder1 = w.getComputedStyle(D().querySelector("#inParent")).borderColor;
+      r.parent.chipColor1 = w.getComputedStyle(D().querySelector("#inParent")).color;
+      r.parent.chipBg0 = w.getComputedStyle(D().querySelector("#inParent")).backgroundColor;
       setVal("#inName", "김");
       await sleep(80);
       r.parent.next1Disabled1OneChar = D().querySelector("#next1").disabled;

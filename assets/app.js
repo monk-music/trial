@@ -1395,7 +1395,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
   /* ── 학부모 체크 (성함 → 아이 이름으로 전환) ─────────────────── */
   function applyParentUI() {
     var on = !!state.form.isParent;
-    var cb = $("#inParent"); if (cb) cb.checked = on;
+    var cb = $("#inParent"); if (cb) cb.setAttribute("aria-pressed", on ? "true" : "false");
     var q0 = $("#sheetQ0"); if (q0) q0.textContent = on ? "아이 이름이 어떻게 되시나요?" : "성함이 어떻게 되시나요?";
     var nl = $("#nameLabel"); if (nl) nl.textContent = on ? "아이 이름" : "성함";
     var inp = $("#inName"); if (inp) inp.placeholder = on ? "아이 이름" : "홍길동";
@@ -1863,9 +1863,9 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     $("#next3").addEventListener("click", function () { if (validBirth()) goStep(3); });
     $("#submitBtn").addEventListener("click", submitBooking);
     $("#successClose").addEventListener("click", closeSheet);
-    /* 학부모 체크 */
-    $("#inParent").addEventListener("change", function () {
-      state.form.isParent = this.checked;
+    /* 학부모 칩 토글 */
+    $("#inParent").addEventListener("click", function () {
+      state.form.isParent = !state.form.isParent;
       applyParentUI();
       syncStepButtons();
     });
