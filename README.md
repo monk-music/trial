@@ -3,6 +3,17 @@
 - 공개 주소: https://monk-music.github.io/trial/
 - 과목별 직접 링크: `https://monk-music.github.io/trial/?subject=vocal` (지원 slug: `vocal`, `vocal-f`, `jazz-piano`, `guitar`, `bass`, `drum`, `saxophone`, `compose`, `midi`, `singer-songwriter`, `admission`)
 
+## 23차에서 바뀐 점 (월테마 — 자동 월 표시 · 12월 크리스마스)
+- **매월 자동 월 표시 `{M}월 무료체험예약`**: 1페이지 상단(`.hero-top`) 로고 오른쪽에 알약형 라벨 `#heroMonth`를 추가(HTML 기본값 `12월 무료체험예약`). `kstMonth()`가 `Date.now() + 9시간`의 `getUTCMonth()+1`로 기기 시간대와 무관하게 KST(Asia/Seoul) 월을 계산해 `tApplyMonthTheme()`가 `{M}월 무료체험예약`으로 갱신. KST 다음 자정 +1.5초에 다시 계산하는 롤오버 타이머(`tScheduleMonthRollover`)가 있어 탭을 켜 둔 채 1월 1일이 돼도 `1월 무료체험예약`으로 자동 전환. `tPosterSeason()`도 같은 KST 월을 쓰도록 변경. 라벨 색은 카드 테마 변수(`--p1-card/--p1-card-line/--p1-ink/--p1-accent`)를 물려받아 슬라이드 전환과 함께 1.35초 부드럽게 바뀜.
+- **12월 크리스마스 월테마 (KST `month === 12`일 때만 자동 활성)**: `#heroCard`에 `is-xmas` 클래스와 아래 두 레이어를 JS가 삽입하고, 1월이 되면 제거.
+  - **중간·우측 빈 공간 장면 `.hc-xmas`** — 히어로 카드의 빈 공간에 미니멀 라인/기하학 장면(SVG): 3단 리본 라인 트리 + 꼭대기 4각 별 + 오너먼트 6개(포인트/글자색 교차) + 4각 스파클 2개 + 세리프 `Merry` / `Christmas` 두 줄(Georgia, `Times New Roman`, serif · italic · 600). 색은 카드 테마의 `--t-accent`(트리·별·세리프)와 `--t-fg`(오너먼트 점)를 상속하고, 선은 `vector-effect:non-scaling-stroke` 1.6px라 작은 화면에서도 또렷함.
+    - 모바일(~899px): `.hs-art` 바로 아래 우측 열(아트와 같은 너비 104px, ≤400px 90px × 높이 56px). 빈 칸이 56px보다 좁은 폭(예: 400·480·540·600·720px)에서는 `tFitXmas()`가 `.hero-slides`에 `padding-bottom`을 그만큼 보태 칸을 확보하고, resize·`document.fonts.ready` 때 다시 맞춤.
+    - 데스크톱(≥900px): 왼쪽 텍스트와 우측 아트 사이, 카드의 빈 중간·우측 공간에 `right: calc(170px + 18px)`·세로 가운데로 크게 배치(`width: clamp(180px, 19vw, 280px)`), 아트와 18px 간격.
+  - **은은하게 떨어지는 눈송이 `.hc-snow`** — 작은 원 14개가 전체 카드 위를 `hcSnow`(transform `translate3d` + opacity만 사용)로 11~17초씩 천천히 흘러내림. 색은 `--t-snow`(어두운 테마 흰 눈 `rgba(255,255,255,.8)`, 밝은 테마 포인트 색 `rgba(accent,.5)`), `pointer-events:none`, z-index 0(글자 뒤).
+  - `prefers-reduced-motion: reduce`에서 `.hc-snow` 완전히 숨김, `.hc-xmas`·`.xc-spark` 애니메이션 끔.
+- 기존 카드 텍스트·버튼(`예약조회`·`부담 없이 신청하세요!`)·플친 문의 버튼·2페이지·신청 시트는 변경 없음. `index.html` 변경은 `#heroMonth` 1줄과 캐시 버전 `v=20261221t → u`(두 곳).
+- 검증(384px·1200px 하네스): 5장 슬라이드 × 주요 폭(320~1400px)에서 장면이 아트/왼쪽 글자와 겹치지 않음, 가로 넘침 0, KST 2026-12-31 23:59:59 → `12월 무료체험예약`+크리스마스, 2027-01-01 00:00:30 → `1월 무료체험예약`+장면 제거.
+
 ## 22차에서 바뀐 점 (플친 문의 버튼 카카오 노랑)
 - **오른쪽 따라다니는 플친 문의 버튼을 카카오 옐로로 (욱쓰님 12:37 "문의 저거 노랑으로 하는게 나을듯")**: `.kakao-fab` 배경 `#fff → #FEE500`(카카오 노랑), 글씨·말풍선 아이콘 `#191600`(대비 14.2:1, 기존 흰 배경 위 `#3b1e1e`는 유지). 테두리 `#e3cf00`, 그림자는 노랑 계열에 맞춘 은은한 `rgba(90,74,0,…)`, `:hover` 테두리 `#b8a300`, `:active` 누름 효과 유지.
 - 위치·크기(`52×56px`·radius 18px)·링크(`https://pf.kakao.com/_xbRhcu/chat`)·`body.locked` 숨김은 21차 그대로.
