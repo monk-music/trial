@@ -1012,11 +1012,11 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
         '<span class="plan-title-row"><span class="plan-h3">취미<small>정규 · 고급</small></span></span>' +
         '<span class="plan-body">' +
           '<span class="ps-block">' +
-            '<span class="ps-head"><span class="ps-chip">정규반</span><b>월 12만원</b><span>부터</span></span>' +
+            '<span class="ps-head"><span class="ps-chip ps-chip-mint">정규반</span><b>월 12만원</b><span>부터</span></span>' +
             '<span class="ps-lines"><span>1:1 주 1회 30분 (월 4회)</span><span>월말 피드백 · 영상 촬영본 전달</span></span>' +
           '</span>' +
           '<span class="ps-block">' +
-            '<span class="ps-head"><span class="ps-chip">고급반</span><em>단순 취미는 싫다! 보다 전문적으로</em></span>' +
+            '<span class="ps-head"><span class="ps-chip ps-chip-blue">고급반</span><em>단순 취미는 싫다! 보다 전문적으로</em></span>' +
             '<span class="ps-lines"><span>1:1 주 1회 60분 (월 4회)</span><span>녹음·이론·미디·음향수업 병행</span><span>3·6·9·12월 분기별 녹음 + 영상작품 촬영</span></span>' +
           '</span>' +
         '</span>' + end;
@@ -1043,11 +1043,11 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
       '<span class="plan-lead">실전 오디션 집중 트레이닝</span>' +
       '<span class="plan-body">' +
         '<span class="ps-block">' +
-          '<span class="ps-head"><span class="ps-chip">보컬심화반</span><b>주 2회</b></span>' +
+          '<span class="ps-head"><span class="ps-chip ps-chip-violet">보컬심화반</span><b>주 2회</b></span>' +
           '<span class="ps-lines"><span>담당강사 1:1 오디션 곡 집중 레슨</span><span>복식호흡·고음발성 연구</span></span>' +
         '</span>' +
         '<span class="ps-block">' +
-          '<span class="ps-head"><span class="ps-chip">뮤지션반</span><b>주 2회</b></span>' +
+          '<span class="ps-head"><span class="ps-chip ps-chip-amber">뮤지션반</span><b>주 2회</b></span>' +
           '<span class="ps-lines"><span>1:1 오디션 곡 집중 레슨</span><span>실전 자가반주·작곡까지 악기레슨 병행</span></span>' +
         '</span>' +
       '</span>' +
