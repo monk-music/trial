@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>18차 384 harness (임시 검증용)</title>
+<style>
+html,body{margin:0;padding:0;background:#dfe3ea;overflow:hidden}
+iframe{display:block;border:0;width:384px;height:820px;background:#fff}
+#out{position:fixed;left:400px;top:0;width:600px;max-height:820px;overflow:auto;white-space:pre-wrap;font:12px/1.5 monospace;background:#fff;padding:8px;display:none}
+</style>
+</head>
+<body>
+<iframe id="f"></iframe>
+<pre id="out"></pre>
+<script>
+var q = new URLSearchParams(location.search);
+var subject = q.get("subject") || "vocal";
+var stage = q.get("s") || "step4";
+var fr = document.getElementById("f");
+var out = document.getElementById("out");
+function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+function W() { return fr.contentWindow; }
+function D() { return fr.contentDocument; }
+function setVal(sel, val) {
+  var el = D().querySelector(sel);
+  el.value = val;
+  el.dispatchEvent(new Event("input", { bubbles: true }));
+  return el;
+}
+function log(o) { window.__test = o; out.textContent = JSON.stringify(o, null, 2); out.style.display = "block"; }
+
+fr.onload = function () {
+  run().catch(function (e) { log({ error: String(e && e.stack || e) }); });
+};
+fr.src = "./?subject=" + encodeURIComponent(subject) + "&cb=" + Date.now();
+
+async function run() {
+  await sleep(500);
+  var w = W();
+  /* 다운로드 가로채기 — .ics 다운로드가 없는지 확인 */
+  var origCreate = w.URL.createObjectURL.bind(w.URL);
+  w.URL.createObjectURL = function (blob) {
+    w.__blob = blob;
+    return origCreate(blob);
+  };
+  var origClick = w.HTMLAnchorElement.prototype.click;
+  w.HTMLAnchorElement.prototype.click = function () {
+    if (this.download) {
+      w.__dl = w.__dl || [];
+      w.__dl.push(this.download);
+    }
+    return origClick.apply(this, arguments);
+  };
+
+  var r = { subject: subject, stage: stage };
+
+  var qb = D().querySelector("#quickBtn");
+  r.quickExists = !!qb;
+  if (!qb) { log(r); return; }
+  qb.click();
+  await sleep(600);
+
+  setVal("#inName", "김하늘");
+  await sleep(60);
+  D().querySelector('label.consent-check[for="inConsent"]').click();
+  await sleep(80);
+  D().querySelector("#next1").click();
+  await sleep(480);
+  setVal("#inPhone", "01012345678");
+  await sleep(60);
+  D().querySelector("#next2").click();
+  await sleep(480);
+  setVal("#inBirth", "1992");
+  await sleep(60);
+  D().querySelector("#next3").click();
+  await sleep(650);
+
+  r.step3 = {
+    track: D().querySelector("#sheetTrack").style.transform,
+    addCalBox: !!D().querySelector("#addCalBox"),
+    inAddCal: !!D().querySelector("#inAddCal"),
+    addcalText: D().querySelector('.step[data-step="3"]').textContent.indexOf("까먹지") >= 0,
+    icsText: D().querySelector('.step[data-step="3"]').textContent.indexOf(".ics") >= 0,
+    emailPreview: D().querySelector("#emailPreview").textContent
+  };
+
+  /* 4페이지 작성 */
+  D().querySelector('.gender-btn[data-gender="male"]').click();
+  await sleep(120);
+  D().querySelector('.purpose-btn[data-purpose="hobby"]').click();
+  await sleep(120);
+  setVal("#inEmail", "monk");
+  await sleep(80);
+  D().querySelector('.domain-chip[data-domain="@gmail.com"]').click();
+  await sleep(120);
+
+  r.form4 = {
+    emailPreview: D().querySelector("#emailPreview").textContent,
+    submitDisabled: D().querySelector("#submitBtn").disabled,
+    step3Height: D().querySelector('.step[data-step="3"] .step-body').scrollHeight
+  };
+
+  if (stage === "step4") {
+    var body = D().querySelector('.step[data-step="3"] .step-body');
+    if (body) body.scrollTop = body.scrollHeight;
+    await sleep(300);
+    log(r);
+    return;
+  }
+
+  /* 신청 */
+  D().querySelector("#submitBtn").click();
+  await sleep(1900);
+
+  var cal = D().querySelector("#successCal");
+  r.success = {
+    on: D().querySelector("#successView").classList.contains("on"),
+    sub: D().querySelector("#successSub").textContent,
+    calTag: cal ? cal.tagName : null,
+    calText: cal ? cal.textContent : null,
+    calHref: cal ? cal.href : null,
+    calTarget: cal ? cal.getAttribute("target") : null,
+    calRel: cal ? cal.getAttribute("rel") : null,
+    noteHidden: D().querySelector("#successCalNote").hidden,
+    noteText: D().querySelector("#successCalNote").textContent,
+    dl: w.__dl || [],
+    blobUsed: !!w.__blob
+  };
+  if (cal) {
+    var u = new URL(cal.href);
+    r.link = {
+      base: u.origin + u.pathname,
+      action: u.searchParams.get("action"),
+      text: u.searchParams.get("text"),
+      dates: u.searchParams.get("dates"),
+      details: u.searchParams.get("details"),
+      location: u.searchParams.get("location"),
+      ctz: u.searchParams.get("ctz"),
+      rawDates: u.searchParams.get("dates")
+    };
+  }
+  try {
+    var store = JSON.parse(w.localStorage.getItem("monk_trial_v1") || "{}");
+    var ub = store.userBookings || [];
+    r.saved = ub[ub.length - 1];
+    r.savedHasAddCal = Object.prototype.hasOwnProperty.call(r.saved || {}, "addCal");
+  } catch (e) { r.savedErr = String(e); }
+
+  /* 기존 localStorage 예약(addCal 필드 남은 것) 호환 확인 */
+  try {
+    var st2 = JSON.parse(w.localStorage.getItem("monk_trial_v1") || "{}");
+    if (st2.userBookings && st2.userBookings[0]) {
+      st2.userBookings[0].addCal = true;
+      w.localStorage.setItem("monk_trial_v1", JSON.stringify(st2));
+      r.legacyWrite = "ok";
+    }
+  } catch (e) { r.legacyErr = String(e); }
+
+  log(r);
+}
+</script>
+</body>
+</html>
