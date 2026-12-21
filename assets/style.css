@@ -201,23 +201,28 @@ a{color:inherit}
 
 /* ═══════════════════════════════════════════════════════════════
    23차 — 12월 크리스마스 월테마 (KST 12월에만 JS가 .hc-xmas·.hc-snow 삽입)
+   — 카드의 빈 중간·우측 공간을 살려 라인 트리·오너먼트·별·세리프 Merry Christmas를 얹는다
    — 카드 팔레트(--t-fg·--t-accent)를 그대로 물려받아 5장 테마 전환과 함께 은은하게 흐른다
    ═══════════════════════════════════════════════════════════════ */
-.hero-card .hc-head,.hero-card .hero-stage{position:relative;z-index:1}
+.hero-slides{position:relative}
+/* 모바일(~899px): 아트 바로 아래 우측 빈 칸. 부족하면 JS(tFitXmas)가 slides에 padding-bottom을 보태 칸을 확보 */
 .hc-xmas{
-  position:relative;z-index:1;display:flex;align-items:center;gap:7px;margin-top:8px;
+  position:absolute;right:0;bottom:0;width:104px;height:56px;z-index:1;
   color:var(--t-accent);pointer-events:none;
   transition:color 1.35s cubic-bezier(.37,0,.63,1);
-  animation:hcXmasIn .7s cubic-bezier(.2,.85,.25,1) both;
+  animation:hcXmasIn .8s cubic-bezier(.2,.85,.25,1) both;
 }
-.hc-xmas-rule{flex:1;min-width:8px;height:1px;opacity:.34;background:linear-gradient(90deg,rgba(0,0,0,0),currentColor)}
-.hc-xmas-rule.r{transform:scaleX(-1)}
-.hc-xmas-tree{width:15px;height:21px;flex:none;display:block;overflow:visible}
-.hc-xmas-merry{
-  flex:none;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:600;
-  font-size:12.5px;letter-spacing:.045em;line-height:1;white-space:nowrap;
-}
-.hc-xmas-star{width:11px;height:11px;flex:none;display:block;animation:hcTwinkle 3.6s ease-in-out infinite alternate}
+.hc-xmas-svg{display:block;width:100%;height:100%;overflow:visible}
+.xc-tree,.xc-trunk{stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.xc-trunk{stroke-width:1.4}
+.xc-star{stroke:none}
+.xc-orn{fill:currentColor}
+.xc-orn.alt{fill:var(--t-fg);opacity:.72}
+.xc-spark{opacity:.55;transform-box:fill-box;transform-origin:center;animation:hcTwinkle 3.8s ease-in-out infinite alternate}
+.xc-spark.s2{animation-delay:-1.7s}
+.xc-merry{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:600;fill:currentColor;letter-spacing:.2px}
+.xc-merry.m1{font-size:23px}
+.xc-merry.m2{font-size:29px}
 .hc-snow{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;border-radius:inherit}
 .hc-snow i{
   position:absolute;left:var(--x);top:-10px;width:var(--s);height:var(--s);border-radius:50%;
@@ -232,11 +237,11 @@ a{color:inherit}
   80%{opacity:var(--o,.5)}
   100%{opacity:0;transform:translate3d(var(--dx,0),520px,0)}
 }
-@keyframes hcTwinkle{from{opacity:.5;transform:scale(.88) rotate(0deg)}to{opacity:1;transform:scale(1.08) rotate(22deg)}}
+@keyframes hcTwinkle{from{opacity:.5;transform:scale(.86) rotate(0deg)}to{opacity:1;transform:scale(1.08) rotate(18deg)}}
 @keyframes hcXmasIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion: reduce){
   .hc-snow{display:none}
-  .hc-xmas,.hc-xmas-star{animation:none}
+  .hc-xmas,.xc-spark{animation:none}
 }
 
 @media (prefers-reduced-motion: reduce){
@@ -358,10 +363,7 @@ a{color:inherit}
   .hero-card{padding:14px 14px 13px;border-radius:22px}
   .hero-inner{gap:9px}
   .hero-month{min-height:28px;padding:0 10px;font-size:11px;gap:4px}
-  .hc-xmas{gap:6px;margin-top:6px}
-  .hc-xmas-tree{width:13px;height:18px}
-  .hc-xmas-merry{font-size:11.5px}
-  .hc-xmas-star{width:9px;height:9px}
+  .hc-xmas{width:90px;height:56px}
   .hc-brand{font-size:11.5px;letter-spacing:.03em;gap:5px}
   .hc-air{font-size:9px}
   .hero-card .lookup-btn{min-height:32px;padding:0 10px;font-size:11.5px}
@@ -387,10 +389,12 @@ a{color:inherit}
   .brand-logo{height:36px}
   .hero-card{padding:24px 28px 22px;border-radius:30px}
   .hero-month{min-height:36px;padding:0 15px;font-size:13px}
-  .hc-xmas{gap:9px;margin-top:10px}
-  .hc-xmas-tree{width:18px;height:25px}
-  .hc-xmas-merry{font-size:15px}
-  .hc-xmas-star{width:13px;height:13px}
+  /* 데스크톱: 왼쪽 텍스트와 아트 사이, 비어 있는 카드 중간·우측 공간에 크게 배치 */
+  .hc-xmas{
+    right:calc(170px + 18px);top:0;bottom:0;width:auto;height:auto;
+    display:flex;align-items:center;justify-content:flex-end;
+  }
+  .hc-xmas-svg{width:clamp(180px,19vw,280px);height:auto}
   .hc-brand{font-size:16px;letter-spacing:.08em;gap:9px}
   .hc-air{font-size:11px}
   .hero-card .lookup-btn{min-height:38px;padding:0 15px;font-size:13px}

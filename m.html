@@ -68,12 +68,32 @@ async function waitApp() {
   throw new Error("app not ready");
 }
 
+function glyphRect(root) {
+  if (!root) return null;
+  var walker = D().createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+  var minL = 1e9, minT = 1e9, maxR = -1e9, maxB = -1e9, n;
+  while ((n = walker.nextNode())) {
+    if (!n.textContent.trim()) continue;
+    var rg = D().createRange();
+    rg.selectNodeContents(n);
+    var rs = rg.getClientRects();
+    for (var i = 0; i < rs.length; i++) {
+      var b = rs[i];
+      if (b.width < 1) continue;
+      minL = Math.min(minL, b.left); minT = Math.min(minT, b.top); maxR = Math.max(maxR, b.right); maxB = Math.max(maxB, b.bottom);
+    }
+  }
+  return { x: Math.round(minL), y: Math.round(minT), right: Math.round(maxR), bottom: Math.round(maxB) };
+}
+
 function heroInfo() {
   var card = D().querySelector("#heroCard");
   var home = D().querySelector(".home");
   var month = D().querySelector("#heroMonth");
-  var strip = D().querySelector(".hc-xmas");
+  var scene = D().querySelector(".hc-xmas");
+  var svgEl = D().querySelector(".hc-xmas-svg");
   var snow = D().querySelector(".hc-snow");
+  var slidesEl = D().querySelector(".hero-slides");
   var stageEl = D().querySelector(".hero-stage");
   var head = D().querySelector(".hc-head");
   var brand = D().querySelector(".brand");
@@ -86,6 +106,11 @@ function heroInfo() {
   for (var i = 0; i < slides.length; i++) if (slides[i] === on) onIdx = i;
   var flakes = snow ? snow.querySelectorAll("i") : [];
   var firstFlake = flakes[0] || null;
+  var art = on ? on.querySelector(".hs-art") : null;
+  var txt = on ? on.querySelector(".hs-text") : null;
+  var gl = glyphRect(txt);
+  var sr = rect(scene), ar = rect(art), gr = gl;
+  var m1 = D().querySelector(".xc-merry.m1"), m2 = D().querySelector(".xc-merry.m2");
   return {
     stage: stage,
     vw: fr.clientWidth, vh: fr.clientHeight,
@@ -98,21 +123,32 @@ function heroInfo() {
     cardClass: card ? card.className : null,
     cardHasXmas: card ? card.classList.contains("is-xmas") : null,
     cardRect: rect(card),
+    slidesRect: rect(slidesEl),
+    slidesPaddingBottom: slidesEl ? ct(slidesEl, "padding-bottom") : null,
     themeVars: card ? {
       bg: ct(card, "--t-bg"), fg: ct(card, "--t-fg"), accent: ct(card, "--t-accent"), snow: ct(card, "--t-snow")
     } : null,
-    strip: strip ? {
-      text: strip.textContent, rect: rect(strip), color: ct(strip, "color"),
-      ruleCount: strip.querySelectorAll(".hc-xmas-rule").length,
-      tree: !!strip.querySelector(".hc-xmas-tree"),
-      treeSize: strip.querySelector(".hc-xmas-tree") ? [Math.round(strip.querySelector(".hc-xmas-tree").getBoundingClientRect().width), Math.round(strip.querySelector(".hc-xmas-tree").getBoundingClientRect().height)] : null,
-      star: !!strip.querySelector(".hc-xmas-star"),
-      starAnim: strip.querySelector(".hc-xmas-star") ? ct(strip.querySelector(".hc-xmas-star"), "animation-name") : null,
-      merryFont: strip.querySelector(".hc-xmas-merry") ? { family: ct(strip.querySelector(".hc-xmas-merry"), "font-family"), style: ct(strip.querySelector(".hc-xmas-merry"), "font-style"), size: ct(strip.querySelector(".hc-xmas-merry"), "font-size"), spacing: ct(strip.querySelector(".hc-xmas-merry"), "letter-spacing") } : null,
-      gapToHead: head ? Math.round(strip.getBoundingClientRect().top - head.getBoundingClientRect().bottom) : null,
-      gapToStage: stageEl ? Math.round(stageEl.getBoundingClientRect().top - strip.getBoundingClientRect().bottom) : null,
-      insideCard: card ? (strip.getBoundingClientRect().left >= card.getBoundingClientRect().left && strip.getBoundingClientRect().right <= card.getBoundingClientRect().right) : null
+    scene: scene ? {
+      rect: sr, insideCard: card ? (sr.x >= rect(card).x && sr.right <= rect(card).right && sr.y >= rect(card).y && sr.bottom <= rect(card).bottom) : null,
+      color: ct(scene, "color"), display: ct(scene, "display"),
+      hasSvg: !!svgEl,
+      treePath: !!D().querySelector(".xc-tree"),
+      starPath: !!D().querySelector(".xc-star"),
+      ornaments: D().querySelectorAll(".xc-orn").length,
+      sparks: D().querySelectorAll(".xc-spark").length,
+      sparkAnim: D().querySelector(".xc-spark") ? ct(D().querySelector(".xc-spark"), "animation-name") : null,
+      merryTexts: (m1 ? m1.textContent : "") + (m2 ? " " + m2.textContent : ""),
+      merryFont: m1 ? { family: ct(m1, "font-family"), style: ct(m1, "font-style"), weight: ct(m1, "font-weight"), sizes: [ct(m1, "font-size"), m2 ? ct(m2, "font-size") : null], bbox: rect(m2) } : null,
+      treeStroke: D().querySelector(".xc-tree") ? { w: ct(D().querySelector(".xc-tree"), "stroke-width"), ve: ct(D().querySelector(".xc-tree"), "vector-effect") } : null,
+      overlapsArt: overlap(sr, ar),
+      overlapsTextGlyphs: overlap(sr, gr),
+      gapArtLeft: sr && ar ? Math.round(sr.x - ar.right) : null,
+      gapArtBelow: sr && ar ? Math.round(sr.y - ar.bottom) : null,
+      gapTextGlyph: sr && gr ? Math.round(sr.x - gr.right) : null,
+      gapCardBottom: sr && card ? Math.round(rect(card).bottom - sr.bottom) : null
     } : null,
+    artRect: ar,
+    textGlyphRect: gr,
     snow: snow ? {
       count: flakes.length,
       rect: rect(snow),
@@ -130,8 +166,7 @@ function heroInfo() {
     ctaText: cta ? cta.textContent.trim() : null,
     ctaRect: rect(cta),
     lookupText: lookup ? lookup.textContent.trim() : null,
-    overflowX: card ? { cardSW: card.scrollWidth, cardCW: card.clientWidth, docSW: D().documentElement.scrollWidth, docCW: D().documentElement.clientWidth } : null,
-    hasHcXmasAfter: null
+    overflowX: card ? { cardSW: card.scrollWidth, cardCW: card.clientWidth, docSW: D().documentElement.scrollWidth, docCW: D().documentElement.clientWidth } : null
   };
 }
 
@@ -178,6 +213,7 @@ async function run() {
   }
   window.__info = function () { return heroInfo(); };
   window.__nextSlide = function () { W().__heroTick(); };
+  window.__setW = function (w) { fr.style.width = w + "px"; try { W().dispatchEvent(new W().Event("resize")); } catch (e) {} return heroInfo(); };
   log(r);
 }
 </script>

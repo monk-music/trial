@@ -746,22 +746,48 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     [72, 2.2, 11, -4, -7, .6], [79, 3.2, 15, -9.4, 12, .4], [86, 2.4, 12, -6, -10, .56],
     [92, 2, 14, -2.8, 5, .58], [96, 2.8, 17, -12.4, -6, .36]
   ];
-  var T_XMAS_TREE = '<svg class="hc-xmas-tree" viewBox="0 0 20 28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
-    '<path d="M10 1.2l1.35 2.9 3.15 1.3-3.15 1.3L10 9.6 8.65 6.7 5.5 5.4l3.15-1.3L10 1.2Z" fill="currentColor" stroke="none"/>' +
-    '<path d="M10 9.8 6.2 14.4h7.6L10 9.8Z"/><path d="M10 13.6 4.8 18.6h10.4L10 13.6Z"/><path d="M10 17.8 3.2 23.4h13.6L10 17.8Z"/><path d="M10 23.4v3.6"/></svg>';
-  var T_XMAS_STAR = '<svg class="hc-xmas-star" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 .9l1.75 5.35L15.1 8l-5.35 1.75L8 15.1 6.25 9.75.9 8l5.35-1.75L8 .9Z" fill="currentColor"/></svg>';
+  /* 미니멀 라인 트리 + 오너먼트 + 별 + 세리프 Merry Christmas 한 장면 (SVG, 카드 팔레트 currentColor 상속) */
+  var T_XMAS_SVG = '<svg class="hc-xmas-svg" viewBox="0 0 240 140" fill="none" aria-hidden="true" focusable="false">' +
+    '<path class="xc-spark" d="M16 34l1.6 4.4L22 40l-4.4 1.6L16 46l-1.6-4.4L10 40l4.4-1.6Z" fill="currentColor"/>' +
+    '<path class="xc-spark s2" d="M220 26l1.3 3.7 3.7 1.3-3.7 1.3-1.3 3.7-1.3-3.7-3.7-1.3 3.7-1.3Z" fill="currentColor"/>' +
+    '<path class="xc-star" d="M46 1l2.6 6.9L55.3 10.5l-6.7 2.6L46 20l-2.6-6.9L36.7 10.5l6.7-2.6Z" fill="currentColor"/>' +
+    '<path class="xc-tree" d="M46 21 58 43H52L65 65H58L72 89H20L34 65H27L40 43H34Z"/>' +
+    '<path class="xc-trunk" d="M46 89v17M38 106h16"/>' +
+    '<circle class="xc-orn" cx="46" cy="33" r="2.9"/>' +
+    '<circle class="xc-orn alt" cx="41" cy="53" r="3.2"/>' +
+    '<circle class="xc-orn" cx="51.5" cy="55" r="2.8"/>' +
+    '<circle class="xc-orn alt" cx="34" cy="75" r="3.4"/>' +
+    '<circle class="xc-orn" cx="46" cy="78" r="2.8"/>' +
+    '<circle class="xc-orn alt" cx="57" cy="74" r="3.1"/>' +
+    '<text class="xc-merry m1" x="96" y="73" textLength="68" lengthAdjust="spacingAndGlyphs">Merry</text>' +
+    '<text class="xc-merry m2" x="96" y="103" textLength="124" lengthAdjust="spacingAndGlyphs">Christmas</text>' +
+    '</svg>';
+
+  /* 모바일(~899px): 아트 바로 아래 우측 빈 칸에 장면이 들어가도록, 빈 칸이 56px보다 좁으면 그만큼 slides 아래 여백을 보탠다 */
+  function tFitXmas() {
+    var card = $("#heroCard");
+    if (!card || !card.classList.contains("is-xmas")) return;
+    var slides = card.querySelector(".hero-slides");
+    if (!slides) return;
+    slides.style.paddingBottom = "";
+    if (window.innerWidth >= 900) return;
+    var art = slides.querySelector(".hs-art");
+    if (!art) return;
+    var sr = slides.getBoundingClientRect(), ar = art.getBoundingClientRect();
+    var free = Math.round(sr.bottom - ar.bottom);
+    var need = 56 - free;
+    if (need > 0) slides.style.paddingBottom = need + "px";
+  }
 
   function tBuildXmas(card) {
     if (!card || card.querySelector(".hc-xmas")) return;
-    var strip = document.createElement("div");
-    strip.className = "hc-xmas";
-    strip.setAttribute("aria-hidden", "true");
-    strip.innerHTML = '<span class="hc-xmas-rule l"></span>' + T_XMAS_TREE +
-      '<span class="hc-xmas-merry">Merry Christmas</span>' + T_XMAS_STAR +
-      '<span class="hc-xmas-rule r"></span>';
-    var stage = card.querySelector(".hero-stage");
-    if (stage && stage.parentNode === card) card.insertBefore(strip, stage);
-    else card.appendChild(strip);
+    var slides = card.querySelector(".hero-slides");
+    if (!slides) return;
+    var layer = document.createElement("div");
+    layer.className = "hc-xmas";
+    layer.setAttribute("aria-hidden", "true");
+    layer.innerHTML = T_XMAS_SVG;
+    slides.appendChild(layer);
     var snow = document.createElement("div");
     snow.className = "hc-snow";
     snow.setAttribute("aria-hidden", "true");
@@ -769,6 +795,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
       return '<i style="--x:' + f[0] + '%;--s:' + f[1] + 'px;--d:' + f[2] + 's;--dl:' + f[3] + 's;--dx:' + f[4] + 'px;--o:' + f[5] + '"></i>';
     }).join("");
     card.appendChild(snow);
+    tFitXmas();
   }
 
   var monthThemeTimer = null;
@@ -2076,6 +2103,8 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     tInitHero();
     tApplyMonthTheme();
     tScheduleMonthRollover();
+    window.addEventListener("resize", tFitXmas);
+    if (document.fonts && document.fonts.ready) { try { document.fonts.ready.then(tFitXmas); } catch (e) {} }
     bindUI();
     var slug = currentSubjectFromURL();
     try {
