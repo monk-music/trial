@@ -28,6 +28,12 @@ body.probe #out{display:block}
   fr.style.width = w + "px";
   fr.style.height = h + "px";
   fr.onload = function () {
+    try {
+      var d0 = fr.contentDocument;
+      var st = d0.createElement("style");
+      st.textContent = "*,*::before,*::after{animation:none!important;transition:none!important}";
+      d0.head.appendChild(st);
+    } catch (e0) {}
     setTimeout(function () {
       try {
         var win = fr.contentWindow, doc = fr.contentDocument;
