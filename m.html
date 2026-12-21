@@ -106,6 +106,54 @@ async function run() {
   qb.click();
   await sleep(600);
 
+  if (stage === "p0" || stage === "p1" || stage === "p0open") {
+    r.parent = {
+      checkbox: !!D().querySelector("#inParent"),
+      checked0: D().querySelector("#inParent").checked,
+      q0: D().querySelector("#sheetQ0").textContent,
+      label0: D().querySelector("#nameLabel").textContent,
+      ph0: D().querySelector("#inName").placeholder,
+      err0: D().querySelector("#errName").textContent,
+      next1Text: D().querySelector("#next1").textContent,
+      next1DisabledEmpty: D().querySelector("#next1").disabled,
+      agree: (D().querySelector(".consent-agree") || {}).textContent || null,
+      more: D().querySelector("#consentMore").textContent,
+      inConsentExists: !!D().querySelector("#inConsent")
+    };
+    if (stage === "p0open") {
+      setVal("#inName", "김");
+      await sleep(80);
+      D().querySelector("#consentMore").click();
+      await sleep(250);
+      r.parent.next1DisabledOneChar = D().querySelector("#next1").disabled;
+      r.parent.detailHidden1 = D().querySelector("#consentDetail").hidden;
+      r.parent.moreTextOpen = D().querySelector("#consentMore").textContent;
+      log(r); return;
+    }
+    setVal("#inName", "김하늘");
+    await sleep(80);
+    r.parent.next1DisabledDefault = D().querySelector("#next1").disabled;
+    r.parent.errVisible = D().querySelector("#errName").classList.contains("show");
+    if (stage === "p1") {
+      D().querySelector("#inParent").click();
+      await sleep(150);
+      r.parent.checked1 = D().querySelector("#inParent").checked;
+      r.parent.q1 = D().querySelector("#sheetQ0").textContent;
+      r.parent.label1 = D().querySelector("#nameLabel").textContent;
+      r.parent.ph1 = D().querySelector("#inName").placeholder;
+      r.parent.err1 = D().querySelector("#errName").textContent;
+      r.parent.next1Disabled1 = D().querySelector("#next1").disabled;
+      setVal("#inName", "김");
+      await sleep(80);
+      r.parent.next1Disabled1OneChar = D().querySelector("#next1").disabled;
+      r.parent.errVisible1 = D().querySelector("#errName").classList.contains("show");
+      r.parent.errShownText = D().querySelector("#errName").textContent;
+      setVal("#inName", "김하늘");
+      await sleep(80);
+    }
+    log(r); return;
+  }
+
   r.step0 = {
     inConsentExists: !!D().querySelector("#inConsent"),
     consentCheckLabel: !!D().querySelector("label.consent-check"),

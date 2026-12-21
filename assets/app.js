@@ -507,7 +507,7 @@
   }
 
   /* ── 상태 ─────────────────────────────────────────────────────── */
-  function blankForm() { return { name: "", phone: "", birth: "", gender: "", emailRaw: "", domain: "", purposeKey: "", custom: "" }; }
+  function blankForm() { return { name: "", phone: "", birth: "", gender: "", emailRaw: "", domain: "", purposeKey: "", custom: "", isParent: false }; }
   var state = {
     view: "home", subject: null, date: null, time: null,
     step: 0, form: blankForm(), doneBooking: null, submitting: false,
@@ -1342,6 +1342,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     renderSheetContext();
     if (step === 3) { updateGenderUI(); updatePurposeUI(); syncEmailUI(); }
     syncStepButtons();
+    applyParentUI();
 
     if (scrollBody) {
       var body = document.querySelector('.step[data-step="' + step + '"] .step-body');
@@ -1389,6 +1390,16 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     $("#next3").disabled = !validBirth();
     $("#submitBtn").disabled = state.submitting || !(validGender() && validPurpose() && validEmail());
     syncEmailUI();
+  }
+
+  /* ── 학부모 체크 (성함 → 아이 이름으로 전환) ─────────────────── */
+  function applyParentUI() {
+    var on = !!state.form.isParent;
+    var cb = $("#inParent"); if (cb) cb.checked = on;
+    var q0 = $("#sheetQ0"); if (q0) q0.textContent = on ? "아이 이름이 어떻게 되시나요?" : "성함이 어떻게 되시나요?";
+    var nl = $("#nameLabel"); if (nl) nl.textContent = on ? "아이 이름" : "성함";
+    var inp = $("#inName"); if (inp) inp.placeholder = on ? "아이 이름" : "홍길동";
+    var er = $("#errName"); if (er) er.textContent = on ? "아이 이름을 2자 이상 입력해 주세요." : "성함을 2자 이상 입력해 주세요.";
   }
 
   /* ── 개인정보 동의 상세 토글 ─────────────────────────────────── */
@@ -1476,7 +1487,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
       subject: state.subject, date: state.date, time: state.time,
       name: state.form.name.trim(), phone: state.form.phone, phoneDigits: phoneDigits(),
       birthYear: state.form.birth, gender: state.form.gender, genderLabel: genderLabel(),
-      email: effectiveEmail(), purposeLabel: purposeLabel(),
+      email: effectiveEmail(), purposeLabel: purposeLabel(), isParent: !!state.form.isParent,
       canceled: false, created: Date.now()
     };
     store.userBookings.push(booking);
@@ -1608,6 +1619,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     $$(".purpose-btn").forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
     $("#purposeCustom").classList.remove("show");
     collapseConsentDetail();
+    applyParentUI();
     syncEmailUI();
     syncStepButtons();
   }
@@ -1851,6 +1863,12 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     $("#next3").addEventListener("click", function () { if (validBirth()) goStep(3); });
     $("#submitBtn").addEventListener("click", submitBooking);
     $("#successClose").addEventListener("click", closeSheet);
+    /* 학부모 체크 */
+    $("#inParent").addEventListener("change", function () {
+      state.form.isParent = this.checked;
+      applyParentUI();
+      syncStepButtons();
+    });
     /* 개인정보 동의 상세 토글 */
     $("#consentMore").addEventListener("click", toggleConsentDetail);
     $("#successLookup").addEventListener("click", function () {
