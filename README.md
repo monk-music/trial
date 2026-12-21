@@ -4,6 +4,12 @@
 - 과목별 직접 링크: `https://monk-music.github.io/trial/?subject=vocal` (지원 slug: `vocal`, `vocal-f`, `jazz-piano`, `guitar`, `bass`, `drum`, `saxophone`, `compose`, `midi`, `singer-songwriter`, `admission`)
 - 관리자 시간표 `체험 등록` 링크: `https://monk-music.github.io/trial/?subject=vocal&date=2026-12-23&time=19:00&teacherId=t01&from=admin` — `subject`·`date`·`time`이 모두 유효하면 2페이지를 건너뛰고 3페이지(성함 입력 시트)가 바로 열림
 
+## 28차에서 바뀐 점 (당일 공강·막수업 뒤 제한 없음 · 첫 수업 이전 타임만 4시간 전)
+- **오늘 이미 지난 시간 → 무조건 `마감`**: `slotState()`에서 오늘 날짜 슬롯 시각이 현재 시각(KST) 이하(`slotMs <= nowMs`)면 `closed`. (27차와 동일)
+- **오늘 아직 안 지난 공강·마지막 수업 뒤 타임 → 시간 제한 없음 `예약가능`**: 기존 당일 4시간 컷오프로 `당일 문의`(`phone`)를 만들던 로직을 없앴다. 이제 지나기 전까지는 `open`.
+- **첫 수업 이전 타임만 4시간 전 컷오프**: 슬롯에 앞타임 표시(`isFirstBefore` 또는 `leadMinutes`/`lead` — 실연동 API `lead:240`과 호환)가 있으면 남은 시간이 그 값(표시만 있고 값이 없으면 240분=4시간) 이내일 때 `phone`(`당일 문의`). 누르면 토스트 `궁금한 점은 오른쪽 아래 ‘문의’ 버튼을 눌러주세요`. 4시간 초과면 `open`. 표시를 읽는 헬퍼 `slotFirstBeforeLead()`는 `baseAvail` 값이 `{ open, isFirstBefore, leadMinutes, lead }` 객체이거나 `subject.slotMeta[key][time]`에 있을 때 인식한다(현재 기본 더미 `baseAvail`은 불리언이라 전부 0 → 제한 없음).
+- 캐시 버전 `v=20261221y → z`(index.html 두 곳).
+
 ## 27차에서 바뀐 점 (관리자 체험등록 링크 3페이지 직행 · 오늘 지난 시간 마감)
 - **관리자 체험등록 링크 → 3페이지 직행**: `?subject=..&date=YYYY-MM-DD&time=HH:MM&teacherId=..&from=admin`처럼 `subject`(유효 slug)·`date`(YYYY-MM-DD)·`time`(HH:MM)이 모두 유효하게 넘어오면 2페이지(날짜/시간 선택)에서 멈추지 않고 해당 과목·날짜·시간·`teacherId`가 선택된 상태로 신청 시트 1단계(성함 입력)를 바로 연다. `from`·`teacherId`는 유지되며 저장 예약의 `teacherId`로도 남는다. 셋 중 하나라도 없거나 잘못되면 기존처럼 2페이지가 열린다.
 - **선택 요약 + `[← 이전]`**: 시트 상단에 `#sheetPick` 박스 — `선택한 체험` · `보컬(남) · 12월 23일 (수) · 19:00` · `관리자 체험등록 · 강사 t01 · 30분 1:1 무료체험` 요약과 `이전`(←) 버튼. `이전`·× · 배경 터치 · ESC는 히스토리를 한 칸 되돌려 2페이지(날짜/시간 선택, 선택 유지)로 복귀하며 날짜/시간 칸으로 스크롤된다. 안드로이드/브라우저 뒤로가기로도 같은 복귀. 2페이지에서 날짜나 시간을 바꾸면 요약도 그 선택으로 갱신된다.

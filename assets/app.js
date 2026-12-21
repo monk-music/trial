@@ -478,14 +478,29 @@
     if (subj.admission && (time < "13:30" || time > "19:30")) return "closed";
     var base = baseAvail(subj, key);
     var idx = TIMES.indexOf(time);
-    if (idx < 0 || !base[idx]) return "closed";
+    if (idx < 0 || !base[idx] || (typeof base[idx] === "object" && base[idx].open === false)) return "closed";
     if (isSlotBooked(subj.slug, key, time)) return "booked";
     if (key === kstTodayKey()) {
       var nowMs = Date.now(), slotMs = kstSlotMs(key, time);
-      if (slotMs <= nowMs) return "closed";                       /* 오늘 이미 지난 시간(KST 현재 시각 이전) → 체험 마감 */
-      if (slotMs < nowMs + 4 * 3600 * 1000) return "phone";        /* 아직 안 지났지만 당일 4시간 컷오프 안 → 당일 문의 */
+      if (slotMs <= nowMs) return "closed";                       /* 오늘 이미 지난 시간(KST 현재 시각 이하) → 무조건 체험 마감 */
+      var leadMin = slotFirstBeforeLead(subj, key, time);          /* 공강·마지막 수업 뒤 타임은 0 → 시간 제한 없음 */
+      if (leadMin > 0 && slotMs <= nowMs + leadMin * 60 * 1000) return "phone"; /* 첫 수업 이전 타임이 4시간 전 안 → 당일 문의 */
     }
     return "open";
+  }
+  /* '첫 수업 이전 타임' 표시 읽기 — 실연동 API의 lead:240 · leadMinutes · isFirstBefore 호환.
+     기본 더미(baseAvail 불리언)에는 표시가 없어 0(제한 없음)을 돌려준다.
+     baseAvail 값이 { open, isFirstBefore, leadMinutes, lead } 객체이거나 과목의 slotMeta[key][time]에
+     표시가 있으면 첫 수업 이전 타임으로 보고, leadMinutes/lead가 없으면 isFirstBefore → 240분(4시간). */
+  function slotFirstBeforeLead(subj, key, time) {
+    var base = baseAvail(subj, key), idx = TIMES.indexOf(time);
+    var n = (idx >= 0) ? base[idx] : null;
+    var sm = subj && subj.slotMeta && subj.slotMeta[key];
+    var meta = (n && typeof n === "object") ? n : (sm && typeof sm === "object" ? sm[time] : null);
+    if (!meta || typeof meta !== "object") return 0;
+    var lead = (meta.leadMinutes != null) ? meta.leadMinutes : (meta.lead != null ? meta.lead : null);
+    if (lead != null) return Math.max(0, Number(lead) || 0);
+    return meta.isFirstBefore ? 240 : 0;
   }
   function openTimes(subj, key) {
     var out = [];
