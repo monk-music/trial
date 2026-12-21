@@ -600,6 +600,14 @@
   function tDarken(hex, t) { return tMix(hex, "#000000", t); }
   function tLighten(hex, t) { return tMix(hex, "#ffffff", t); }
   function tAlpha(hex, a) { var c = tRgb(hex); return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")"; }
+  function tHueDeg(hex) { /* 색상각 0~360° */
+    var c = tRgb(hex), r = c[0] / 255, g = c[1] / 255, b = c[2] / 255;
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+    if (!d) return 0;
+    var h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return h * 60;
+  }
+  function tHueDist(a, b) { var d = Math.abs(((a - b) % 360 + 360) % 360); return d > 180 ? 360 - d : d; }
   function tComplement(hex) { /* 색상환 180° 반대색 — BOOK_CONTRAST에 없는 색의 대비색 계산용 */
     var c = tRgb(hex), r = c[0] / 255, g = c[1] / 255, b = c[2] / 255;
     var mx = Math.max(r, g, b), mn = Math.min(r, g, b), h = 0, s = 0, l = (mx + mn) / 2, d = mx - mn;
@@ -816,11 +824,11 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     var bContrastInk = tEnsureContrast(bContrast, tint2, 4.5);
     root.setProperty("--b-contrast", bContrastInk);
     root.setProperty("--b-tint-line", tMix(accent, "#ffffff", .67));
-    /* 18차 최종: 등록순서 카드 3장 — BOOK_PALETTE 16색 중 과목 accent와 다른 색을 무작위로 뽑아 그 색의 틴트로 */
-    var orderPool = BOOK_PALETTE.filter(function (c) { return String(c).toLowerCase() !== String(accent).toLowerCase(); });
-    var orderAccent = orderPool[Math.floor(Math.random() * orderPool.length)] || accent;
-    root.setProperty("--b-tint-order", tMix(orderAccent, "#ffffff", .88));
-    root.setProperty("--b-tint-order-line", tMix(orderAccent, "#ffffff", .65));
+    /* 18차 최종: 등록순서 카드 3장 — 색상환 전체(hue 0~360)에서 무작위 색조를 뽑되 과목 accent와 40° 이상 떨어지게 */
+    var orderH = Math.floor(Math.random() * 360);
+    for (var oi = 0; oi < 40 && tHueDist(orderH, tHueDeg(accent)) < 40; oi++) orderH = Math.floor(Math.random() * 360);
+    root.setProperty("--b-tint-order", "hsl(" + orderH + " 34% 93%)");
+    root.setProperty("--b-tint-order-line", "hsl(" + orderH + " 30% 82%)");
     root.setProperty("--b-ring", tAlpha(accent, .18));
     root.setProperty("--b-shadow", tAlpha(deep, .42));
     root.setProperty("--b-shadow-soft", tAlpha(deep, .13));
