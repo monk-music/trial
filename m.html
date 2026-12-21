@@ -72,7 +72,9 @@ async function run() {
       cardCount: cards.length,
       sameCardBg: cards.length === 3 && cards[0].bg === cards[1].bg && cards[1].bg === cards[2].bg,
       sameCardBorder: cards.length === 3 && cards[0].border === cards[1].border && cards[1].border === cards[2].border,
-      guarDiffers: cards.length === 3 && g && cards[0].bg !== w.getComputedStyle(g).backgroundColor
+      sameNoBorder: cards.length === 3 && cards[0].noBorder === cards[1].noBorder && cards[1].noBorder === cards[2].noBorder,
+      pageBg: w.getComputedStyle(D().querySelector(".book-page") || D().body).backgroundColor,
+      guarMin: cards.length === 3 && g && w.getComputedStyle(g).backgroundColor === "rgb(236, 253, 245)" && w.getComputedStyle(g).borderColor === "rgb(187, 247, 208)" && w.getComputedStyle(g, "::before").backgroundColor === "rgb(5, 150, 105)"
     };
     var el = D().querySelector(".order-sec");
     if (el) w.scrollTo(0, el.getBoundingClientRect().top + w.scrollY - 54);

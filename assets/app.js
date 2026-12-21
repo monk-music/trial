@@ -816,9 +816,6 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     var bContrastInk = tEnsureContrast(bContrast, tint2, 4.5);
     root.setProperty("--b-contrast", bContrastInk);
     root.setProperty("--b-tint-line", tMix(accent, "#ffffff", .67));
-    /* 18차: 등록순서 카드 3장은 같은 과목 틴트, 아래 가로줄만 대비색 틴트로 다른 색 */
-    root.setProperty("--b-tint-contr", tMix(bContrastInk, "#ffffff", .88));
-    root.setProperty("--b-tint-contr-line", tMix(bContrastInk, "#ffffff", .65));
     root.setProperty("--b-ring", tAlpha(accent, .18));
     root.setProperty("--b-shadow", tAlpha(deep, .42));
     root.setProperty("--b-shadow-soft", tAlpha(deep, .13));

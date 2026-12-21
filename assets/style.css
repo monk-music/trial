@@ -20,7 +20,6 @@
   --b-tint:#f1efed;
   --b-tint-2:#e9e5e2;
   --b-tint-line:#d7cec7;
-  --b-tint-contr:#e6ecf2;--b-tint-contr-line:#b6c7da;
   --b-page:#f6f6f8;--b-bg2:#f6f6f8;--b-softbg:var(--b-tint);--b-card:#ffffff;
   --b-ink:#1c1b22;--b-ink2:#474652;--b-soft:#6e6d7a;--b-muted:#9b9aa7;
   --b-line:#ebeaf0;--b-line2:#dcdbe4;
@@ -638,11 +637,11 @@ a{color:inherit}
 @media (min-width:720px){ .order-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:11px} }
 .order-card{
   position:relative;overflow:hidden;padding:15px 15px 16px;border-radius:18px;color:var(--ink);
-  background:var(--b-tint); /* 과목 포인트 연한 틴트 */
+  background:var(--b-tint); /* 과목 포인트 연한 틴트(16차 값 그대로) */
   border:1px solid var(--b-tint-line);
   box-shadow:0 1px 2px rgba(22,22,40,.03);
 }
-/* 18차 추가: 카드 3장은 다시 16차처럼 모두 같은 색(과목 틴트) — 아래 가로줄만 대비색 틴트로 다른 색 */
+/* 18차 최종: 카드 3장 모두 같은 과목 틴트(--b-tint) · 아래 가로줄은 과목과 상관없이 고정 민트 */
 .order-card::after{content:none}
 .order-no{position:relative;display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;letter-spacing:-.01em;color:var(--soft);line-height:1.2}
 .order-no b{
@@ -655,10 +654,10 @@ a{color:inherit}
 @media (min-width:720px){ .order-card{padding:17px 18px 18px;min-height:140px} .order-card > b{font-size:16.5px} .order-card p{font-size:12px} }
 .order-guarantee{
   display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;padding:12px 14px;
-  border-radius:14px;background:var(--b-tint-contr);border:1px solid var(--b-tint-contr-line);
+  border-radius:14px;background:#ecfdf5;border:1px solid #bbf7d0;
   font-size:11.5px;font-weight:600;letter-spacing:-.02em;line-height:1.5;color:var(--ink2);text-align:center;word-break:keep-all;
 }
-.order-guarantee::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--b-contrast);flex:none}
+.order-guarantee::before{content:"";width:5px;height:5px;border-radius:50%;background:#059669;flex:none}
 
 /* 플랜 — 나에게 맞는 플랜은? (화이트 카드 + 플랜별 단색 포인트 바·배지·연한 블록) */
 .plans-sec{margin-top:2px}
