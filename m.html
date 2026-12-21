@@ -637,17 +637,23 @@ body.probe #bar{display:none}
   };
 
   /* ── PROBE 실행기 ────────────────────────────────────────────── */
-  async function runProbe(name, extra) {
-    var out = { probe: name, results: {}, errors: [] };
-    try {
-      if (name === "live_preset") {
-        out.results = await PROBES.live_preset(extra.param, extra.val);
-      } else {
-        out.results = await PROBES[name]();
-      }
-    } catch (e) { out.errors.push(String(e && e.stack || e)); }
-    document.getElementById("out").textContent = JSON.stringify(out, null, 1);
-    setBar("DONE " + name);
+  async function runProbe(list, extra) {
+    var names = String(list || "").split(",").filter(Boolean);
+    var out = { probes: [] };
+    for (var i = 0; i < names.length; i++) {
+      var name = names[i];
+      var one = { probe: name, results: {}, errors: [] };
+      try {
+        if (name === "live_preset") {
+          one.results = await PROBES.live_preset(extra.param, extra.val);
+        } else {
+          one.results = await PROBES[name]();
+        }
+      } catch (e) { one.errors.push(String(e && e.stack || e)); }
+      out.probes.push(one);
+      document.getElementById("out").textContent = JSON.stringify(out, null, 1);
+    }
+    setBar("DONE " + names.join("+"));
   }
 
   /* ── SHOT 모드 (스크린샷용) ─────────────────────────────────── */
