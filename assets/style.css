@@ -1308,3 +1308,283 @@ body.locked .kakao-fab{opacity:0;visibility:hidden;pointer-events:none}
   .ps-lines{font-size:10.5px}
   .order-guarantee{font-size:11px}
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   30차 — PC(≥960px) 화면 폭·카드·타이포 한 단계 확대
+   · 모바일(~959px)은 한 글자도 바뀌지 않도록 모든 규칙을 이 미디어 쿼리 안에만 둔다.
+   · 960~1199px: 단계적 확대 / 1200px~: 최종 컨테이너 폭(1페이지 1240 · 2페이지 1120)과
+     카드 글씨·패딩 최대치.
+   ═══════════════════════════════════════════════════════════════ */
+@media (min-width:960px){
+  /* ── 1페이지 · 히어로 ───────────────────────────────────── */
+  .brand-logo{height:38px}
+  .hero-card{padding:28px 32px 26px;border-radius:32px}
+  .hc-brand{font-size:17px;gap:9px}
+  .hc-air{font-size:12px}
+  .hero-card .lookup-btn{min-height:40px;padding:0 16px;gap:6px;font-size:13.5px}
+  .hero-card .lookup-btn svg{width:13px;height:13px}
+  .hero-stage{gap:18px;margin-top:20px}
+  .hs-kicker{margin-bottom:12px;font-size:13px}
+  .hs-title{font-size:clamp(36px,3.2vw,46px)}
+  .hs-sub{margin-top:14px;max-width:680px;font-size:15px}
+  .hero-cta{min-height:48px;padding:0 26px;gap:8px;font-size:14.5px}
+  .hero-cta svg{width:16px;height:16px}
+
+  /* ── 1페이지 · 과목 섹션 ────────────────────────────────── */
+  .subjects{padding:46px 40px 60px}
+  .subjects-inner{max-width:1160px}
+  .eyebrow{font-size:11.5px}
+  .sec-live{font-size:12.5px}
+  .sec-head h2{margin-top:7px;font-size:23px}
+  .sec-hint{font-size:12.5px}
+  .grid{gap:15px;margin-top:24px}
+  .card{min-height:190px}
+  .card-top{min-height:44px}
+  .card-emblem{width:44px;height:44px;border-radius:13px}
+  .card-emblem svg{width:24px;height:24px}
+  .card-badge{min-height:24px;padding:0 9px;font-size:11px}
+  .card-badge i{width:5px;height:5px}
+  .card-no{font-size:11px;line-height:24px}
+  .card-en{margin-top:13px;font-size:10px}
+  .card-name{font-size:18px}
+  .card-go svg{width:13px;height:13px}
+  .home-foot{margin-top:40px;padding-top:24px}
+  .foot-title{font-size:14px}
+  .foot-addr{margin-top:5px;font-size:12.5px}
+  .foot-biz{margin-top:3px;font-size:11.5px}
+  .foot-proto{margin-top:12px;font-size:11.5px}
+  .foot-social{gap:8px;margin-top:14px}
+  .foot-sns{min-height:38px;padding:0 12px;gap:6px;font-size:12px}
+  .foot-sns svg{width:17px;height:17px}
+
+  /* ── 2페이지 · 상단 바·본문 폭 ──────────────────────────── */
+  .book-top{padding:calc(11px + env(safe-area-inset-top)) 24px 11px}
+  .back-btn{min-height:42px;padding:0 16px 0 10px;gap:5px;font-size:13.5px}
+  .back-btn svg{width:17px;height:17px}
+  .mini-brand svg{height:28px}
+  .lookup-btn.sm{min-height:38px;padding:0 14px;font-size:13px}
+  .lookup-btn.sm svg{width:14px;height:14px}
+  .book-wrap{max-width:1060px;padding:30px 28px 72px}
+
+  /* ── 2페이지 · 과목 배너 ────────────────────────────────── */
+  .banner-card{border-radius:26px}
+  .banner-info{padding:22px 28px 26px}
+  .banner-en{font-size:11px}
+  .banner-info h1{margin-top:4px;font-size:clamp(26px,2.4vw,32px)}
+  .banner-title-row .card-badge{min-height:26px;padding:0 10px;font-size:11.5px}
+  .banner-hook{margin-top:14px;padding:16px 18px 18px;border-radius:18px}
+  .banner-hook::before{right:14px;top:-20px;font-size:104px}
+  .hook-title{font-size:19px}
+  .hook-body{margin-top:7px;gap:3px;font-size:14px}
+  .cur-link{margin-top:13px;min-height:36px;padding:0 14px;gap:5px;font-size:12.5px}
+  .cur-link svg{width:13px;height:13px}
+
+  /* ── 2페이지 · 과목 칩·빠른 예약 ──────────────────────────── */
+  .chip-strip{gap:8px;padding:16px 2px 6px}
+  .sub-chip{min-height:40px;padding:0 15px;gap:6px;font-size:13px}
+  .sub-chip .n{font-size:11px}
+  .book-main{gap:16px;margin-top:10px}
+  .quick{gap:16px;padding:15px 18px;border-radius:20px}
+  .quick-ico{width:46px;height:46px;border-radius:14px}
+  .quick-ico svg{width:23px;height:23px}
+  .quick-txt b{font-size:12px}
+  .quick-txt em{font-size:20px}
+  .quick-go{width:34px;height:34px}
+  .quick-go svg{width:14px;height:14px}
+
+  /* ── 2페이지 · 날짜·시간 패널 ────────────────────────────── */
+  .book-grid{gap:18px}
+  .panel{padding:20px 22px;border-radius:24px}
+  .date-panel,.slot-panel{padding-top:22px}
+  .panel-head{margin-bottom:14px}
+  .panel-head h2{font-size:18px}
+  .panel-sub{margin-top:3px;font-size:12.5px}
+  .panel-tag{min-height:28px;padding:0 12px;font-size:11.5px}
+  .cal-head{margin-bottom:8px}
+  .cal-title{font-size:16px}
+  .cal-nav{width:36px;height:36px;border-radius:12px;font-size:19px}
+  .cal-dow span{padding:6px 0;font-size:12px}
+  .cal-grid{gap:4px}
+  .cal-pad,.cal-day{height:50px}
+  .cal-day{gap:3px;border-radius:13px;font-size:15.5px}
+  .cal-day .cdot{width:5px;height:5px}
+  .cal-day .ctoday{font-size:9.5px}
+  .slots{gap:10px}
+  .slot{min-height:68px;border-radius:16px;gap:3px}
+  .slot .t{font-size:17.5px}
+  .slot .s{font-size:11px}
+  .slot-count{padding:6px 12px;font-size:12px}
+  .slot-note{margin-top:13px;padding-top:12px;font-size:12.5px}
+  .empty-slots{font-size:14px}
+  .order-guarantee{padding:14px 16px;font-size:13px}
+
+  /* ── 2페이지 · 체험 안내·커리큘럼 ─────────────────────────── */
+  .trial-note{gap:14px;padding:18px 22px;border-radius:20px}
+  .tn-badge{width:46px;height:46px;border-radius:14px;font-size:14px}
+  .trial-note b{font-size:18px}
+  .trial-note .tn-sub{margin-top:4px;font-size:13.5px}
+  .sec-head-sm h2{margin-top:3px;font-size:20px}
+  .plans-sec .sec-hint{font-size:12.5px}
+  .cur-card{padding:24px 26px 22px;border-radius:24px}
+  .cur-head h2{margin-top:4px;font-size:20px}
+  .cur-sub{margin-top:5px;font-size:13px}
+  .cur-grid{gap:12px;margin-top:16px}
+  .cur-item{gap:3px;padding:13px 14px 14px;border-radius:16px}
+  .cur-no{font-size:11px}
+  .cur-en{font-size:9.5px}
+  .cur-ko{margin-top:3px;font-size:14.5px}
+  .cur-desc{font-size:12px}
+  .cur-note{margin-top:14px;padding:12px 14px;border-radius:14px;font-size:13px}
+
+  /* ── 2페이지 · 등록순서 ─────────────────────────────────── */
+  .order-grid{gap:14px;margin-top:14px}
+  .order-card{min-height:164px;padding:20px 22px 22px;border-radius:20px}
+  .order-no{gap:6px;font-size:12px}
+  .order-no b{min-width:28px;height:26px;font-size:12.5px}
+  .order-card > b{margin-top:11px;font-size:19px}
+  .order-card p{margin-top:7px;font-size:13.5px}
+
+  /* ── 2페이지 · 플랜(입시 내부 박스 포함) ───────────────────── */
+  .plan-grid{gap:16px;margin-top:16px}
+  .plan{padding:24px 22px 22px;border-radius:22px}
+  .plan-tag{min-height:27px;padding:0 12px;font-size:12px}
+  .plan-h3{margin-top:10px;font-size:21px}
+  .plan-h3 small{margin-left:5px;font-size:12.5px}
+  .plan-lead{margin-top:5px;font-size:13px}
+  .plan-body{gap:11px;margin-top:14px}
+  .ps-block{padding:14px 15px;border-radius:16px}
+  .ps-chip{min-height:25px;padding:0 9px;border-radius:7px;font-size:12px}
+  .ps-head .ps-chip{font-size:12px}
+  .ps-head b{font-size:15px}
+  .ps-head span{font-size:12px}
+  .ps-head em{font-size:13px}
+  .ps-lines{margin-top:7px;font-size:13px}
+  .plan-steps{margin-top:12px;font-size:13px}
+  .ps-block .plan-steps span{min-height:25px;padding:0 10px;border-radius:7px;font-size:12px}
+  .plan-list{gap:7px;margin-top:13px}
+  .plan-list > span{padding-left:32px;font-size:13.5px}
+  .plan-list .n{top:2px;min-width:25px;height:20px;font-size:11px}
+  .plan-classes{gap:7px;margin-top:13px}
+  .plan-class{min-height:32px;padding:0 11px;border-radius:11px;font-size:12.5px}
+  .plan-free{margin-top:14px;padding-top:13px}
+  .plan-free-label{font-size:11.5px}
+  .plan-chip{min-height:26px;padding:0 10px;font-size:11.5px}
+  .plan-free-list{gap:6px;margin-top:9px}
+  .plan-free-list > span{padding-left:12px;font-size:12.5px}
+  .plan-free-list > span::before{top:7px;width:5px;height:5px}
+  .plan-desc{margin-top:11px;padding:12px 14px;font-size:12.5px}
+
+  /* ── 2페이지 · 혜택·푸터 ────────────────────────────────── */
+  .perks{gap:14px;margin-top:14px}
+  .perk{gap:11px;padding:18px 18px 20px;border-radius:18px}
+  .perk .perk-ico{width:44px;height:44px;border-radius:14px}
+  .perk .perk-ico svg{width:22px;height:22px}
+  .perk b{font-size:15px}
+  .perk > div > span{margin-top:3px;font-size:12px}
+  .book-foot{margin-top:24px;padding-top:20px;font-size:12.5px}
+  .book-foot .foot-title{font-size:14px}
+  .book-foot .foot-social{gap:8px;margin-top:14px}
+  .book-foot a.foot-sns{min-height:38px;padding:0 12px;font-size:12px}
+
+  /* ── 2페이지 · 하단 고정 신청 바 ──────────────────────────── */
+  .cta-bar{bottom:18px;width:min(640px,calc(100% - 40px));padding:12px 14px 12px 22px;border-radius:22px}
+  .cta-when{font-size:14.5px}
+  .cta-sub{margin-top:2px;font-size:12px}
+  .cta-go{min-height:48px;padding:0 22px;border-radius:15px;font-size:15px}
+  body.hascta .book-wrap{padding-bottom:calc(116px + env(safe-area-inset-bottom))}
+  body.hascta .toast{bottom:calc(104px + env(safe-area-inset-bottom))}
+
+  /* ── 신청 시트·예약조회 모달 — PC 여유 폭 ──────────────────── */
+  .sheet{width:540px;height:min(760px,90vh);padding:10px 28px 24px;border-radius:30px}
+  .modal{width:520px;padding:10px 28px 26px;border-radius:30px}
+  .sheet-top{grid-template-columns:44px 1fr 44px;padding:6px 0 8px}
+  .sheet-back,.sheet-close{width:44px;height:44px;border-radius:13px}
+  .sheet-back svg,.sheet-close svg{width:20px;height:20px}
+  .sheet-context{min-height:30px;padding:0 4px 10px;font-size:12.5px}
+  .sheet-pick{margin:2px 0 10px;padding:12px 12px 12px 14px;border-radius:16px}
+  .sheet-pick-kicker{font-size:11px}
+  .sheet-pick-when{font-size:15.5px}
+  .sheet-pick-meta{font-size:11.5px}
+  .sheet-pick-back{height:38px;padding:0 12px 0 7px;font-size:13px}
+  .step-body{padding:10px 2px}
+  .step-kicker{margin-bottom:9px;font-size:11.5px}
+  .q{font-size:21px}
+  .q-sub{margin-top:8px;font-size:12.5px}
+  .reassure{margin-top:11px;padding:10px 13px;border-radius:13px;font-size:12px}
+  .reassure svg{width:15px;height:15px}
+  .field{margin-top:24px}
+  .field-label{margin-bottom:8px;font-size:12px}
+  .big-input{height:62px;padding:0 18px;border-radius:17px;font-size:17px}
+  .birth-input{font-size:20px}
+  .birth-input::placeholder{font-size:16px}
+  .year-hint{margin-top:9px;font-size:12px}
+  .parent-chip{min-height:29px;padding:0 12px;font-size:12px}
+  .consent-more{min-height:32px;font-size:12px}
+  .consent-agree{margin-top:7px;font-size:11.5px}
+  .consent-detail{padding:12px 14px;font-size:12px}
+  .gender-btn{min-height:120px;font-size:17.5px}
+  .gender-btn .g-emoji{font-size:37px}
+  .purpose-grid{gap:10px;margin-top:22px}
+  .purpose-btn{min-height:70px;padding:11px 14px;gap:9px;font-size:13.5px}
+  .purpose-btn em{font-size:21px}
+  .purpose-btn[data-purpose="custom"]{min-height:56px}
+  .about-title{font-size:16px}
+  .about-title em{font-size:11.5px}
+  .about-sec .gender-btn{min-height:96px}
+  .about-sec .gender-btn .g-emoji{font-size:31px}
+  .btn-primary{min-height:58px;border-radius:17px;font-size:15px}
+  .btn-primary.big{min-height:62px;font-size:15.5px}
+  .btn-secondary{min-height:58px;border-radius:17px;font-size:15.5px}
+  .review-top{padding:14px 17px}
+  .review-when{font-size:16px}
+  .review-when small{font-size:12px}
+  .review-badge{padding:5px 10px;font-size:11.5px}
+  .rrow{padding:11px 17px}
+  .rrow .k{font-size:12px}
+  .rrow .v{font-size:13.5px}
+  .rrow .v .edit{font-size:11.5px}
+  .review-tip{font-size:12.5px}
+  .success-title{font-size:20px}
+  .success-sub{font-size:12.5px}
+  .pass-when b{font-size:15px}
+  .pass-when span{font-size:12.5px}
+  .pass-row{font-size:12px}
+  .pass-map b,.pass-map p{font-size:12.5px}
+  .map-btn{min-height:40px;font-size:12.5px}
+  .pass-note{font-size:12px}
+  .proto-note{font-size:11px}
+  .success-actions .btn-secondary,.success-actions .btn-primary{min-height:50px;font-size:15px}
+  .cal-add{min-height:50px;font-size:14.5px}
+  .cal-note{font-size:11.5px}
+  .modal-kicker{font-size:11.5px}
+  .modal-head h3{font-size:19px}
+  .modal-sub{font-size:12.5px}
+  .lk-form .big-input{height:56px;font-size:16px}
+  .lk-btn{min-height:56px;font-size:15px}
+  .lk-sample{font-size:12.5px}
+  .lk-sample b{font-size:13px}
+  .res-top .sub{font-size:13.5px}
+  .res-when{font-size:16px}
+  .res-meta{font-size:12.5px}
+}
+
+@media (min-width:1200px){
+  /* 최종 PC 폭 — 1페이지 1240 · 2페이지 1120, 과목 카드 글씨·패딩 최대치 */
+  .subjects-inner{max-width:1240px}
+  .book-wrap{max-width:1120px}
+  .grid{gap:16px;margin-top:26px}
+  .card{min-height:208px;padding:22px 22px 20px;border-radius:20px}
+  .card-top{min-height:48px}
+  .card-emblem{width:48px;height:48px;border-radius:15px}
+  .card-emblem svg{width:26px;height:26px}
+  .card-badge{min-height:26px;padding:0 10px;font-size:11.5px}
+  .card-no{font-size:11.5px;line-height:26px}
+  .card-en{margin-top:14px;font-size:10.5px}
+  .card-name{font-size:19px}
+  .card-line{margin-top:6px;padding-right:22px;font-size:13.5px}
+  .card-go{right:16px;bottom:17px}
+  .card-go svg{width:14px;height:14px}
+  .hs-art{width:184px;height:184px}
+  .hc-xmas{right:calc(184px + 20px)}
+  .hc-xmas-svg{width:clamp(200px,20vw,300px)}
+}

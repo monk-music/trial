@@ -4,6 +4,13 @@
 - 과목별 직접 링크: `https://monk-music.github.io/trial/?subject=vocal` (지원 slug: `vocal`, `vocal-f`, `jazz-piano`, `guitar`, `bass`, `drum`, `saxophone`, `compose`, `midi`, `singer-songwriter`, `admission`)
 - 관리자 시간표 `체험 등록` 링크: `https://monk-music.github.io/trial/?subject=vocal&date=2026-12-23&time=19:00&teacherId=t01&from=admin` — `subject`·`date`·`time`이 모두 유효하면 2페이지를 건너뛰고 3페이지(성함 입력 시트)가 바로 열림
 
+## 30차에서 바뀐 점 (PC 화면 폭·카드·글씨 확대 — 모바일 100% 유지)
+- **모든 변경은 `@media (min-width: 960px)` / `@media (min-width: 1200px)` 안에만 격리** — 384px 모바일 스타일은 그대로.
+- **컨테이너 폭**: 1페이지 `.subjects-inner` 1120 → 1160(≥960) → **1240px(≥1200)** · 2페이지 `.book-wrap` 920 → 1060(≥960) → **1120px(≥1200)** · 신청 시트 `.sheet` 458 → **540px**, 예약조회 모달 `.modal` 452 → **520px**.
+- **1페이지**: 히어로 카피(`.hs-title` clamp(36px,3.2vw,46px) · `.hs-sub` 15px · `.hero-cta`) 확대, 섹션 제목 23px, 11개 과목 카드(≥1200: `.card-name` 19px · `.card-line` 13.5px · 패딩 22px · 높이 208px, 이전 17.5/12/18/176)와 배지·번호·엠블럼 확대, 푸터 글씨 상향.
+- **2페이지**: 배너 제목·인용문, 과목 칩(40px·13px), `가장 빠른 체험` 카드(20px), 달력 셀 50px·날짜 15.5px, 시간 칸 68px·17.5px, 체험 안내·커리큘럼·등록순서, 플랜 카드(입시 내부 박스·`.plan-steps`·`.plan-free` 포함), 혜택·푸터까지 PC 읽기 크기로 상향. 신청 시트·조회 모달 내부 타이포도 함께 확대.
+- 캐시 버전 `v=20261221zb → zc`(index.html 두 곳).
+
 ## 28차에서 바뀐 점 (당일 공강·막수업 뒤 제한 없음 · 첫 수업 이전 타임만 4시간 전)
 - **오늘 이미 지난 시간 → 무조건 `마감`**: `slotState()`에서 오늘 날짜 슬롯 시각이 현재 시각(KST) 이하(`slotMs <= nowMs`)면 `closed`. (27차와 동일)
 - **오늘 아직 안 지난 공강·마지막 수업 뒤 타임 → 시간 제한 없음 `예약가능`**: 기존 당일 4시간 컷오프로 `당일 문의`(`phone`)를 만들던 로직을 없앴다. 이제 지나기 전까지는 `open`.

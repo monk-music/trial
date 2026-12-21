@@ -72,15 +72,29 @@ body.probe #out{display:block}
     r.planOver = 0;
     var pl = doc.querySelectorAll(".plan, .cur-card, .order-card, .panel, .trial-note");
     for (var m = 0; m < pl.length; m++) if (pl[m].scrollWidth > pl[m].clientWidth + 1) r.planOver++;
-    r.xmasOverlap = null;
-    var slide = doc.querySelector(".hero-slide.on");
+    r.xmasOverlap = 0;
     var xm = doc.querySelector(".hc-xmas");
-    var tt = slide && slide.querySelector(".hs-title");
-    if (xm && tt) {
-      var a = xm.getBoundingClientRect(), c = tt.getBoundingClientRect();
-      var ow = Math.min(a.right, c.right) - Math.max(a.left, c.left);
-      var oh = Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top);
-      r.xmasOverlap = (ow > 0 && oh > 0) ? Math.round(ow) : 0;
+    if (xm) {
+      var xa = xm.getBoundingClientRect();
+      var texts = doc.querySelectorAll(".hero-slide .hs-title, .hero-slide .hs-sub");
+      for (var t = 0; t < texts.length; t++) {
+        var rng = doc.createRange();
+        rng.selectNodeContents(texts[t]);
+        var rects = rng.getClientRects();
+        for (var q2 = 0; q2 < rects.length; q2++) {
+          var c = rects[q2];
+          var ow = Math.min(xa.right, c.right) - Math.max(xa.left, c.left);
+          var oh = Math.min(xa.bottom, c.bottom) - Math.max(xa.top, c.top);
+          if (ow > 0 && oh > 0) r.xmasOverlap += Math.round(ow * oh);
+        }
+      }
+    }
+    r.hsTitleMaxRight = 0;
+    var tt2 = doc.querySelectorAll(".hero-slide .hs-title");
+    for (var t2 = 0; t2 < tt2.length; t2++) {
+      var rg = doc.createRange(); rg.selectNodeContents(tt2[t2]);
+      var rr = rg.getClientRects();
+      for (var q3 = 0; q3 < rr.length; q3++) if (rr[q3].right > r.hsTitleMaxRight) r.hsTitleMaxRight = Math.round(rr[q3].right);
     }
     return r;
   }
