@@ -20,6 +20,8 @@
   --b-tint:#f1efed;
   --b-tint-2:#e9e5e2;
   --b-tint-line:#d7cec7;
+  --b-tint-contr:#e6ecf2;--b-tint-contr-line:#b6c7da;
+  --b-tint-order:#f1efed;--b-tint-order-line:#d7cec7;
   --b-page:#f6f6f8;--b-bg2:#f6f6f8;--b-softbg:var(--b-tint);--b-card:#ffffff;
   --b-ink:#1c1b22;--b-ink2:#474652;--b-soft:#6e6d7a;--b-muted:#9b9aa7;
   --b-line:#ebeaf0;--b-line2:#dcdbe4;
@@ -637,16 +639,16 @@ a{color:inherit}
 @media (min-width:720px){ .order-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:11px} }
 .order-card{
   position:relative;overflow:hidden;padding:15px 15px 16px;border-radius:18px;color:var(--ink);
-  background:var(--b-tint); /* 과목 포인트 연한 틴트(16차 값 그대로) */
-  border:1px solid var(--b-tint-line);
+  background:var(--b-tint-order); /* 18차 최종: BOOK_PALETTE에서 매 페이지 무작위로 뽑은 색의 틴트 */
+  border:1px solid var(--b-tint-order-line);
   box-shadow:0 1px 2px rgba(22,22,40,.03);
 }
-/* 18차 최종: 카드 3장 모두 같은 과목 틴트(--b-tint) · 아래 가로줄은 과목과 상관없이 고정 민트 */
+/* 18차 최종: 카드 3장 모두 같은 랜덤 틴트(--b-tint-order) · 아래 가로줄은 고정 민트 */
 .order-card::after{content:none}
 .order-no{position:relative;display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;letter-spacing:-.01em;color:var(--soft);line-height:1.2}
 .order-no b{
   display:inline-grid;place-items:center;min-width:24px;height:22px;padding:0 6px;border-radius:7px;
-  background:#fff;border:1px solid var(--b-tint-line);color:var(--b-accent-ink);
+  background:#fff;border:1px solid var(--b-tint-order-line);color:var(--b-accent-ink);
   font-size:10.5px;font-weight:800;letter-spacing:0;
 }
 .order-card > b{position:relative;display:block;margin-top:9px;font-size:15.5px;font-weight:800;letter-spacing:-.035em;line-height:1.3;color:var(--ink);word-break:keep-all}

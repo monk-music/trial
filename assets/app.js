@@ -816,6 +816,11 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     var bContrastInk = tEnsureContrast(bContrast, tint2, 4.5);
     root.setProperty("--b-contrast", bContrastInk);
     root.setProperty("--b-tint-line", tMix(accent, "#ffffff", .67));
+    /* 18차 최종: 등록순서 카드 3장 — BOOK_PALETTE 16색 중 과목 accent와 다른 색을 무작위로 뽑아 그 색의 틴트로 */
+    var orderPool = BOOK_PALETTE.filter(function (c) { return String(c).toLowerCase() !== String(accent).toLowerCase(); });
+    var orderAccent = orderPool[Math.floor(Math.random() * orderPool.length)] || accent;
+    root.setProperty("--b-tint-order", tMix(orderAccent, "#ffffff", .88));
+    root.setProperty("--b-tint-order-line", tMix(orderAccent, "#ffffff", .65));
     root.setProperty("--b-ring", tAlpha(accent, .18));
     root.setProperty("--b-shadow", tAlpha(deep, .42));
     root.setProperty("--b-shadow-soft", tAlpha(deep, .13));

@@ -54,6 +54,52 @@ async function run() {
 
   var r = { subject: subject, stage: stage };
 
+  if (stage === "page") {
+    await sleep(400);
+    var cards = Array.prototype.map.call(D().querySelectorAll(".order-card"), function (c) {
+      return {
+        bg: w.getComputedStyle(c).backgroundColor,
+        border: w.getComputedStyle(c).borderColor,
+        noBorder: (function () { var b = c.querySelector(".order-no b"); return b ? w.getComputedStyle(b).borderColor : null; })()
+      };
+    });
+    var g = D().querySelector("#orderGuarantee");
+    var dp = D().querySelector(".date-panel"), sp = D().querySelector(".slot-panel");
+    var gr = g ? g.getBoundingClientRect() : null, dr = dp.getBoundingClientRect(), sr = sp.getBoundingClientRect();
+    var rootStyle = w.getComputedStyle(D().documentElement);
+    r.order = {
+      cards: cards,
+      cardCount: cards.length,
+      sameCardBg: cards.length === 3 && cards[0].bg === cards[1].bg && cards[1].bg === cards[2].bg,
+      sameCardBorder: cards.length === 3 && cards[0].border === cards[1].border && cards[1].border === cards[2].border,
+      sameNoBorder: cards.length === 3 && cards[0].noBorder === cards[1].noBorder && cards[1].noBorder === cards[2].noBorder,
+      accent: rootStyle.getPropertyValue("--b-accent").trim(),
+      tintOrder: rootStyle.getPropertyValue("--b-tint-order").trim(),
+      inOrderSec: !!D().querySelector(".order-sec .order-guarantee"),
+      guarText: g ? g.textContent : null,
+      guarParent: g && g.parentNode ? g.parentNode.className : null,
+      guarBg: g ? w.getComputedStyle(g).backgroundColor : null,
+      guarBorder: g ? w.getComputedStyle(g).borderColor : null,
+      guarDot: g ? w.getComputedStyle(g, "::before").backgroundColor : null,
+      guarBetween: g ? (dr.bottom <= gr.top + 0.5 && gr.bottom <= sr.top + 0.5) : false,
+      cardGapAbove: g ? Math.round(gr.top - dr.bottom) : null,
+      guarGapBelow: g ? Math.round(sr.top - gr.bottom) : null,
+      guarWidth: g ? Math.round(gr.width) : null,
+      panelWidth: Math.round(dr.width),
+      vw: D().documentElement.clientWidth
+    };
+    if (q.get("scroll") === "between") {
+      w.scrollTo(0, g.getBoundingClientRect().top + w.scrollY - 300);
+    } else {
+      var el = D().querySelector(".order-sec");
+      if (el) w.scrollTo(0, el.getBoundingClientRect().top + w.scrollY - 54);
+    }
+    await sleep(350);
+    log(r);
+    return;
+  }
+
+
   var qb = D().querySelector("#quickBtn");
   r.quickExists = !!qb;
   if (!qb) { log(r); return; }
