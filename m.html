@@ -11,19 +11,29 @@
 var q = new URLSearchParams(location.search);
 var p = q.get("p") || "";
 var hh = parseInt(q.get("h") || "820", 10);
+var chip = q.get("chip");
+var wantQuick = q.get("quick") === "1";
 var fr = document.getElementById("f");
 fr.style.height = hh + "px";
-if (q.get("quick") === "1") {
+function scrollQuick() {
+  try {
+    var w = fr.contentWindow, d = fr.contentDocument;
+    var el = d.querySelector(".quick");
+    if (el) w.scrollTo(0, el.getBoundingClientRect().top + w.scrollY - 70);
+  } catch (e) {}
+}
+if (chip !== null || wantQuick) {
   fr.onload = function () {
-    [300, 800, 1500].forEach(function (t) {
-      setTimeout(function () {
+    setTimeout(function () {
+      if (chip !== null) {
         try {
-          var w = fr.contentWindow, d = fr.contentDocument;
-          var el = d.querySelector(".quick");
-          if (el) w.scrollTo(0, el.getBoundingClientRect().top + w.scrollY - 70);
+          var d = fr.contentDocument;
+          var c = d.querySelectorAll(".sub-chip")[parseInt(chip, 10)];
+          if (c) c.click();
         } catch (e) {}
-      }, t);
-    });
+      }
+      [100, 400, 900, 1600].forEach(function (t) { setTimeout(scrollQuick, t); });
+    }, 300);
   };
 }
 fr.src = "./?cb=" + Date.now() + (p ? "&" + p : "");
