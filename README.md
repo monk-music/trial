@@ -3,6 +3,12 @@
 - 공개 주소: https://monk-music.github.io/trial/
 - 과목별 직접 링크: `https://monk-music.github.io/trial/?subject=vocal` (지원 slug: `vocal`, `vocal-f`, `jazz-piano`, `guitar`, `bass`, `drum`, `saxophone`, `compose`, `midi`, `singer-songwriter`, `admission`)
 
+## 21차에서 바뀐 점 (오른쪽 따라다니는 카카오 플친 문의 버튼)
+- **오른쪽 고정 카카오 플친 문의 버튼 추가 (욱쓰님 12:28 "예약사이트에 플친챗 오른쪽 그거 따라다니는거 문의 그게 빠졌다")**: 1·2페이지 공통으로 화면 오른쪽 아래에 따라다니는 `<a class="kakao-fab" id="kakaoFab">` 버튼을 추가. 링크는 푸터와 같은 카카오 플러스친구 채팅 `https://pf.kakao.com/_xbRhcu/chat`(`target="_blank" rel="noopener noreferrer"`).
+- **모양**: 푸터 `.foot-sns.kakao`의 카카오 말풍선 SVG를 그대로 재사용(색 `#3b1e1e`, 22px)하고 아래에 `문의` 글씨(10.5px·굵게). 흰 배경 · 둥근 사각 알약(52×56px, radius 18px) · 옅은 그림자 · `:active` 누르면 살짝 줄어듦, `:hover` 과목 포인트 테두리.
+- **위치·겹침**: `position:fixed; right:10px; bottom:calc(84px + env(safe-area-inset-bottom)); z-index:34` — 스크롤해도 따라다니고, 2페이지 하단 고정 신청 바(`z-index:35`) 바로 위에 뜨며(20px 여유), 바텀시트(50~60)·모달(62)·토스트(95) 아래. 시트나 예약조회 모달이 열리면(`body.locked`) `opacity:0; visibility:hidden; pointer-events:none`로 숨김. 데스크톱(900px 이상)은 `right:20px`.
+- 캐시 버전 `v=20261221r → s`(index.html 두 곳).
+
 ## 20차에서 바뀐 점 (학부모 칩을 성함 라벨 오른쪽으로 · 2단계 연락처에도 학부모 반영)
 - **학부모 칩 위치 이동 (욱쓰님 11:27 "학부모를 성함 오른쪽이 나을듯??")**: 1단계 성함 입력칸 아래에 있던 `#inParent.parent-chip`을 새 `.field-head` 줄(왼쪽 `성함` 라벨, 오른쪽 끝 `학부모` 칩)로 옮김. 성함 필드는 `<label class="field">` 대신 `<div class="field">`로 바꾸고 라벨은 `<label class="field-label" id="nameLabel" for="inName">`로 입력칸과 연결. 칩 모양·켜짐 색(과목 포인트 틴트·accent 테두리·글씨·ring)은 그대로 두고, 라벨 줄에 맞게 높이 30→26px·글씨 11.5→11px로 살짝 작게.
 - **2단계(전화번호)에도 학부모 반영 (욱쓰님 11:27 "연락처도 학부모 있어야할듯")**: `state.form.isParent`가 켜져 있으면 질문 `연락처를 알려주세요` → `학부모님 연락처를 알려주세요`(`#sheetQ1`), 라벨 `휴대폰 번호` → `학부모 연락처`(`#phoneLabel`), 에러 `휴대폰 번호를 정확히 입력해 주세요.` → `학부모 연락처를 정확히 입력해 주세요.`로 바뀐다. 칩을 끄면 원래 문구로 돌아오고, `applyParentUI()` 하나에서 1·2단계 문구를 함께 스위치하므로 칩 토글 시 즉시 반영.
