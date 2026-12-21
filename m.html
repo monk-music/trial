@@ -39,7 +39,7 @@ try { localStorage.removeItem("monk_trial_v1"); } catch (e) {}
 fr.onload = function () {
   run().catch(function (e) { log({ error: String(e && e.stack || e) }); });
 };
-fr.src = "./?subject=" + encodeURIComponent(subject) + "&cb=" + Date.now();
+fr.src = (stage === "book" ? "./?subject=" + encodeURIComponent(subject) + "&" : "./?") + "cb=" + Date.now();
 
 function fabInfo() {
   var f = D().querySelector("#kakaoFab");
@@ -122,6 +122,10 @@ async function run() {
     return;
   }
   if (stage === "sheet") {
+    var cardS = D().querySelector("#subjectGrid .card");
+    if (!cardS) throw new Error("no card");
+    cardS.click();
+    await sleep(900);
     var qb = D().querySelector("#quickBtn");
     if (!qb) throw new Error("no quickBtn");
     qb.click();
