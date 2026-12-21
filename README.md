@@ -1,8 +1,27 @@
-# 몽크실용음악학원 · 1:1 무료체험 간편예약 (8차 프로토타입)
+# 몽크실용음악학원 · 1:1 무료체험 간편예약 (32차 · 실시간 API 실연동)
 
 - 공개 주소: https://monk-music.github.io/trial/
 - 과목별 직접 링크: `https://monk-music.github.io/trial/?subject=vocal` (지원 slug: `vocal`, `vocal-f`, `jazz-piano`, `guitar`, `bass`, `drum`, `saxophone`, `compose`, `midi`, `singer-songwriter`, `admission`)
 - 관리자 시간표 `체험 등록` 링크: `https://monk-music.github.io/trial/?subject=vocal&date=2026-12-23&time=19:00&teacherId=t01&from=admin` — `subject`·`date`·`time`이 모두 유효하면 2페이지를 건너뛰고 3페이지(성함 입력 시트)가 바로 열림
+
+## 32차에서 바뀐 점 (실시간 GAS API 실연동 — 슬롯·예약·조회·취소)
+
+- **실시간 시간표**: 더미 시간표·`localStorage` 예약을 모두 걷어내고 몽크관리 GAS 공개 API(`…/AKfycbzSvcAJ…/exec`, 배포 6025)와 직접 연동한다.
+  - `GET ?api=slots&days=30` 응답 `{ok,rev,from,to,now,slots:{slug:{YYYY-MM-DD:[{t,teacherId,teacherName,lead}]}}}` — `체험OPEN`만 노출(체험OFF·수업·휴강·기존 체험·당일 4시간 컷오프 반영). 과목 slug 11개(`vocal`,`vocal-f`,`jazz-piano`,`compose`,`midi`,`singer-songwriter`,`guitar`,`bass`,`drum`,`saxophone`,`admission`)를 그대로 쓴다.
+  - 2단계 달력은 응답의 `from`~`to`(오늘~30일) 범위에서 예약 가능한 날만 활성화하고, 선택한 날의 슬롯을 30분 칸으로 보여 준다. 같은 시각에 강사가 여럿이면 한 칸으로 묶고 버튼 아래에 강사 이름(`B이진원`, 여럿이면 `D김형수·D박태원`)을 표시한다. 예약 시 `teacherId`를 보내지 않으면 서버가 앞뒤 텀·수업 수 기준으로 자동 선택한다.
+  - `가장 빠른 체험`·`예약가능 N칸`·빈 날 안내는 모두 실시간 데이터 기준이며, 오늘~30일 창으로 바뀌어 문구도 `한 달 안에…`로 맞췄다.
+- **신청(3→4단계) → `POST ?api=book`**: `Content-Type: text/plain;charset=utf-8` + `JSON.stringify` (GAS `doPost` 규격, CORS preflight 없음), URL `?api=book`.
+  - 본문: `{api:'book', slug, date, time, name, phone(숫자만), birth, gender('male'|'female'), purpose, isParent, memo:'', consent:true, hp:''(허니팟)}` + 관리자 링크로 들어온 경우에만 `teacherId`.
+  - 31차 학부모 칩: GAS `book` 스펙에는 연락처가 `phone` 하나뿐이라(별도 `parentPhone`/`studentPhone` 없음) 학부모 ON이면 `name`=아이 이름 · `phone`=학부모 연락처 · `birth`=아이 출생연도 · `gender`=아이 성별로 싣고 `isParent:true`를 붙인다. OFF면 본인 정보로 `isParent:false`.
+  - 성공 응답(`ok:true, key:'WEB:…', id, date, time, teacherName, subjectSlug…`)으로 완료 티켓을 만들고 예약번호는 `key` 앞 8자, `담당 강사` 행을 추가한다. 완료 화면의 프로토타입 안내(`프로토타입 미리보기…`)와 1페이지 푸터 `프로토타입 미리보기 · 실제 예약 연동 전`은 삭제.
+  - 실패(마감·지난 시간·네트워크)는 4페이지 신청 버튼 위 `#submitError`에 빨간 박스로 보여 주고, 마감이면 선택을 풀고 시간표를 새로고침한다.
+- **예약조회·취소 → `GET ?api=lookup` · `POST ?api=cancel`**: 샘플 예약을 없애고 이름·연락처를 실제 API로 조회한다.
+  - 결과 카드: `취소됨` / `예약 접수 · 확인 중`(미등록, `예약 취소` 버튼) / `예약 확정`(등록 완료 — 서버가 웹 취소를 막으므로 `취소·변경은 학원으로 연락해 주세요 · 031-264-2233` 안내).
+  - 미등록 예약 취소는 확인 박스 → `{api:'cancel', key, name, phone}` 전송. 성공 시 목록·시간표를 새로고침하고, 서버 오류 메시지(예: 확정된 예약)는 확인 박스 안에 그대로 보여 준다.
+- **로딩·오류**: 처음 불러올 때 달력·시간 칸·가장 빠른 체험에 스켈레톤을 보여 주고, 실패하면 더미로 대체하지 않고 `시간표를 불러오지 못했어요` + `다시 시도` 버튼(달력 패널), 조회 로딩 스피너/오류 + `다시 시도`, 신청 실패 메시지를 표시한다. 탭으로 돌아오면 60초 지난 시간표를 조용히 새로고침한다.
+- **색소폰·입시상담예약**: 두 과목은 강사 시간표가 없어 API 슬롯이 비어 있다 → 온라인 시간 선택을 숨기고 `#examNotice`(전화 031-264-2233 · 카카오톡 문의)로 상담 안내. 과목 배너·커리큘럼·플랜·등록순서·예약조회는 그대로.
+- **관리자 시간표 `체험 등록` 링크**: `?subject=&teacherId=`(또는 `teacher=` — 강사 ID/UUID나 이름 모두 허용)`&date=&time=&from=admin` 3단계 직행 유지. 선택 요약에 강사 이름을 보여 주고, 다른 날짜·시간을 고르면 미리 선택 상태를 풀고 서버 자동 배정으로 돌아간다.
+- 캐시 버전 `v=20261222a → b`(index.html 두 곳: style.css · app.js).
 
 ## 31차에서 바뀐 점 (학부모 ON 시 3·4페이지 아이 출생연도·성별 문구 연동)
 - **3페이지(출생연도)**: `#sheetQ2`(`출생연도를 알려주세요` ↔ `아이의 출생연도를 알려주세요`)와 `#birthLabel`(`출생연도` ↔ `아이 출생연도`)에 id를 추가하고 `applyParentUI()`에서 1·2페이지와 함께 전환.
@@ -184,8 +203,8 @@
 - 1차: 프로토타입 기본 구조·라우팅(`?subject=`)·더미 시간표·localStorage 저장.
 
 ## 참고
-- 시간표는 과목·날짜 기반의 **더미 데이터**이며, 신청 내역은 브라우저 `localStorage`에만 저장됩니다. 실제 예약 접수·알림 발송은 다음 단계에서 몽크관리(Apps Script)와 연동합니다.
-- 일요일·공휴일(12/25, 1/1) 휴무, 오늘부터 14일 창, 당일은 현재 시각 4시간 이후 슬롯만 온라인 예약(그 전 슬롯은 전화 안내), 입시상담은 13:30~19:30 시간대만 열림.
+- 시간표·예약·조회·취소는 몽크관리 GAS `/exec` 공개 API와 **실시간**으로 연동됩니다(더미 시간표·`localStorage` 예약 없음). 서버가 `시간표관리_수업DB`·`체험관리_오픈DB`·`체험관리_예약DB`를 기준으로 `체험OPEN` 30분 칸(오늘~30일)을 계산하며 90초 서버 캐시를 씁니다.
+- 색소폰·입시상담예약은 강사 시간표가 없어 온라인 예약 대신 전화·카카오톡 문의로 안내합니다. API 실패 시에는 오류 안내와 `다시 시도` 버튼만 보여 줍니다.
 
 ## 파일
 - `index.html` — 화면 마크업

@@ -1588,3 +1588,66 @@ body.locked .kakao-fab{opacity:0;visibility:hidden;pointer-events:none}
   .hc-xmas{right:calc(184px + 20px)}
   .hc-xmas-svg{width:clamp(200px,20vw,300px)}
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   32차 — 실시간 API 실연동: 로딩 스켈레톤 · 오류/재시도 · 전화·카톡 문의 안내 · 조회/취소 상태
+   ═══════════════════════════════════════════════════════════════ */
+
+/* 슬롯 보조 문구(강사 이름) — 길면 말줄임 */
+.slot .s{max-width:100%;padding:0 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* 로딩 스켈레톤 */
+.skel{display:block;background:linear-gradient(90deg,#eef0f4 25%,#f7f8fb 37%,#eef0f4 63%);background-size:400% 100%;animation:skelShimmer 1.3s ease infinite;border-radius:10px}
+@keyframes skelShimmer{0%{background-position:100% 0}100%{background-position:0 0}}
+.cal-skel-head{height:30px;border-radius:10px;margin-bottom:9px}
+.cal-skel-dow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-bottom:4px}
+.cal-skel-d{height:14px;border-radius:6px}
+.cal-skel-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.cal-skel-cell{height:44px;border-radius:12px}
+.slot-skel{height:58px;border-radius:14px}
+.api-loading{margin-top:8px;text-align:center;font-size:11px;font-weight:700;color:var(--soft)}
+@media (min-width:860px){ .cal-skel-cell{height:40px} }
+@media (prefers-reduced-motion: reduce){ .skel{animation:none} }
+
+/* 시간표 오류 안내 + 다시 시도 */
+.api-err{display:flex;flex-direction:column;align-items:center;gap:6px;padding:22px 10px 16px;text-align:center}
+.api-err b{font-size:13.5px;font-weight:800;color:var(--ink);letter-spacing:-.03em}
+.api-err p{font-size:11.5px;font-weight:600;color:var(--soft);line-height:1.55;word-break:keep-all}
+.api-err .api-err-tel{font-size:11px;color:var(--muted)}
+.api-err .api-err-tel a{color:var(--b-accent-ink);font-weight:800;text-decoration:none}
+.retry-btn{margin-top:4px;min-height:40px;padding:0 18px;border-radius:12px;background:var(--purple);color:#fff;font-size:12.5px;font-weight:800;letter-spacing:-.02em;transition:background .15s,transform .12s}
+.retry-btn:hover{background:var(--b-accent-deep)}
+.retry-btn:active{transform:scale(.97)}
+.cal-stale{margin-top:8px;padding:7px 9px;border-radius:10px;background:#fff7e3;border:1px solid var(--gold-line);color:var(--gold-ink);font-size:10.5px;font-weight:700;line-height:1.45;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.retry-link{flex:none;font-size:10.5px;font-weight:800;color:var(--b-accent-ink);text-decoration:underline;text-underline-offset:2px;padding:2px 0}
+.slot-warn{color:var(--gold-ink);font-weight:800}
+
+/* 색소폰·입시상담: 전화·카카오톡 문의 안내 카드 */
+.exam-notice{margin-bottom:12px;padding:22px 16px 18px;border-radius:22px;background:var(--paper);border:1px solid var(--b-line2);box-shadow:0 1px 2px rgba(22,22,40,.04),0 16px 32px -24px rgba(22,22,40,.28);text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.exam-notice .en-badge{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:14px;background:var(--b-tint);border:1px solid var(--b-tint-line);color:var(--b-accent-ink);font-weight:900;font-size:15px;letter-spacing:.02em}
+.exam-notice b{font-size:16.5px;font-weight:800;letter-spacing:-.035em;color:var(--ink);line-height:1.35;word-break:keep-all}
+.exam-notice p{font-size:12px;font-weight:600;color:var(--soft);line-height:1.6;word-break:keep-all;max-width:480px}
+.exam-notice .en-actions{display:flex;gap:8px;margin-top:4px;flex-wrap:wrap;justify-content:center}
+.exam-notice .en-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:14px;font-size:13.5px;font-weight:800;letter-spacing:-.02em;text-decoration:none;transition:transform .12s,filter .15s}
+.exam-notice .en-btn:active{transform:scale(.97)}
+.exam-notice .en-btn.tel{background:var(--purple);color:#fff}
+.exam-notice .en-btn.kakao{background:#FEE500;color:#191600}
+.exam-notice .en-note{font-size:11px;color:var(--muted)}
+.exam-notice .en-note b{font-size:11px;color:var(--b-accent-ink)}
+
+/* 신청 오류 안내(4페이지 하단 버튼 위) */
+.submit-error{margin-bottom:9px;padding:10px 12px;border-radius:12px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:12px;font-weight:800;line-height:1.5;letter-spacing:-.02em;word-break:keep-all;text-align:left}
+
+/* 예약조회 — 로딩·오류·취소 확인·확정 안내 */
+.lk-loading{display:flex;flex-direction:column;align-items:center;gap:10px;padding:32px 8px 24px;font-size:13px;font-weight:800;color:var(--ink2)}
+.lk-spinner{width:26px;height:26px;border-radius:50%;border:3px solid var(--line2);border-top-color:var(--purple);animation:spin .7s linear infinite}
+.lk-error{padding:24px 8px 8px;text-align:center}
+.lk-error b{display:block;font-size:14px;font-weight:800;color:var(--warn)}
+.lk-error p{margin-top:5px;font-size:12px;font-weight:600;color:var(--soft);line-height:1.55}
+.lk-error-actions{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.lk-error-actions .lk-btn{margin-top:0}
+.res-top .st.pending{background:var(--gold-bg);color:var(--gold-ink);border-color:var(--gold-line)}
+.res-contact{margin-top:9px;font-size:11.5px;font-weight:700;color:var(--soft);line-height:1.5}
+.res-contact a{color:var(--b-accent-ink);font-weight:800;text-decoration:none}
+.confirm-err{margin-top:6px;font-size:11.5px;font-weight:800;color:var(--warn);line-height:1.5}
+.confirm-box .row button:disabled{opacity:.55;cursor:default}

@@ -1,17 +1,16 @@
 /* ═══════════════════════════════════════════════════════════════════════
-   몽크실용음악학원 · 1:1 무료체험 간편예약 (4차 프로토타입)
-   - 4차: 하이엔드 1페이지(공식 로고 · 5단 자동 순환 히어로 · 11과목 카드) ·
-          진짜 보라 톤 · 플랜 클릭 선택→목적 자동 연결 · PC 한 달 달력 · 색소폰/입시 전용 플랜
-   - 더미 시간표 + localStorage (다음 단계에서 몽크관리 Apps Script 실연동 예정)
+   몽크실용음악학원 · 1:1 무료체험 간편예약 (32차 · 실시간 API 실연동)
+   - 몽크관리 Apps Script(/exec) 공개 API와 실시간 연동
+     · GET ?api=slots&days=30 → 체험OPEN 슬롯(체험OFF/수업/휴강/당일 컷오프 반영)
+     · GET ?api=lookup → 이름·연락처로 웹 예약 조회
+     · POST ?api=book / ?api=cancel (text/plain JSON) → 체험관리_예약DB 저장·취소
+   - 더미 시간표·localStorage 예약 없음 — API 실패 시 오류 안내 + 다시 시도
    ═══════════════════════════════════════════════════════════════════════ */
 (function () {
   "use strict";
 
   var BASE_TITLE = "몽크실용음악학원 · 1:1 무료체험 간편예약";
-  var TIMES = ["12:00", "13:30", "14:00", "15:30", "16:00", "17:00", "18:30", "19:30", "20:30"];
   var DOW = ["일", "월", "화", "수", "목", "금", "토"];
-  var HOLIDAYS = { "2026-12-25": "크리스마스 휴무", "2027-01-01": "신정 휴무" };
-  var STORE_KEY = "monk_trial_v1";
   var LAST_STEP = 3; // 0..3 → 4단계 (성별·목적은 4페이지 한 장)
 
   /* ── 과목별 미니 SVG 심볼 (1페이지 디자인 카드 · 사진 없음) ─────── */
@@ -348,23 +347,12 @@
   /* KST(Asia/Seoul) 기준 날짜·시각 — 기기 시간대와 무관하게 한국 달력 기준 */
   function kstParts(ms) { return new Date((ms == null ? Date.now() : ms) + 9 * 3600 * 1000); }
   function kstTodayKey(ms) { var k = kstParts(ms); return k.getUTCFullYear() + "-" + pad(k.getUTCMonth() + 1) + "-" + pad(k.getUTCDate()); }
-  function kstSlotMs(key, time) {
-    var p = String(key).split("-"), hm = String(time).split(":");
-    return Date.UTC(+p[0], +p[1] - 1, +p[2], parseInt(hm[0], 10), parseInt(hm[1], 10), 0, 0) - 9 * 3600 * 1000;
-  }
   function today0() { var k = kstParts(); return new Date(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate()); }
   function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
   function keyOf(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
   function parseKey(k) { var p = String(k).split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
   function daysBetween(a, b) { return Math.round((b - a) / 86400000); }
   function dayDiff(k) { return daysBetween(today0(), parseKey(k)); }
-  function windowDates() { var t = today0(), arr = []; for (var i = 0; i <= 13; i++) arr.push(addDays(t, i)); return arr; }
-  function stripDates() {
-    return windowDates().filter(function (d) {
-      var k = keyOf(d);
-      return d.getDay() !== 0 && !HOLIDAYS[k];
-    });
-  }
   function fmtLong(k) { var d = parseKey(k); return (d.getMonth() + 1) + "월 " + d.getDate() + "일 (" + DOW[d.getDay()] + ")"; }
   function fmtDot(k, t) { var d = parseKey(k); return (d.getMonth() + 1) + "/" + d.getDate() + "(" + DOW[d.getDay()] + ")" + (t ? " " + t : ""); }
   function dayLabel(k) {
@@ -389,144 +377,189 @@
     fn();
   }
 
-  /* ── 저장소 (프로토타입용 더미 예약) ─────────────────────────── */
-  function loadStore() {
-    try {
-      var raw = localStorage.getItem(STORE_KEY);
-      if (raw) {
-        var p = JSON.parse(raw);
-        if (p && typeof p === "object") {
-          return { userBookings: Array.isArray(p.userBookings) ? p.userBookings : [], sampleCanceled: !!p.sampleCanceled };
-        }
-      }
-    } catch (e) {}
-    return { userBookings: [], sampleCanceled: false };
-  }
-  function saveStore() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) {}
-  }
-  var store = loadStore();
+  /* ═══════════════════════════════════════════════════════════════════
+     실시간 예약 API — 몽크관리 GAS(/exec) 실연동
+     · GET  ?api=slots&days=30     → { ok, rev, from, to, now, slots:{slug:{date:[{t,teacherId,teacherName,lead}]}} }
+       (체험OPEN만 노출 · 체험OFF/수업/휴강/기존 체험/당일 컷오프 반영. lead:240은 첫 수업 이전 4시간 컷오프 표시)
+     · GET  ?api=lookup&name&phone → { ok, count, bookings:[{key,date,time,subjectSlug,subjectLabel,teacherName,cancelled,registered}] }
+     · POST ?api=book   (Content-Type: text/plain, JSON 문자열) → 체험관리_예약DB 저장 + 체험등록 자동 실행
+     · POST ?api=cancel (Content-Type: text/plain, JSON 문자열) → 웹 예약 취소(미등록 예약만)
+     ═══════════════════════════════════════════════════════════════════ */
+  var API_BASE = "https://script.google.com/macros/s/AKfycbzSvcAJbaEMUuTPrZBY3LOa3CG9TmNL_yCKDEJhu2YJtlAZH4AoClnVfsz5kx6iW2jNMg/exec";
+  var SLOT_DAYS = 30;
+  var SLOT_FRESH_MS = 60000;
+  var API_TIMEOUT_MS = 15000;
+  var live = { slots: null, at: 0, loading: false, error: "", promise: null };
 
-  /* ── 더미 시간표 (과목·날짜별로 항상 같은 결과) ────────────────── */
-  function hashStr(s) {
-    var h = 2166136261;
-    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
-    return h >>> 0;
+  function apiFetch(url, opts) {
+    return new Promise(function (resolve, reject) {
+      var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+      var done = false;
+      var timer = setTimeout(function () {
+        if (done) return;
+        done = true;
+        if (ctrl) { try { ctrl.abort(); } catch (e) {} }
+        reject(new Error("timeout"));
+      }, API_TIMEOUT_MS);
+      var o = {};
+      if (opts) for (var k in opts) if (Object.prototype.hasOwnProperty.call(opts, k)) o[k] = opts[k];
+      if (ctrl) o.signal = ctrl.signal;
+      fetch(url, o).then(function (res) {
+        if (!res.ok) throw new Error("http " + res.status);
+        return res.text();
+      }).then(function (txt) {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        var data;
+        try { data = JSON.parse(txt); } catch (e) { reject(new Error("bad_json")); return; }
+        resolve(data);
+      }).catch(function (err) {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        reject(err || new Error("network"));
+      });
+    });
   }
-  function rng(seed) {
-    var x = seed || 1;
-    return function () { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; return x / 4294967296; };
+  /* POST는 CORS preflight를 피하려고 Content-Type: text/plain + JSON.stringify(...) (GAS doPost 규격) */
+  function apiPost(api, payload) {
+    var body = {};
+    if (payload) for (var k in payload) if (Object.prototype.hasOwnProperty.call(payload, k)) body[k] = payload[k];
+    body.api = api;
+    return apiFetch(API_BASE + "?api=" + encodeURIComponent(api) + "&_=" + Date.now(), {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(body),
+      cache: "no-store"
+    });
   }
-  function countTrue(arr) { var n = 0; for (var i = 0; i < arr.length; i++) if (arr[i]) n++; return n; }
-  var baseCache = {};
-  function baseAvail(subj, key) {
-    var ck = subj.slug + "@" + key;
-    if (baseCache[ck]) return baseCache[ck];
-    var d = parseKey(key);
-    var out = TIMES.map(function () { return false; });
-    if (d.getDay() !== 0 && !HOLIDAYS[key]) {
-      var r = rng(hashStr(subj.slug + "|" + key));
-      if (r() >= 0.16) {
-        var want = 2 + Math.floor(r() * 4); // 2~5칸
-        var pool = [];
-        for (var i = 0; i < TIMES.length; i++) {
-          if (!subj.admission || (TIMES[i] >= "13:30" && TIMES[i] <= "19:30")) pool.push(i);
-        }
-        var guard = 0;
-        while (countTrue(out) < want && guard++ < 50) {
-          out[pool[Math.floor(r() * pool.length)]] = true;
-        }
+  function apiErrorText(err) {
+    var msg = String((err && err.message) || err || "").trim();
+    if (/timeout/i.test(msg)) return "응답이 늦어 연결을 끊었어요. 잠시 후 다시 시도해 주세요.";
+    if (/Failed to fetch|NetworkError|network|http \d+|abort/i.test(msg)) return "연결이 원활하지 않았어요. 잠시 후 다시 시도해 주세요.";
+    if (/bad_json/i.test(msg)) return "응답을 읽지 못했어요. 잠시 후 다시 시도해 주세요.";
+    return msg || "잠시 후 다시 시도해 주세요.";
+  }
+
+  /* 실시간 시간표 불러오기 — 실패해도 더미로 대체하지 않고 오류 안내 + 다시 시도 버튼을 보여 준다 */
+  function loadSlots(force) {
+    if (live.loading && live.promise) return live.promise;
+    if (!force && live.slots && (Date.now() - live.at) < SLOT_FRESH_MS) return Promise.resolve(live.slots);
+    live.loading = true;
+    live.error = "";
+    live.promise = apiFetch(API_BASE + "?api=slots&days=" + SLOT_DAYS + "&_=" + Date.now(), { method: "GET", cache: "no-store" }).then(function (data) {
+      if (!data || data.ok !== true || !data.slots || typeof data.slots !== "object") throw new Error((data && data.error) || "bad_response");
+      live.slots = data;
+      live.at = Date.now();
+      live.loading = false;
+      live.promise = null;
+      live.error = "";
+      onSlotsChanged();
+      return data;
+    }).catch(function (err) {
+      live.loading = false;
+      live.promise = null;
+      live.error = apiErrorText(err);
+      refreshSlotViews();
+      return null;
+    });
+    refreshSlotViews();
+    return live.promise;
+  }
+  function isDirectEntry() { return !!(state.entry && state.entry.direct && state.date && state.time); }
+
+  function refreshSlotViews() {
+    if (state.view !== "book" || !state.subject) return;
+    var s = bySlug(state.subject);
+    if (isExamOnly(s)) { applyExamNotice(s); return; }
+    renderQuick();
+    renderDates();
+    renderSlots();
+    renderCta();
+    renderSheetContext();
+  }
+  function onSlotsChanged() {
+    if (state.view !== "book" || !state.subject) return;
+    var s = bySlug(state.subject);
+    if (isExamOnly(s)) { applyExamNotice(s); return; }
+    if (!isDirectEntry()) {
+      if (!state.date || !dayHasSlots(s, state.date)) {
+        var nd = nearestOpenDate(s);
+        if (nd) state.date = nd;
       }
+      if (state.time && openTimes(s, state.date).indexOf(state.time) < 0 && !isSheetOpen()) state.time = null;
     }
-    baseCache[ck] = out;
+    refreshSlotViews();
+  }
+
+  /* 실시간 슬롯 조회 — GET ?api=slots 응답의 slots[slug][YYYY-MM-DD] = [{t,teacherId,teacherName,lead}] */
+  function slotListFor(slug, key) {
+    if (!live.slots || !live.slots.slots) return [];
+    var byDate = live.slots.slots[slug];
+    if (!byDate) return [];
+    var arr = byDate[key];
+    return Array.isArray(arr) ? arr : [];
+  }
+  /* 같은 시각에 여러 강사가 열려 있으면 한 칸으로 묶는다(예약 시 서버가 규칙에 따라 강사 자동 선택, teacherId를 보내면 그 강사) */
+  function slotGroupsFor(slug, key) {
+    var arr = slotListFor(slug, key), map = {}, out = [];
+    for (var i = 0; i < arr.length; i++) {
+      var x = arr[i];
+      if (!x || !x.t) continue;
+      var g = map[x.t];
+      if (!g) { g = map[x.t] = { t: x.t, teachers: [] }; out.push(g); }
+      g.teachers.push(x);
+    }
+    out.sort(function (a, b) { return a.t.localeCompare(b.t); });
     return out;
-  }
-
-  function buildSampleBooking() {
-    var t = today0(), s = bySlug("guitar"), date = null, time = null;
-    outer: for (var i = 1; i < 14; i++) {
-      var k = keyOf(addDays(t, i));
-      var base = baseAvail(s, k);
-      for (var j = 0; j < TIMES.length; j++) {
-        if (base[j]) { date = k; time = TIMES[j]; break outer; }
-      }
-    }
-    if (!date) { date = keyOf(addDays(t, 2)); time = "15:30"; }
-    return {
-      id: "T-SAMPLE", sample: true, subject: "guitar", date: date, time: time,
-      name: "김하늘", phone: "010-1234-5678", phoneDigits: "01012345678",
-      birthYear: "1998", gender: "female", genderLabel: "여성",
-      purposeLabel: "취미로 즐겁게", canceled: false, created: 0
-    };
-  }
-  var sampleBooking = buildSampleBooking();
-  function allBookings() {
-    sampleBooking.canceled = !!store.sampleCanceled;
-    return [sampleBooking].concat(store.userBookings);
-  }
-  function isSlotBooked(slug, key, time) {
-    var list = allBookings();
-    for (var i = 0; i < list.length; i++) {
-      var b = list[i];
-      if (!b.canceled && b.subject === slug && b.date === key && b.time === time) return b;
-    }
-    return null;
-  }
-  function slotState(subj, key, time) {
-    var d = parseKey(key);
-    if (d.getDay() === 0 || HOLIDAYS[key]) return "closed";
-    if (subj.admission && (time < "13:30" || time > "19:30")) return "closed";
-    var base = baseAvail(subj, key);
-    var idx = TIMES.indexOf(time);
-    if (idx < 0 || !base[idx] || (typeof base[idx] === "object" && base[idx].open === false)) return "closed";
-    if (isSlotBooked(subj.slug, key, time)) return "booked";
-    if (key === kstTodayKey()) {
-      var nowMs = Date.now(), slotMs = kstSlotMs(key, time);
-      if (slotMs <= nowMs) return "closed";                       /* 오늘 이미 지난 시간(KST 현재 시각 이하) → 무조건 체험 마감 */
-      var leadMin = slotFirstBeforeLead(subj, key, time);          /* 공강·마지막 수업 뒤 타임은 0 → 시간 제한 없음 */
-      if (leadMin > 0 && slotMs <= nowMs + leadMin * 60 * 1000) return "phone"; /* 첫 수업 이전 타임이 4시간 전 안 → 당일 문의 */
-    }
-    return "open";
-  }
-  /* '첫 수업 이전 타임' 표시 읽기 — 실연동 API의 lead:240 · leadMinutes · isFirstBefore 호환.
-     기본 더미(baseAvail 불리언)에는 표시가 없어 0(제한 없음)을 돌려준다.
-     baseAvail 값이 { open, isFirstBefore, leadMinutes, lead } 객체이거나 과목의 slotMeta[key][time]에
-     표시가 있으면 첫 수업 이전 타임으로 보고, leadMinutes/lead가 없으면 isFirstBefore → 240분(4시간). */
-  function slotFirstBeforeLead(subj, key, time) {
-    var base = baseAvail(subj, key), idx = TIMES.indexOf(time);
-    var n = (idx >= 0) ? base[idx] : null;
-    var sm = subj && subj.slotMeta && subj.slotMeta[key];
-    var meta = (n && typeof n === "object") ? n : (sm && typeof sm === "object" ? sm[time] : null);
-    if (!meta || typeof meta !== "object") return 0;
-    var lead = (meta.leadMinutes != null) ? meta.leadMinutes : (meta.lead != null ? meta.lead : null);
-    if (lead != null) return Math.max(0, Number(lead) || 0);
-    return meta.isFirstBefore ? 240 : 0;
   }
   function openTimes(subj, key) {
-    var out = [];
-    for (var i = 0; i < TIMES.length; i++) { if (slotState(subj, key, TIMES[i]) === "open") out.push(TIMES[i]); }
+    return slotGroupsFor(subj.slug, key).map(function (g) { return g.t; });
+  }
+  function dayHasSlots(subj, key) { return openTimes(subj, key).length > 0; }
+  /* 실시간 API 기간(오늘~+30일) — 서버가 준 from/to를 쓴다 */
+  function dateRange() {
+    var fromK, toK;
+    if (live.slots && live.slots.from && live.slots.to) { fromK = live.slots.from; toK = live.slots.to; }
+    else { var t = today0(); fromK = keyOf(t); toK = keyOf(addDays(t, SLOT_DAYS)); }
+    var a = parseKey(fromK), b = parseKey(toK), out = [];
+    for (var d = a; d <= b; d = addDays(d, 1)) out.push(d);
     return out;
   }
-  function phoneTimes(subj, key) {
-    var out = [];
-    if (key !== kstTodayKey()) return out;
-    for (var i = 0; i < TIMES.length; i++) { if (slotState(subj, key, TIMES[i]) === "phone") out.push(TIMES[i]); }
-    return out;
-  }
-  function dayHasSlots(subj, key) { return openTimes(subj, key).length > 0 || phoneTimes(subj, key).length > 0; }
   function nearestOpenDate(subj) {
-    var arr = stripDates();
+    if (!live.slots) return null;
+    var arr = dateRange();
     for (var i = 0; i < arr.length; i++) { var k = keyOf(arr[i]); if (openTimes(subj, k).length > 0) return k; }
     return null;
   }
   function fastestSlot(subj) {
-    var arr = stripDates();
+    if (!live.slots) return null;
+    var arr = dateRange();
     for (var i = 0; i < arr.length; i++) {
       var k = keyOf(arr[i]); var ot = openTimes(subj, k);
       if (ot.length) return { date: k, time: ot[0] };
     }
     return null;
   }
+  function teacherNameFor(dateKey, time, teacherId) {
+    var arr = slotListFor(state.subject, dateKey);
+    for (var i = 0; i < arr.length; i++) {
+      var x = arr[i];
+      if (!x || x.t !== time) continue;
+      if (!teacherId || x.teacherId === teacherId || x.teacherName === teacherId) return x.teacherName || "";
+    }
+    return "";
+  }
+  /* 관리자 체험등록 링크의 teacherId(또는 teacher 이름) → 실시간 슬롯의 teacherId */
+  function resolveTeacherId(slug, dateKey, time, raw) {
+    if (!raw) return "";
+    var arr = slotListFor(slug, dateKey);
+    for (var i = 0; i < arr.length; i++) if (arr[i] && arr[i].t === time && arr[i].teacherId === raw) return raw;
+    for (var j = 0; j < arr.length; j++) if (arr[j] && arr[j].t === time && arr[j].teacherName === raw) return arr[j].teacherId;
+    return raw;
+  }
+
 
   /* ── 상태 ─────────────────────────────────────────────────────── */
   function blankForm() { return { name: "", phone: "", birth: "", gender: "", purposeKey: "", custom: "", isParent: false }; }
@@ -1007,7 +1040,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     var time = normTimeValue(q.get("time"));
     if (!validDateKey(dateRaw) || !time) return null;
     var from = String(q.get("from") || "").trim().toLowerCase();
-    var teacherId = String(q.get("teacherId") || "").trim();
+    var teacherId = String(q.get("teacherId") || q.get("teacher") || "").trim();
     return { subject: slug, date: dateRaw, time: time, teacherId: teacherId || null, from: from || "link", direct: true };
   }
   function applyBookingPreset(preset) {
@@ -1018,6 +1051,19 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     state.entry = { from: preset.from || "link", teacherId: preset.teacherId || null, direct: true };
     var d = parseKey(preset.date);
     calView = { y: d.getFullYear(), m: d.getMonth() };
+  }
+  /* 관리자 체험등록 링크의 미리 선택 상태 해제(다른 시간·날짜를 고르거나 그 시간이 마감됐을 때) */
+  function dropPresetEntry() {
+    state.entry = null;
+    state.teacherId = null;
+    try {
+      if (history.state && history.state.preset) {
+        var hs = {};
+        for (var k in history.state) if (Object.prototype.hasOwnProperty.call(history.state, k)) hs[k] = history.state[k];
+        delete hs.preset;
+        history.replaceState(hs, "", "?subject=" + state.subject);
+      }
+    } catch (e) {}
   }
   function resetForNewSubject() {
     var s = bySlug(state.subject);
@@ -1041,6 +1087,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
         history.replaceState({ view: "book", subject: slug, depth: (history.state && history.state.depth) || 0 }, "", "?subject=" + slug);
       } catch (e) {}
       renderSubject();
+      loadSlots(false);
       window.scrollTo(0, 0); /* 과목을 바꾸면 페이지 맨 위(배너)부터 — 상단 바 밑에 배너가 가리지 않도록 */
       return;
     }
@@ -1068,6 +1115,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     document.title = bySlug(slug).name + (isExamOnly(bySlug(slug)) ? " 예약 · 몽크실용음악학원" : " 무료체험 예약 · 몽크실용음악학원");
     applyStepUI(false);
     renderSubject();
+    loadSlots(false);
     window.scrollTo(0, 0);
 
     if (preset && opts.openSheet) {
@@ -1149,12 +1197,31 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     void banner.offsetWidth;
     banner.style.animation = "";
 
+    applyExamNotice(s);
     renderChips();
     renderQuick();
     renderDates();
     renderSlots();
     renderCta();
     renderSheetContext();
+  }
+
+  /* ── 색소폰·입시상담: 강사 시간표가 없어 온라인 시간 선택 대신 전화·카카오톡 문의 안내 ── */
+  function applyExamNotice(s) {
+    var exam = isExamOnly(s);
+    var notice = $("#examNotice"), quick = $("#quickBtn"), grid = $(".book-grid");
+    if (notice) notice.hidden = !exam;
+    if (quick) quick.hidden = exam;
+    if (grid) grid.hidden = exam;
+    if (!exam) return;
+    var t = $("#examNoticeTitle"), d = $("#examNoticeDesc");
+    if (s.slug === "admission") {
+      if (t) t.textContent = "입시 상담은 전화·카카오톡으로 예약해 주세요";
+      if (d) d.textContent = "원장님이 직접 레벨테스트와 상담을 진행해요. 원장님 일정을 확인한 뒤 전화 또는 카카오톡으로 안내드립니다.";
+    } else {
+      if (t) t.textContent = "색소폰 입시반 레벨테스트·상담은 전화·카카오톡으로 예약해 주세요";
+      if (d) d.textContent = "색소폰은 입시반 전용으로 운영해요. 강사님과 1:1 레벨테스트 및 입시 상담 30분을 전화 또는 카카오톡으로 예약해 주세요.";
+    }
   }
 
   /* 몽크 커리큘럼 — 과목별 블로그 클래스 소개에서 정리한 6단계 */
@@ -1309,17 +1376,31 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
 
   function renderQuick() {
     var s = bySlug(state.subject);
-    var qLabel = isExamOnly(s) ? "가장 빠른 레벨테스트·상담" : "가장 빠른 체험";
-    var f = fastestSlot(s);
     var btn = $("#quickBtn");
+    if (isExamOnly(s)) {
+      btn.hidden = true; btn.disabled = true;
+      btn.removeAttribute("data-date"); btn.removeAttribute("data-time");
+      return;
+    }
+    btn.hidden = false;
+    var qLabel = "가장 빠른 체험";
     /* 번개(⚡) 대신 깔끔한 라인 시계 아이콘 */
     var clock = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.4V12l3.2 2"/></svg>';
+    if (!live.slots) {
+      btn.disabled = true;
+      btn.removeAttribute("data-date");
+      btn.removeAttribute("data-time");
+      btn.innerHTML = '<span class="quick-ico" aria-hidden="true">' + clock + '</span>' +
+        '<span class="quick-txt"><b>' + esc(qLabel) + '</b><em>' + (live.error ? "시간표를 불러오지 못했어요" : "시간표 불러오는 중…") + '</em></span>';
+      return;
+    }
+    var f = fastestSlot(s);
     if (!f) {
       btn.disabled = true;
       btn.removeAttribute("data-date");
       btn.removeAttribute("data-time");
       btn.innerHTML = '<span class="quick-ico" aria-hidden="true">' + clock + '</span>' +
-        '<span class="quick-txt"><b>' + esc(qLabel) + '</b><em>2주 안에 열린 시간이 없어요</em></span>';
+        '<span class="quick-txt"><b>' + esc(qLabel) + '</b><em>한 달 안에 열린 시간이 없어요</em></span>';
       return;
     }
     btn.disabled = false;
@@ -1333,10 +1414,32 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
       '<span class="quick-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span>';
   }
 
-  /* 날짜: 모바일·PC 모두 한 달 달력 뷰 */
+  function calSkeletonHTML() {
+    var cells = "", dows = "", i;
+    for (i = 0; i < 35; i++) cells += '<span class="skel cal-skel-cell"></span>';
+    for (i = 0; i < 7; i++) dows += '<span class="skel cal-skel-d"></span>';
+    return '<div class="cal-skel" role="status" aria-live="polite">' +
+      '<div class="skel cal-skel-head"></div>' +
+      '<div class="cal-skel-dow">' + dows + '</div>' +
+      '<div class="cal-skel-grid">' + cells + '</div>' +
+      '<p class="api-loading">예약 시간표를 불러오는 중이에요…</p>' +
+    '</div>';
+  }
+  function calErrorHTML() {
+    return '<div class="api-err" role="alert">' +
+      '<b>시간표를 불러오지 못했어요</b>' +
+      '<p>' + esc(live.error || "잠시 후 다시 시도해 주세요.") + '</p>' +
+      '<button type="button" class="retry-btn" data-retry-slots>다시 시도</button>' +
+      '<p class="api-err-tel">급하시면 <a href="tel:0312642233">031-264-2233</a></p>' +
+    '</div>';
+  }
   function renderDates() {
     var s = bySlug(state.subject);
-    renderCalendar(s, stripDates());
+    var box = $("#dateCal");
+    if (!box) return;
+    if (isExamOnly(s)) { box.innerHTML = ""; return; }
+    if (!live.slots) { box.innerHTML = live.error ? calErrorHTML() : calSkeletonHTML(); return; }
+    renderCalendar(s, dateRange());
   }
 
   function renderCalendar(s, dates) {
@@ -1346,6 +1449,8 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     var minD = dates[0], maxD = dates[dates.length - 1];
     if (!calView) {
       var base = state.date ? parseKey(state.date) : minD;
+      if (base < minD) base = minD;
+      if (base > maxD) base = maxD;
       calView = { y: base.getFullYear(), m: base.getMonth() };
     }
     var y = calView.y, m = calView.m;
@@ -1353,23 +1458,26 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     var startDow = new Date(y, m, 1).getDay();
     var canPrev = new Date(y, m - 1, 1) >= new Date(minD.getFullYear(), minD.getMonth(), 1);
     var canNext = new Date(y, m + 1, 1) <= new Date(maxD.getFullYear(), maxD.getMonth(), 1);
-    var openSet = {}, hasSet = {};
-    dates.forEach(function (d) { var k = keyOf(d); if (openTimes(s, k).length) { openSet[k] = 1; hasSet[k] = 1; } else if (dayHasSlots(s, k)) hasSet[k] = 1; });
-    /* 관리자 체험등록 링크로 미리 선택된 날짜는 더미 시간표와 무관하게 선택 가능한 날로 표시 */
+    var openSet = {};
+    dates.forEach(function (d) { var k = keyOf(d); if (openTimes(s, k).length) openSet[k] = 1; });
+    /* 관리자 체험등록 링크로 미리 선택된 날짜는 실시간 목록과 무관하게 선택 가능한 날로 표시 */
     if (state.entry && state.entry.direct && state.date) {
       var ed = parseKey(state.date);
-      if (ed.getFullYear() === y && ed.getMonth() === m) { openSet[state.date] = 1; hasSet[state.date] = 1; }
+      if (ed.getFullYear() === y && ed.getMonth() === m) openSet[state.date] = 1;
     }
     var todayK = kstTodayKey();
+    var minK = keyOf(minD), maxK = keyOf(maxD);
     var cells = "";
     for (var i = 0; i < startDow; i++) cells += '<span class="cal-pad" aria-hidden="true"></span>';
     for (var day = 1; day <= daysInMonth; day++) {
       var k2 = keyOf(new Date(y, m, day));
-      var open = !!openSet[k2], has = !!hasSet[k2], sel = state.date === k2, isToday = k2 === todayK;
-      cells += '<button class="cal-day' + (open ? " open" : has ? " phone" : "") + (sel ? " sel" : "") + (isToday ? " today" : "") + '" type="button" data-date="' + k2 + '"' +
-        (has ? "" : " disabled") + ' aria-pressed="' + sel + '"' + (isToday ? ' aria-current="date"' : '') + ' aria-label="' + esc(fmtLong(k2) + (isToday ? " 오늘" : "") + (open ? " 예약가능" : has ? " 당일 문의" : " 예약불가")) + '">' +
+      var open = !!openSet[k2], sel = state.date === k2, isToday = k2 === todayK;
+      var inRange = k2 >= minK && k2 <= maxK;
+      cells += '<button class="cal-day' + (open ? " open" : "") + (sel ? " sel" : "") + (isToday ? " today" : "") + '" type="button" data-date="' + k2 + '"' +
+        (open ? "" : " disabled") + ' aria-pressed="' + sel + '"' + (isToday ? ' aria-current="date"' : '') + ' aria-label="' + esc(fmtLong(k2) + (isToday ? " 오늘" : "") + (open ? " 예약가능" : inRange ? " 예약불가" : " 예약기간 밖")) + '">' +
         '<span class="cd">' + day + '</span>' + (isToday ? '<span class="ctoday" aria-hidden="true">오늘</span>' : (open ? '<span class="cdot" aria-hidden="true"></span>' : '')) + '</button>';
     }
+    var stale = live.error ? '<div class="cal-stale">최신 시간표를 다시 불러오지 못했어요 · <button type="button" class="retry-link" data-retry-slots>다시 시도</button></div>' : '';
     box.innerHTML =
       '<div class="cal-head">' +
         '<button class="cal-nav" type="button" data-cal="-1" aria-label="이전 달"' + (canPrev ? "" : " disabled") + '>‹</button>' +
@@ -1377,7 +1485,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
         '<button class="cal-nav" type="button" data-cal="1" aria-label="다음 달"' + (canNext ? "" : " disabled") + '>›</button>' +
       '</div>' +
       '<div class="cal-dow" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>' +
-      '<div class="cal-grid">' + cells + '</div>';
+      '<div class="cal-grid">' + cells + '</div>' + stale;
   }
 
   function renderSlots() {
@@ -1385,42 +1493,74 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     var title = $("#slotTitle"), sub = $("#slotSub"), count = $("#slotCount"), box = $("#slots"), note = $("#slotNote");
     sub.textContent = s.name + " · " + s.slotSub;
 
+    if (isExamOnly(s)) {
+      title.textContent = "전화·카카오톡으로 예약해 주세요";
+      count.textContent = "";
+      count.className = "slot-count zero";
+      box.innerHTML = "";
+      note.innerHTML = "";
+      return;
+    }
+
+    var footNote = esc(s.desc) + '<br>궁금한 점은 오른쪽 아래 ‘문의’ 버튼을 눌러주세요';
+
+    if (!live.slots) {
+      if (live.error) {
+        title.textContent = "시간표를 불러오지 못했어요";
+        count.textContent = "오류";
+        count.className = "slot-count zero";
+        box.innerHTML = '<div class="empty-slots">예약 시간표를 불러오지 못했어요.<br>왼쪽 달력의 <b>다시 시도</b>를 눌러 주세요.</div>';
+        note.innerHTML = '전화 문의 <a href="tel:0312642233">031-264-2233</a>';
+      } else {
+        title.textContent = "예약 시간표를 불러오는 중…";
+        count.textContent = "불러오는 중";
+        count.className = "slot-count zero";
+        var sk = "";
+        for (var si = 0; si < 6; si++) sk += '<span class="skel slot-skel" aria-hidden="true"></span>';
+        box.innerHTML = sk;
+        note.innerHTML = footNote;
+      }
+      return;
+    }
+
     if (!state.date) {
       title.textContent = "예약 가능한 날짜가 없어요";
       count.textContent = "예약가능 없음";
       count.className = "slot-count zero";
-      box.innerHTML = '<div class="empty-slots">2주 안에 열린 시간이 없어요.<br>학원으로 전화 주시면 다음 주 일정을 안내드려요.</div>';
+      box.innerHTML = '<div class="empty-slots">한 달 안에 열린 시간이 없어요.<br>학원으로 전화 주시면 다음 주 일정을 안내드려요.</div>';
       note.innerHTML = '전화 문의 <a href="tel:0312642233">031-264-2233</a>';
       return;
     }
 
     title.textContent = fmtLong(state.date) + (dayDiff(state.date) === 0 ? " · 오늘" : dayDiff(state.date) === 1 ? " · 내일" : "");
     var entryTime = (state.entry && state.entry.direct && state.time) ? state.time : null;
-    var open = openTimes(s, state.date), phone = phoneTimes(s, state.date);
-    if (entryTime && open.indexOf(entryTime) < 0) open = open.concat([entryTime]).sort();
-    var slotTimes = TIMES.slice();
-    if (entryTime && slotTimes.indexOf(entryTime) < 0) slotTimes.push(entryTime);
-    slotTimes.sort();
-    count.textContent = open.length ? "예약가능 " + open.length + "칸" : (phone.length ? "당일 문의" : "마감");
-    count.className = "slot-count" + (open.length ? "" : " zero");
+    var groups = slotGroupsFor(s.slug, state.date).slice();
+    var presetMissing = false;
+    if (entryTime && !groups.some(function (g) { return g.t === entryTime; })) {
+      groups.push({ t: entryTime, teachers: [], preset: true });
+      groups.sort(function (a, b) { return a.t.localeCompare(b.t); });
+      presetMissing = true;
+    }
+    count.textContent = groups.length ? "예약가능 " + groups.length + "칸" : "마감";
+    count.className = "slot-count" + (groups.length ? "" : " zero");
 
-    box.innerHTML = slotTimes.map(function (t) {
-      var st = (t === entryTime) ? "open" : slotState(s, state.date, t);
-      if (st === "booked") {
-        return '<div class="slot booked" aria-label="' + t + ' 신청됨"><span class="t">' + t + '</span><span class="s">신청됨</span></div>';
-      }
-      if (st === "closed") {
-        return '<div class="slot closed" aria-label="' + t + ' 마감"><span class="t">' + t + '</span><span class="s">마감</span></div>';
-      }
-      if (st === "phone") {
-        return '<button class="slot phone" type="button" data-time="' + t + '" aria-label="' + t + ' 당일 문의"><span class="t">' + t + '</span><span class="s">당일 문의</span></button>';
-      }
-      var sel = state.time === t;
-      return '<button class="slot open' + (sel ? " sel" : "") + '" type="button" data-time="' + t + '" aria-pressed="' + sel + '" aria-label="' + t + ' 예약가능, 이 시간으로 신청하기">' +
-        '<span class="t">' + t + '</span><span class="s">' + (sel ? "선택됨" : "예약가능") + '</span></button>';
-    }).join("");
+    box.innerHTML = groups.length ? groups.map(function (g) {
+      var sel = state.time === g.t;
+      var names = (g.teachers || []).map(function (x) { return x.teacherName; }).filter(Boolean);
+      var nameTxt = names.join("·");
+      var subTxt = sel ? (nameTxt || "선택됨") : (nameTxt || "예약가능");
+      var aria = g.t + " 예약가능" + (nameTxt ? ", " + names.join(", ") : "") + ", 이 시간으로 신청하기";
+      return '<button class="slot open' + (sel ? " sel" : "") + '" type="button" data-time="' + g.t + '" aria-pressed="' + sel + '" aria-label="' + esc(aria) + '">' +
+        '<span class="t">' + g.t + '</span><span class="s">' + esc(subTxt) + '</span></button>';
+    }).join("") : '<div class="empty-slots">' + (dayDiff(state.date) === 0 ? "오늘은 남은 예약 가능한 시간이 없어요." : "이 날은 예약 가능한 시간이 없어요.") + '<br>다른 날짜를 선택하거나 학원으로 전화 주세요.</div>';
 
-    note.innerHTML = esc(s.desc) + '<br>궁금한 점은 오른쪽 아래 ‘문의’ 버튼을 눌러주세요';
+    if (presetMissing) {
+      note.innerHTML = '<span class="slot-warn">관리자 링크로 선택한 시간이 지금 예약 가능한 목록에 없어요. 시간이 바뀌었으면 다른 시간을 선택해 주세요.</span><br>' + footNote;
+    } else if (live.error) {
+      note.innerHTML = '<span class="slot-warn">최신 시간표를 다시 불러오지 못했어요.</span> <button type="button" class="retry-link" data-retry-slots>다시 시도</button><br>' + footNote;
+    } else {
+      note.innerHTML = footNote;
+    }
   }
 
   function renderCta() {
@@ -1455,6 +1595,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     state.submitting = false;
     state.step = typeof startStep === "number" ? Math.max(0, Math.min(LAST_STEP, startStep)) : 0;
     hideSuccess();
+    hideSubmitError();
     $("#submitBtn").classList.remove("loading");
 
     $("#sheet").classList.add("on");
@@ -1523,7 +1664,10 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     if (meta) {
       var parts = [];
       if (state.entry.from === "admin") parts.push("관리자 체험등록");
-      if (state.teacherId) parts.push("강사 " + state.teacherId);
+      if (state.teacherId) {
+        var tn = teacherNameFor(state.date, state.time, state.teacherId);
+        parts.push("강사 " + (tn || state.teacherId));
+      }
       parts.push(s.slotSub);
       meta.textContent = parts.join(" · ");
     }
@@ -1565,6 +1709,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
 
   function goStep(n) {
     if (state.doneBooking) return;
+    hideSubmitError();
     state.step = Math.max(0, Math.min(LAST_STEP, n));
     applyStepUI(true);
     setTimeout(function () { focusStep(state.step); }, 340);
@@ -1661,10 +1806,41 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
   }
 
   /* ── 신청 완료 ────────────────────────────────────────────────── */
-  function nextBookingId(dateKey) {
-    var d = parseKey(dateKey);
-    var n = 101 + store.userBookings.length;
-    return "T-" + pad(d.getMonth() + 1) + pad(d.getDate()) + "-" + String(n).padStart(3, "0");
+  /* ── 신청 완료 (POST ?api=book) ───────────────────────────────── */
+  function showSubmitError(msg) {
+    var el = $("#submitError");
+    if (!el) { toast(msg); return; }
+    el.textContent = msg;
+    el.hidden = false;
+  }
+  function hideSubmitError() {
+    var el = $("#submitError");
+    if (el) { el.hidden = true; el.textContent = ""; }
+  }
+  /* POST ?api=book 본문 — Code.gs trialWebBook_ 스펙 그대로
+     { slug, date, time, name, phone, birth, gender('male'|'female'), purpose, isParent, memo, consent:true, hp:""(허니팟) }
+     · 31차 학부모 칩: GAS book 스펙의 연락처는 phone 하나뿐 — 학부모 ON이면 name=아이 이름,
+       phone=학부모 연락처, birth=아이 출생연도, gender=아이 성별을 싣고 isParent:true로 표시한다.
+     · 관리자 체험등록 링크의 teacherId(또는 teacher 이름)가 있으면 teacherId로 고정한다. */
+  function buildBookPayload() {
+    var s = bySlug(state.subject);
+    var payload = {
+      api: "book",
+      slug: s.slug,
+      date: state.date,
+      time: state.time,
+      name: state.form.name.trim(),
+      phone: phoneDigits(),
+      birth: state.form.birth,
+      gender: state.form.gender,
+      purpose: purposeLabel(),
+      isParent: !!state.form.isParent,
+      memo: "",
+      consent: true,
+      hp: ""
+    };
+    if (state.teacherId) payload.teacherId = resolveTeacherId(s.slug, state.date, state.time, state.teacherId);
+    return payload;
   }
   function submitBooking() {
     if (state.submitting || state.doneBooking) return;
@@ -1674,26 +1850,56 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     if (state.step !== 3) goStep(3);
     if (!validGender()) { scrollStepTo("#secGender"); return; }
     if (!validPurpose()) { scrollStepTo(state.form.purposeKey === "custom" ? "#purposeCustom" : "#secPurpose"); return; }
+    var s = bySlug(state.subject);
+    if (isExamOnly(s)) { showSubmitError("온라인 예약을 받지 않는 과목이에요. 학원으로 연락해 주세요(031-264-2233)."); return; }
+    if (!state.date || !state.time) { showSubmitError("날짜와 시간을 먼저 선택해 주세요."); return; }
+    hideSubmitError();
     state.submitting = true;
     var btn = $("#submitBtn");
     btn.classList.add("loading");
     btn.disabled = true;
-    setTimeout(completeBooking, 850);
+    apiPost("book", buildBookPayload()).then(function (data) {
+      if (!data || data.ok !== true) throw new Error((data && data.error) || "예약을 저장하지 못했어요.");
+      state.submitting = false;
+      btn.classList.remove("loading");
+      btn.disabled = false;
+      completeBooking(data);
+      loadSlots(true);
+    }).catch(function (err) {
+      state.submitting = false;
+      btn.classList.remove("loading");
+      btn.disabled = false;
+      var msg = apiErrorText(err);
+      showSubmitError(msg);
+      loadSlots(true);
+      if (/마감|지난 시간/.test(msg)) {
+        state.time = null;
+        if (state.entry && state.entry.direct) dropPresetEntry();
+        renderDates();
+        renderSlots();
+        renderCta();
+        renderSheetContext();
+      }
+    });
   }
-  function completeBooking() {
-    var s = bySlug(state.subject);
+  function completeBooking(res) {
+    var s = bySlug(res.subjectSlug || state.subject) || bySlug(state.subject);
     var booking = {
-      id: nextBookingId(state.date),
-      subject: state.subject, date: state.date, time: state.time,
-      teacherId: state.teacherId || "",
-      name: state.form.name.trim(), phone: state.form.phone, phoneDigits: phoneDigits(),
+      key: String(res.key || ""),
+      id: String(res.id || res.bookingId || res.key || ""),
+      subject: res.subjectSlug || state.subject,
+      subjectLabel: res.subjectLabel || s.name,
+      date: res.date || state.date,
+      time: res.time || state.time,
+      teacherId: String(res.teacherId || state.teacherId || ""),
+      teacherName: String(res.teacherName || ""),
+      name: res.name || state.form.name.trim(),
+      phone: formatPhone(phoneDigits()),
+      phoneDigits: phoneDigits(),
       birthYear: state.form.birth, gender: state.form.gender, genderLabel: genderLabel(),
       purposeLabel: purposeLabel(), isParent: !!state.form.isParent,
-      canceled: false, created: Date.now()
+      registered: !!res.registered, cancelled: false, created: Date.now()
     };
-    store.userBookings.push(booking);
-    saveStore();
-
     state.submitting = false;
     state.doneBooking = booking;
     $("#submitBtn").classList.remove("loading");
@@ -1744,13 +1950,17 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     return String(d.getFullYear()) + pad(d.getMonth() + 1) + pad(d.getDate()) + "T" +
       pad(d.getHours()) + pad(d.getMinutes()) + "00";
   }
+  function passCode(b) {
+    var raw = String(b.key || b.id || "").replace(/^WEB:/, "").replace(/-/g, "");
+    return raw ? raw.slice(0, 8).toUpperCase() : "MONK";
+  }
   function googleCalUrl(b) {
     var s = bySlug(b.subject);
     if (!s) return "#";
     return "https://calendar.google.com/calendar/render?action=TEMPLATE" +
       "&text=" + encodeURIComponent("몽크 " + calLabel(s) + " · " + s.name) +
       "&dates=" + encodeURIComponent(gcalStamp(b.date, b.time, 0) + "/" + gcalStamp(b.date, b.time, 30)) +
-      "&details=" + encodeURIComponent("문의 " + MONK_TEL + " · 예약번호 " + b.id) +
+      "&details=" + encodeURIComponent("문의 " + MONK_TEL + " · 예약번호 " + passCode(b)) +
       "&location=" + encodeURIComponent(MONK_ADDR) +
       "&ctz=" + encodeURIComponent("Asia/Seoul");
   }
@@ -1763,12 +1973,13 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     var naver = "https://map.naver.com/p/search/" + q;
     var kakao = "https://map.kakao.com/link/search/" + q;
     var rows = passRow("신청자", esc(b.name) + " · " + esc(b.phone));
-    if (b.birthYear) rows += passRow("출생연도·성별", esc(b.birthYear) + "년생 · " + esc(b.genderLabel || ""));
+    if (b.birthYear) rows += passRow(b.isParent ? "아이 출생연도·성별" : "출생연도·성별", esc(b.birthYear) + "년생 · " + esc(b.genderLabel || ""));
+    if (b.teacherName) rows += passRow("담당 강사", esc(b.teacherName));
     rows += passRow("확정 안내", "카카오톡 알림톡");
     rows += passRow("목적", esc(b.purposeLabel));
     $("#successPass").innerHTML =
       '<div class="pass">' +
-        '<div class="pass-top"><span class="l">' + (s.admission ? "MONK ADMISSION PASS" : s.slug === "saxophone" ? "MONK LEVEL TEST PASS" : "MONK TRIAL PASS") + '</span><span class="no">' + esc(b.id) + '</span></div>' +
+        '<div class="pass-top"><span class="l">' + (s.admission ? "MONK ADMISSION PASS" : s.slug === "saxophone" ? "MONK LEVEL TEST PASS" : "MONK TRIAL PASS") + '</span><span class="no">' + esc(passCode(b)) + '</span></div>' +
         '<div class="pass-when"><b>' + esc((d.getMonth() + 1) + "월 " + d.getDate() + "일 (" + DOW[d.getDay()] + ") " + b.time) + '</b>' +
           '<span>' + esc(s.name) + (s.admission ? " · 입시상담" : s.slug === "saxophone" ? " · 레벨테스트·상담" : " · 30분") + '</span></div>' +
         '<div class="pass-rows">' + rows + '</div>' +
@@ -1815,6 +2026,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
   function resetForm() {
     state.form = blankForm();
     state.submitting = false;
+    hideSubmitError();
     var fields = ["#inName", "#inPhone", "#inBirth", "#inCustom"];
     fields.forEach(function (sel) {
       var el = $(sel);
@@ -1831,11 +2043,44 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     syncStepButtons();
   }
 
-  /* ── 예약조회 ─────────────────────────────────────────────────── */
-  var lookupState = { name: "", phone: "", results: null, confirmId: null };
+  /* ── 예약조회 (실시간 API ?api=lookup · ?api=cancel) ─────────── */
+  var lookupState = { name: "", phone: "", results: null, loading: false, error: "", confirmId: null, cancelBusy: false, cancelError: "" };
+  var LABEL_SLUG = {
+    "보컬(남)": "vocal", "보컬": "vocal", "보컬(여)": "vocal-f",
+    "재즈피아노": "jazz-piano", "피아노": "jazz-piano",
+    "작곡": "compose", "미디": "midi", "싱어송라이터": "singer-songwriter",
+    "기타": "guitar", "베이스": "bass", "드럼": "drum"
+  };
+  function normBooking(b) {
+    var slug = resolveSlug(b.subjectSlug) || resolveSlug(b.subject) || LABEL_SLUG[String(b.subjectLabel || b.subject || "").trim()] || "";
+    return {
+      key: String(b.key || ""),
+      date: String(b.date || ""),
+      time: String(b.time || ""),
+      subject: slug,
+      subjectLabel: String(b.subjectLabel || b.subject || ""),
+      teacherName: String(b.teacherName || ""),
+      cancelled: !!b.cancelled,
+      registered: !!b.registered
+    };
+  }
+  function subjectOfBooking(b) {
+    if (b.subject && SUBJ_BY_SLUG[b.subject]) return SUBJ_BY_SLUG[b.subject];
+    return { slug: b.subject || "", name: b.subjectLabel || "체험", slotSub: "30분 1:1 무료체험" };
+  }
 
   function renderLookupBody() {
     var body = $("#lookupBody");
+    if (lookupState.loading) {
+      body.innerHTML = '<div class="lk-loading" role="status" aria-live="polite"><span class="lk-spinner" aria-hidden="true"></span><b>예약을 조회하는 중이에요…</b></div>';
+      return;
+    }
+    if (lookupState.error) {
+      body.innerHTML = '<div class="lk-error" role="alert"><b>예약을 조회하지 못했어요</b><p>' + esc(lookupState.error) + '</p>' +
+        '<div class="lk-error-actions"><button class="lk-btn" type="button" data-lk="retry">다시 시도</button>' +
+        '<button class="btn-secondary" type="button" data-lk="again">다시 입력하기</button></div></div>';
+      return;
+    }
     if (lookupState.results === null) {
       body.innerHTML =
         '<form class="lk-form" id="lookupForm" novalidate>' +
@@ -1846,12 +2091,10 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
             '<input class="big-input" id="lkPhone" type="tel" inputmode="numeric" placeholder="010-0000-0000" maxlength="13" value="' + esc(lookupState.phone) + '">' +
             '<span class="field-err" id="lkErrPhone">연락처를 정확히 입력해 주세요.</span></label>' +
           '<button class="lk-btn" type="submit">예약 조회</button>' +
-        '</form>' +
-        '<div class="lk-sample"><div><b>샘플 예약</b>김하늘 · 010-1234-5678</div>' +
-        '<button type="button" id="lkSampleBtn">샘플로 조회</button></div>';
+        '</form>';
       bindLookupForm();
     } else if (lookupState.results.length === 0) {
-      body.innerHTML = '<div class="lk-empty"><b>해당 정보로 접수된 예약이 없어요</b>성함과 연락처를 다시 확인해 주세요.<br>샘플 예약: 김하늘 · 010-1234-5678</div>' +
+      body.innerHTML = '<div class="lk-empty"><b>해당 정보로 접수된 예약이 없어요</b>성함과 연락처를 다시 확인해 주세요.</div>' +
         '<button class="btn-secondary lk-again" type="button" data-lk="again">다시 입력하기</button>';
     } else {
       body.innerHTML = '<div class="lk-results">' + lookupState.results.map(renderRes).join("") + '</div>' +
@@ -1860,23 +2103,35 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
   }
 
   function renderRes(b) {
-    var s = bySlug(b.subject);
+    var s = subjectOfBooking(b);
     var d = parseKey(b.date);
-    var confirming = lookupState.confirmId === b.id;
-    return '<div class="res' + (b.canceled ? " canceled" : "") + '">' +
-      '<div class="res-top"><span class="sub">' + esc(s.name) + '</span>' +
-        '<span class="st' + (b.canceled ? " off" : "") + '">' + (b.canceled ? "취소됨" : "예약 확정") + '</span></div>' +
+    var key = b.key || "";
+    var confirming = lookupState.confirmId === key;
+    var phoneFmt = formatPhone(String(lookupState.phone || "").replace(/\D/g, ""));
+    var nm = String(lookupState.name || "").trim();
+    var stClass = b.cancelled ? " off" : (!b.registered ? " pending" : "");
+    var stText = b.cancelled ? "취소됨" : (b.registered ? "예약 확정" : "예약 접수 · 확인 중");
+    var sub = (b.teacherName ? "강사 " + b.teacherName + " · " : "") + (s.slotSub || "");
+    var actions = "";
+    if (!b.cancelled) {
+      if (confirming) {
+        actions = '<div class="confirm-box"><p>이 예약을 취소할까요? 취소하면 그 시간은 다른 분께 다시 열려요.</p>' +
+          (lookupState.cancelError ? '<p class="confirm-err" role="alert">' + esc(lookupState.cancelError) + '</p>' : '') +
+          '<div class="row"><button type="button" data-lk="cancelNo"' + (lookupState.cancelBusy ? " disabled" : "") + '>닫기</button>' +
+          '<button type="button" class="yes" data-lk="cancelYes" data-id="' + esc(key) + '"' + (lookupState.cancelBusy ? " disabled" : "") + '>' + (lookupState.cancelBusy ? "취소 중…" : "예약 취소") + '</button></div></div>';
+      } else if (b.registered) {
+        actions = '<p class="res-contact">취소·변경은 학원으로 연락해 주세요 · <a href="tel:0312642233">031-264-2233</a></p>' +
+          '<div class="res-actions"><button type="button" data-lk="rebook" data-id="' + esc(key) + '">같은 과목 다시 예약</button></div>';
+      } else {
+        actions = '<div class="res-actions"><button type="button" class="cn" data-lk="askCancel" data-id="' + esc(key) + '">예약 취소</button>' +
+          '<button type="button" data-lk="rebook" data-id="' + esc(key) + '">같은 과목 다시 예약</button></div>';
+      }
+    }
+    return '<div class="res' + (b.cancelled ? " canceled" : "") + '">' +
+      '<div class="res-top"><span class="sub">' + esc(s.name) + '</span><span class="st' + stClass + '">' + stText + '</span></div>' +
       '<div class="res-when">' + (d.getMonth() + 1) + '/' + d.getDate() + ' (' + DOW[d.getDay()] + ') ' + esc(b.time) +
-        '<small>' + esc(b.sample ? "샘플 예약" : s.slotSub) + '</small></div>' +
-      '<div class="res-meta">' + esc(b.name) + ' · ' + esc(b.phone) + '</div>' +
-      (confirming
-        ? '<div class="confirm-box"><p>이 예약을 취소할까요? 취소하면 그 시간은 다른 분께 다시 열려요.</p>' +
-          '<div class="row"><button type="button" data-lk="cancelNo">닫기</button>' +
-          '<button type="button" class="yes" data-lk="cancelYes" data-id="' + esc(b.id) + '">예약 취소</button></div></div>'
-        : (b.canceled ? "" :
-          '<div class="res-actions"><button type="button" class="cn" data-lk="askCancel" data-id="' + esc(b.id) + '">예약 취소</button>' +
-          '<button type="button" data-lk="rebook" data-id="' + esc(b.id) + '">같은 과목 다시 예약</button></div>')) +
-    '</div>';
+        '<small>' + esc(sub) + '</small></div>' +
+      '<div class="res-meta">' + esc(nm) + ' · ' + esc(phoneFmt) + '</div>' + actions + '</div>';
   }
 
   function bindLookupForm() {
@@ -1888,46 +2143,69 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
       e.preventDefault();
       runLookup($("#lkName").value.trim(), phone.value);
     });
-    var sb = $("#lkSampleBtn");
-    if (sb) sb.addEventListener("click", function () {
-      $("#lkName").value = "김하늘";
-      phone.value = "010-1234-5678";
-      runLookup("김하늘", "010-1234-5678");
-    });
   }
 
   function runLookup(name, phone) {
+    var nm = String(name || "").trim();
     var digits = String(phone || "").replace(/\D/g, "");
     var ok = true;
-    var eN = $("#lkErrName"), eP = $("#lkErrPhone");
-    if (name.length < 1) {
-      $("#lkName").classList.add("bad"); if (eN) eN.classList.add("show"); ok = false;
-    } else {
-      $("#lkName").classList.remove("bad"); if (eN) eN.classList.remove("show");
-    }
-    if (digits.length < 10) {
-      $("#lkPhone").classList.add("bad"); if (eP) eP.classList.add("show"); ok = false;
-    } else {
-      $("#lkPhone").classList.remove("bad"); if (eP) eP.classList.remove("show");
-    }
+    var nEl = $("#lkName"), pEl = $("#lkPhone"), eN = $("#lkErrName"), eP = $("#lkErrPhone");
+    if (nm.length < 1) { if (nEl) nEl.classList.add("bad"); if (eN) eN.classList.add("show"); ok = false; }
+    else if (nEl) { nEl.classList.remove("bad"); if (eN) eN.classList.remove("show"); }
+    if (digits.length < 10) { if (pEl) pEl.classList.add("bad"); if (eP) eP.classList.add("show"); ok = false; }
+    else if (pEl) { pEl.classList.remove("bad"); if (eP) eP.classList.remove("show"); }
     if (!ok) return;
-    lookupState.name = name;
+
+    lookupState.name = nm;
     lookupState.phone = formatPhone(digits);
-    lookupState.results = filterBookings(name, digits);
+    lookupState.loading = true;
+    lookupState.error = "";
+    lookupState.results = null;
     lookupState.confirmId = null;
+    lookupState.cancelBusy = false;
+    lookupState.cancelError = "";
     renderLookupBody();
+    apiFetch(API_BASE + "?api=lookup&name=" + encodeURIComponent(nm) + "&phone=" + encodeURIComponent(digits) + "&_=" + Date.now(), { method: "GET", cache: "no-store" }).then(function (data) {
+      if (!data || data.ok !== true) throw new Error((data && data.error) || "예약을 조회하지 못했어요.");
+      lookupState.loading = false;
+      lookupState.results = (Array.isArray(data.bookings) ? data.bookings : []).map(normBooking);
+      renderLookupBody();
+    }).catch(function (err) {
+      lookupState.loading = false;
+      lookupState.results = null;
+      lookupState.error = apiErrorText(err);
+      renderLookupBody();
+    });
   }
-  function filterBookings(name, digits) {
-    var nm = name.replace(/\s/g, "");
-    return allBookings().filter(function (b) {
-      var bd = b.phoneDigits || String(b.phone || "").replace(/\D/g, "");
-      return String(b.name || "").replace(/\s/g, "") === nm && bd === digits;
+
+  /* 웹 예약 취소 — POST ?api=cancel {key, name, phone} (확정된 예약은 서버가 학원 연락 안내를 돌려준다) */
+  function doCancel(key) {
+    if (lookupState.cancelBusy) return;
+    lookupState.cancelBusy = true;
+    lookupState.cancelError = "";
+    renderLookupBody();
+    apiPost("cancel", { key: key, name: String(lookupState.name || "").trim(), phone: String(lookupState.phone || "").replace(/\D/g, "") }).then(function (data) {
+      if (!data || data.ok !== true) throw new Error((data && data.error) || "예약을 취소하지 못했어요.");
+      lookupState.cancelBusy = false;
+      lookupState.confirmId = null;
+      lookupState.cancelError = "";
+      toast(data.already ? "이미 취소된 예약이에요" : "예약이 취소되었어요");
+      runLookup(lookupState.name, lookupState.phone);
+      loadSlots(true);
+    }).catch(function (err) {
+      lookupState.cancelBusy = false;
+      lookupState.cancelError = apiErrorText(err);
+      renderLookupBody();
     });
   }
 
   function openLookup(prefill, autoRun) {
+    lookupState.loading = false;
+    lookupState.error = "";
     lookupState.results = null;
     lookupState.confirmId = null;
+    lookupState.cancelBusy = false;
+    lookupState.cancelError = "";
     lookupState.name = (prefill && prefill.name) || "";
     lookupState.phone = (prefill && prefill.phone) || "";
     renderLookupBody();
@@ -1966,10 +2244,6 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { el.classList.remove("on"); }, rich ? 4600 : 2600);
   }
-  function todayPhoneNotice() {
-    toast('궁금한 점은 오른쪽 아래 ‘문의’ 버튼을 눌러주세요');
-  }
-
   /* ── 이벤트 바인딩 ────────────────────────────────────────────── */
   function bindUI() {
     /* 페이지 이동 */
@@ -2004,6 +2278,8 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
         if (subjSec) { try { subjSec.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (err) { subjSec.scrollIntoView(); } }
         return;
       }
+      var retrySlots = e.target.closest("[data-retry-slots]");
+      if (retrySlots) { e.preventDefault(); loadSlots(true); return; }
       var card = e.target.closest("#subjectGrid .card");
       if (card) { goSubject(card.getAttribute("data-subject")); return; }
       var chip = e.target.closest(".sub-chip");
@@ -2025,8 +2301,6 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
       if (calDay && !calDay.disabled) { chooseDate(calDay.getAttribute("data-date")); return; }
       var dbtn = e.target.closest(".date-btn");
       if (dbtn && !dbtn.disabled) { chooseDate(dbtn.getAttribute("data-date")); return; }
-      var phSlot = e.target.closest(".slot.phone");
-      if (phSlot) { todayPhoneNotice(); return; }
       var slot = e.target.closest(".slot.open");
       if (slot) { pickSlot(slot.getAttribute("data-time")); return; }
       var gb = e.target.closest(".gender-btn");
@@ -2146,45 +2420,42 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
       var act = t.getAttribute("data-lk");
       if (act === "again") {
         lookupState.results = null;
+        lookupState.error = "";
         lookupState.confirmId = null;
+        lookupState.cancelError = "";
         renderLookupBody();
+        setTimeout(function () {
+          var n = $("#lkName");
+          if (n) { try { n.focus({ preventScroll: true }); } catch (err) {} }
+        }, 60);
+      } else if (act === "retry") {
+        runLookup(lookupState.name, lookupState.phone);
       } else if (act === "askCancel") {
         lookupState.confirmId = t.getAttribute("data-id");
+        lookupState.cancelError = "";
         renderLookupBody();
       } else if (act === "cancelNo") {
         lookupState.confirmId = null;
+        lookupState.cancelError = "";
         renderLookupBody();
       } else if (act === "cancelYes") {
-        var id = t.getAttribute("data-id");
-        if (id === "T-SAMPLE") {
-          store.sampleCanceled = true;
-          saveStore();
-        } else {
-          store.userBookings.forEach(function (b) { if (b.id === id) b.canceled = true; });
-          saveStore();
-        }
-        lookupState.confirmId = null;
-        lookupState.results = filterBookings(lookupState.name, lookupState.phone.replace(/\D/g, ""));
-        toast("예약이 취소되었어요");
-        renderLookupBody();
-        if (state.view === "book" && state.subject) {
-          var s = bySlug(state.subject);
-          if (state.date && openTimes(s, state.date).length === 0) {
-            var nd = nearestOpenDate(s);
-            if (nd) state.date = nd;
-          }
-          renderDates(); renderSlots(); renderQuick();
-        }
+        doCancel(t.getAttribute("data-id"));
       } else if (act === "rebook") {
         var bid = t.getAttribute("data-id");
         var found = null;
-        allBookings().forEach(function (b) { if (b.id === bid) found = b; });
+        (lookupState.results || []).forEach(function (b) { if (b.key === bid) found = b; });
         closeLookup();
         if (found) {
-          goSubject(found.subject);
-          toast("같은 과목으로 날짜를 다시 골라 주세요");
+          var slug = (found.subject && SUBJ_BY_SLUG[found.subject]) ? found.subject : null;
+          if (slug) { goSubject(slug); toast("같은 과목으로 날짜를 다시 골라 주세요"); }
+          else { toast("과목을 선택해 주세요"); }
         }
       }
+    });
+
+    /* 탭으로 돌아오면 실시간 시간표를 조용히 새로고침 */
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden && state.view === "book") loadSlots(false);
     });
 
     /* 바깥 클릭 · ESC */
@@ -2202,6 +2473,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
 
   function chooseDate(k) {
     if (!k) return;
+    if (state.entry && state.entry.direct && k !== state.date) dropPresetEntry();
     state.date = k;
     var cd = parseKey(k);
     calView = { y: cd.getFullYear(), m: cd.getMonth() };
@@ -2219,6 +2491,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
 
   function pickSlot(t) {
     if (!t) return;
+    if (state.entry && state.entry.direct && t !== state.time) dropPresetEntry();
     state.time = t;
     renderSlots();
     renderCta();
@@ -2263,6 +2536,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
       $("#view-book").hidden = true;
       document.title = BASE_TITLE;
     }
+    loadSlots(false);
   }
   init();
 })();
