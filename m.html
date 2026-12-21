@@ -214,7 +214,7 @@ async function run() {
   }
   window.__info = function () { return heroInfo(); };
   window.__nextSlide = function () { W().__heroTick(); };
-  window.__setW = function (w) { fr.style.width = w + "px"; try { W().dispatchEvent(new W().Event("resize")); } catch (e) {} return heroInfo(); };
+  window.__setW = function (w) { fr.style.width = w + "px"; try { var E = W().Event; W().dispatchEvent(new E("resize")); } catch (e) {} return heroInfo(); };
   log(r);
 }
 </script>
