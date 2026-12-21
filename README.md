@@ -87,7 +87,6 @@
 ## 참고
 - 시간표는 과목·날짜 기반의 **더미 데이터**이며, 신청 내역은 브라우저 `localStorage`에만 저장됩니다. 실제 예약 접수·알림 발송은 다음 단계에서 몽크관리(Apps Script)와 연동합니다.
 - 일요일·공휴일(12/25, 1/1) 휴무, 오늘부터 14일 창, 당일은 현재 시각 4시간 이후 슬롯만 온라인 예약(그 전 슬롯은 전화 안내), 입시상담은 13:30~19:30 시간대만 열림.
-- **og 썸네일 랜덤 로테이션**: 1페이지 무료체험 슬라이드 테마 8장(`assets/img/og-trial-*.png`, 1200×630)을 풀로 두고, GitHub Actions `.github/workflows/og-rotate.yml`가 3시간마다 `scripts/rotate_og.py`로 `og:image`·`twitter:image`를 현재와 다른 이미지로 바꿔 커밋·푸시합니다(수동 실행: Actions → `og 썸네일 랜덤 교체` → Run workflow).
 
 ## 파일
 - `index.html` — 화면 마크업
