@@ -46,6 +46,7 @@ var FAKE = {
 
 var fetched = fetch("./index.html?cb=" + Date.now()).then(function (r) { return r.text(); });
 fetched.then(function (html) {
+  html = html.replace(/v=20261221u/g, "v=20261221u&cb=" + Date.now());
   var fakeNow = FAKE[stage];
   var hook = '<base href="./">';
   if (fakeNow) hook += '<script>Date.now=(function(){var t=' + fakeNow + ';return function(){return t;};})();<\/script>';
