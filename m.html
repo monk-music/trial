@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>30차 PC/모바일 검증 하네스 (임시)</title>
+<style>
+html,body{margin:0;padding:0;background:#dfe3ea;overflow:hidden}
+#f{display:block;border:0;background:#fff;width:1440px;height:900px}
+#out{display:none;white-space:pre-wrap;font:12px monospace;padding:8px}
+body.probe #f{display:none}
+body.probe #out{display:block}
+</style>
+</head>
+<body>
+<iframe id="f"></iframe>
+<pre id="out"></pre>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var w = parseInt(q.get("w") || "1440", 10), h = parseInt(q.get("h") || "900", 10);
+  var s = q.get("s") || "";
+  var y = parseFloat(q.get("y") || "0");
+  var sel = q.get("sel") || "";
+  var fr = document.getElementById("f");
+  if (q.get("probe")) { document.body.className = "probe"; runProbe(); return; }
+
+  fr.style.width = w + "px";
+  fr.style.height = h + "px";
+  fr.onload = function () {
+    setTimeout(function () {
+      try {
+        var win = fr.contentWindow, doc = fr.contentDocument;
+        var sy = y;
+        if (sel) {
+          var el = doc.querySelector(sel);
+          if (el) sy = el.getBoundingClientRect().top + win.scrollY - 12;
+        }
+        win.scrollTo(0, sy);
+      } catch (e) {}
+    }, 1800);
+  };
+  fr.src = "./?cb=30h-" + Date.now() + (s ? "&subject=" + encodeURIComponent(s) : "");
+
+  var P1 = [".hero", ".hero-inner", ".hero-card", ".hc-brand", ".hc-air", ".hero-card .lookup-btn", ".hs-kicker", ".hs-title", ".hs-sub", ".hs-art", ".hero-cta", ".subjects", ".subjects-inner", ".sec-live", ".eyebrow", ".sec-head h2", ".sec-hint", ".grid", ".card", ".card-emblem", ".card-badge", ".card-no", ".card-en", ".card-name", ".card-line", ".card-go", ".home-foot", ".foot-title", ".foot-addr", ".foot-biz", ".foot-sns"];
+  var P2 = [".book-top", ".back-btn", ".mini-brand svg", ".lookup-btn.sm", ".book-wrap", ".banner-card", ".banner-media", ".banner-info", ".banner-en", "#bannerName", ".banner-title-row .card-badge", ".banner-hook", ".hook-title", ".hook-body", ".cur-link", ".chip-strip", ".sub-chip", ".quick", ".quick-ico", ".quick-txt b", ".quick-txt em", ".quick-go", ".book-grid", ".date-panel", ".panel-head h2", ".panel-sub", ".panel-tag", ".cal-title", ".cal-nav", ".cal-dow span", ".cal-day", ".slot-panel", ".slot", ".slot .t", ".slot .s", ".slot-count", ".slot-note", ".order-guarantee", ".trial-note", ".tn-badge", ".trial-note b", ".tn-sub", ".cur-card", ".cur-head h2", ".cur-sub", ".cur-item", ".cur-no", ".cur-ko", ".cur-desc", ".cur-note", ".order-card", ".order-no", ".order-card > b", ".order-card p", ".plan", ".plan-tag", ".plan-h3", ".plan-lead", ".ps-block", ".ps-chip", ".ps-head b", ".ps-lines", ".plan-steps span", ".plan-list > span", ".plan-list .n", ".plan-free-label", ".plan-free-list > span", ".plan-desc", ".perks", ".perk", ".perk .perk-ico", ".perk b", ".perk > div > span", ".book-foot", ".book-foot .foot-title", ".book-foot .foot-sns"];
+
+  function measure(win, doc) {
+    var r = { sw: doc.documentElement.scrollWidth, cw: doc.documentElement.clientWidth, ch: doc.documentElement.scrollHeight, styles: {} };
+    var list = (s ? P2 : P1);
+    for (var i = 0; i < list.length; i++) {
+      var el = doc.querySelector(list[i]);
+      if (!el) { r.styles[list[i]] = null; continue; }
+      var b = el.getBoundingClientRect(), cs = win.getComputedStyle(el);
+      r.styles[list[i]] = {
+        w: Math.round(b.width * 10) / 10, h: Math.round(b.height * 10) / 10,
+        fs: cs.fontSize, lh: cs.lineHeight, pad: cs.padding, rad: cs.borderRadius, mh: cs.minHeight, mw: cs.maxWidth
+      };
+    }
+    r.clipped = [];
+    var cl = doc.querySelectorAll(".card-line");
+    for (var j = 0; j < cl.length; j++) {
+      var lh = parseFloat(win.getComputedStyle(cl[j]).lineHeight) || 0;
+      if (cl[j].scrollHeight > lh * 2 + 2) r.clipped.push(cl[j].textContent.slice(0, 12));
+    }
+    r.nameClip = 0;
+    var cn = doc.querySelectorAll(".card-name");
+    for (var k = 0; k < cn.length; k++) if (cn[k].scrollWidth > cn[k].clientWidth + 1) r.nameClip++;
+    var strip = doc.querySelector(".chip-strip");
+    r.chipOver = strip ? (strip.scrollWidth - strip.clientWidth) : null;
+    r.planOver = 0;
+    var pl = doc.querySelectorAll(".plan, .cur-card, .order-card, .panel, .trial-note");
+    for (var m = 0; m < pl.length; m++) if (pl[m].scrollWidth > pl[m].clientWidth + 1) r.planOver++;
+    r.xmasOverlap = null;
+    var slide = doc.querySelector(".hero-slide.on");
+    var xm = doc.querySelector(".hc-xmas");
+    var tt = slide && slide.querySelector(".hs-title");
+    if (xm && tt) {
+      var a = xm.getBoundingClientRect(), c = tt.getBoundingClientRect();
+      var ow = Math.min(a.right, c.right) - Math.max(a.left, c.left);
+      var oh = Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top);
+      r.xmasOverlap = (ow > 0 && oh > 0) ? Math.round(ow) : 0;
+    }
+    return r;
+  }
+
+  function runProbe() {
+    var widths = [360, 384, 400, 900, 959, 960, 1024, 1200, 1280, 1440, 1920];
+    var res = {}, idx = 0;
+    var f = document.createElement("iframe");
+    f.style.cssText = "border:0;position:absolute;left:-9999px;top:0;background:#fff";
+    document.body.appendChild(f);
+    function next() {
+      if (idx >= widths.length) {
+        document.getElementById("out").textContent = JSON.stringify(res);
+        return;
+      }
+      var ww = widths[idx++];
+      f.style.width = ww + "px"; f.style.height = "900px";
+      f.onload = function () {
+        setTimeout(function () {
+          try { res[ww] = measure(f.contentWindow, f.contentDocument); } catch (e) { res[ww] = { err: String(e) }; }
+          next();
+        }, 1400);
+      };
+      f.src = "./?cb=30p-" + ww + "-" + Date.now() + (s ? "&subject=" + encodeURIComponent(s) : "");
+    }
+    next();
+  }
+})();
+</script>
+</body>
+</html>
