@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>26차 384 harness (임시 검증용)</title>
+<style>
+html,body{margin:0;padding:0;background:#dfe3ea;overflow:hidden}
+iframe{display:block;border:0;width:384px;height:860px;background:#fff}
+#out{position:fixed;left:400px;top:0;width:620px;max-height:860px;overflow:auto;white-space:pre-wrap;font:12px/1.5 monospace;background:#fff;padding:8px;display:none}
+</style>
+</head>
+<body>
+<iframe id="f"></iframe>
+<pre id="out"></pre>
+<script>
+var q = new URLSearchParams(location.search);
+var stage = q.get("s") || "note";
+var width = parseInt(q.get("w") || "384", 10);
+var fr = document.getElementById("f");
+fr.style.width = width + "px";
+var out = document.getElementById("out");
+function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+function W() { return fr.contentWindow; }
+function D() { return fr.contentDocument; }
+function log(o) {
+  o = o || {};
+  o.done = true;
+  window.__test = o;
+  out.textContent = JSON.stringify(o, null, 2) + "\n===DONE===";
+  out.style.display = "block";
+}
+function rect(el) {
+  if (!el) return null;
+  var r = el.getBoundingClientRect();
+  return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height), right: Math.round(r.right), bottom: Math.round(r.bottom) };
+}
+
+fetch("./index.html?cb=" + Date.now()).then(function (r) { return r.text(); }).then(function (html) {
+  html = html.replace(/v=20261221x/g, "v=20261221x&cb=" + Date.now());
+  var idx = html.indexOf("<head>") + 6;
+  html = html.slice(0, idx) + '<base href="./">' + html.slice(idx);
+  fr.contentDocument.open();
+  fr.contentDocument.write(html);
+  fr.contentDocument.close();
+  waitApp().then(run).catch(function (e) { log({ error: String(e && e.stack || e) }); });
+}).catch(function (e) { log({ error: String(e && e.stack || e) }); });
+
+async function waitApp() {
+  for (var i = 0; i < 80; i++) {
+    try {
+      if (D() && D().querySelector("#heroCard") && D().querySelector(".card[data-subject]")) return;
+    } catch (e) {}
+    await sleep(100);
+  }
+  throw new Error("app not ready");
+}
+
+function todayKey() {
+  var d = new Date();
+  var m = String(d.getMonth() + 1).padStart(2, "0"), dd = String(d.getDate()).padStart(2, "0");
+  return d.getFullYear() + "-" + m + "-" + dd;
+}
+
+function scanText() {
+  var t = D().body.innerText || "";
+  return { hasNotice: t.indexOf("궁금한 점은 오른쪽 아래") >= 0, hasPhone: t.indexOf("급하시면") >= 0 };
+}
+
+async function run() {
+  var res = { vw: fr.clientWidth, vh: fr.clientHeight, today: todayKey() };
+  res.home4h = scanText();
+
+  /* 1페이지 → 보컬 카드 클릭 → 2페이지 */
+  var card = D().querySelector('.card[data-subject="vocal"]');
+  res.cardFound = !!card;
+  if (card) card.click();
+  for (var i = 0; i < 60; i++) {
+    await sleep(100);
+    if (D().querySelector("#view-book") && !D().querySelector("#view-book").hidden && D().querySelector("#slotNote").innerHTML) break;
+  }
+  await sleep(150);
+
+  var note = D().querySelector("#slotNote");
+  res.book = {
+    visible: !D().querySelector("#view-book").hidden,
+    noteText: note ? note.innerText : null,
+    noteHTML: note ? note.innerHTML : null,
+    noteHasNotice: note ? note.innerText.indexOf("궁금한 점은 오른쪽 아래 ‘문의’ 버튼을 눌러주세요") >= 0 : null,
+    noteHasPhone: note ? note.innerText.indexOf("031-264-2233") >= 0 : null,
+    count: D().querySelector("#slotCount") ? D().querySelector("#slotCount").textContent : null,
+    body4h: scanText(),
+    docSW: D().documentElement.scrollWidth, docCW: D().documentElement.clientWidth,
+    noteRect: rect(note)
+  };
+
+  /* 오늘 날짜(당일 전화 슬롯 있는 과목 찾기) */
+  var tk = todayKey();
+  var found = null;
+  var slugs = Array.prototype.map.call(D().querySelectorAll("#chipStrip .sub-chip"), function (b) { return b.getAttribute("data-subject"); });
+  res.slugsTried = [];
+  for (var s = 0; s < slugs.length && !found; s++) {
+    var chip = D().querySelector('#chipStrip .sub-chip[data-subject="' + slugs[s] + '"]');
+    if (!chip) continue;
+    if (slugs[s] !== "vocal") { chip.click(); await sleep(180); }
+    var dayBtn = D().querySelector('.cal-day[data-date="' + tk + '"]');
+    if (!dayBtn || dayBtn.disabled) { res.slugsTried.push({ slug: slugs[s], note: "no today btn" }); continue; }
+    dayBtn.click();
+    await sleep(220);
+    var ph = D().querySelectorAll(".slot.phone");
+    res.slugsTried.push({ slug: slugs[s], note: D().querySelector("#slotNote").innerText, count: D().querySelector("#slotCount").textContent, phone: ph.length });
+    if (ph.length) found = { slug: slugs[s], ph: ph };
+  }
+  if (found) {
+    res.todaySubject = found.slug;
+    res.todayNote = D().querySelector("#slotNote").innerText;
+    res.todayCount = D().querySelector("#slotCount").textContent;
+    res.phoneAria = found.ph[0].getAttribute("aria-label");
+    res.phoneText = found.ph[0].innerText;
+    res.phoneCount = found.ph.length;
+    res.openCount = D().querySelectorAll(".slot.open").length;
+
+    /* 슬롯 영역이 화면에 보이게 스크롤 후 캡처용 상태 */
+    var panel = D().querySelector(".slot-panel");
+    if (panel) W().scrollTo(0, Math.max(0, panel.offsetTop - 70));
+    await sleep(250);
+    res.slotPanelScrollY = W().scrollY;
+    window.__stage1 = res;
+
+    if (stage === "toast") {
+      /* 전화 슬롯 탭 → 토스트 */
+      found.ph[0].click();
+      await sleep(250);
+      var toast = D().querySelector("#toast");
+      res.toast = {
+        text: toast ? toast.innerText : null,
+        html: toast ? toast.innerHTML : null,
+        on: toast ? toast.classList.contains("on") : null,
+        hasNotice: toast ? toast.innerText.indexOf("궁금한 점은 오른쪽 아래 ‘문의’ 버튼을 눌러주세요") >= 0 : null
+      };
+      res.finalBody4h = scanText();
+    }
+    log(res);
+  } else {
+    log(res);
+  }
+}
+</script>
+</body>
+</html>
