@@ -6,6 +6,7 @@
      · POST ?api=book / ?api=cancel (text/plain JSON) → 체험관리_예약DB 저장·취소
    - 더미 시간표·localStorage 예약 없음 — API 실패 시 오류 안내 + 다시 시도
      (35차: 마지막 성공 slots 응답만 'monkTrial.slots.v1:오늘' 키에 캐시해 두고 즉시 그린 뒤 뒤에서 갱신 — 예약 데이터 아님)
+     (36차: book POST 60초 타임아웃 · 저장 중 시트 닫힘 보호 · 마감 시 '다른 시간 선택'·중복 시 '예약 조회' 버튼)
    ═══════════════════════════════════════════════════════════════════════ */
 (function () {
   "use strict";
@@ -390,6 +391,9 @@
   var SLOT_DAYS = 30;
   var SLOT_FRESH_MS = 60000;
   var API_TIMEOUT_MS = 15000;
+  /* 36차: 예약 저장(book)은 서버가 체험등록·알림메일까지 처리해 오래 걸릴 수 있어 따로 넉넉히 */
+  var BOOK_TIMEOUT_MS = 60000;
+  var CANCEL_TIMEOUT_MS = 30000;
   var live = { slots: null, at: 0, loading: false, error: "", promise: null, fromCache: false };
   /* 35차 · 마지막 성공 slots 응답을 오늘 날짜 키로 저장 — 다음 방문에 0초대 바로 그리고 뒤에서 조용히 갱신(SWR) */
   var SLOT_CACHE_PREFIX = "monkTrial.slots.v1:";
@@ -461,7 +465,7 @@
     });
   }
 
-  function apiFetch(url, opts) {
+  function apiFetch(url, opts, timeoutMs) {
     return new Promise(function (resolve, reject) {
       var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
       var done = false;
@@ -470,7 +474,7 @@
         done = true;
         if (ctrl) { try { ctrl.abort(); } catch (e) {} }
         reject(new Error("timeout"));
-      }, API_TIMEOUT_MS);
+      }, timeoutMs || API_TIMEOUT_MS);
       var o = {};
       if (opts) for (var k in opts) if (Object.prototype.hasOwnProperty.call(opts, k)) o[k] = opts[k];
       if (ctrl) o.signal = ctrl.signal;
@@ -493,7 +497,7 @@
     });
   }
   /* POST는 CORS preflight를 피하려고 Content-Type: text/plain + JSON.stringify(...) (GAS doPost 규격) */
-  function apiPost(api, payload) {
+  function apiPost(api, payload, timeoutMs) {
     var body = {};
     if (payload) for (var k in payload) if (Object.prototype.hasOwnProperty.call(payload, k)) body[k] = payload[k];
     body.api = api;
@@ -502,7 +506,7 @@
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify(body),
       cache: "no-store"
-    });
+    }, timeoutMs);
   }
   function apiErrorText(err) {
     var msg = String((err && err.message) || err || "").trim();
@@ -1678,6 +1682,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     hideSuccess();
     hideSubmitError();
     $("#submitBtn").classList.remove("loading");
+    $("#submitBtn").removeAttribute("aria-busy");
 
     $("#sheet").classList.add("on");
     $("#sheet").setAttribute("aria-hidden", "false");
@@ -1691,6 +1696,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
 
   function closeSheet() {
     if (!isSheetOpen()) return;
+    if (state.submitting) { toast("예약을 저장하고 있어요. 잠시만 기다려 주세요"); return; }
     var wasDone = !!state.doneBooking;
     $("#sheet").classList.remove("on");
     $("#sheet").setAttribute("aria-hidden", "true");
@@ -1713,6 +1719,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
 
   /* [← 이전]·닫기(×)·배경·ESC: 미리 선택된 링크로 열린 시트는 히스토리를 한 칸 되돌려 2페이지(날짜/시간 선택)로 자연스럽게 복귀 */
   function requestCloseSheet() {
+    if (state.submitting) { toast("예약을 저장하고 있어요. 잠시만 기다려 주세요"); return; }
     if (isSheetOpen() && history.state && history.state.sheet === "pick") {
       try { history.back(); return; } catch (e) {}
     }
@@ -1888,10 +1895,19 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
 
   /* ── 신청 완료 ────────────────────────────────────────────────── */
   /* ── 신청 완료 (POST ?api=book) ───────────────────────────────── */
-  function showSubmitError(msg) {
+  function showSubmitError(msg, action) {
     var el = $("#submitError");
     if (!el) { toast(msg); return; }
     el.textContent = msg;
+    /* 36차: 마감·중복처럼 고객이 바로 이어서 할 일이 있으면 오류 줄 안에 버튼으로 붙인다 */
+    if (action && action.label && action.onClick) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "submit-error-btn";
+      b.textContent = action.label;
+      b.addEventListener("click", action.onClick);
+      el.appendChild(b);
+    }
     el.hidden = false;
   }
   function hideSubmitError() {
@@ -1939,29 +1955,58 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     var btn = $("#submitBtn");
     btn.classList.add("loading");
     btn.disabled = true;
-    apiPost("book", buildBookPayload()).then(function (data) {
+    btn.setAttribute("aria-busy", "true");
+    apiPost("book", buildBookPayload(), BOOK_TIMEOUT_MS).then(function (data) {
       if (!data || data.ok !== true) throw new Error((data && data.error) || "예약을 저장하지 못했어요.");
       state.submitting = false;
       btn.classList.remove("loading");
+      btn.removeAttribute("aria-busy");
       btn.disabled = false;
       completeBooking(data);
       loadSlots(true);
     }).catch(function (err) {
       state.submitting = false;
       btn.classList.remove("loading");
+      btn.removeAttribute("aria-busy");
       btn.disabled = false;
       var msg = apiErrorText(err);
-      showSubmitError(msg);
+      var closed = /마감|지난 시간|첫 수업 전/.test(msg);
+      var dup = /이미 같은 시간에 예약이 있습니다/.test(msg);
       loadSlots(true);
-      if (/마감|지난 시간/.test(msg)) {
+      if (closed) {
+        /* 마감·지난 시간 — 선택을 풀고 '다른 시간 선택' 버튼으로 바로 시간표로 돌려보낸다 */
         state.time = null;
         if (state.entry && state.entry.direct) dropPresetEntry();
         renderDates();
         renderSlots();
         renderCta();
         renderSheetContext();
+        showSubmitError(msg, { label: "다른 시간 선택", onClick: pickAnotherTime });
+      } else if (dup) {
+        showSubmitError(msg, { label: "예약 조회", onClick: openLookupForCurrentForm });
+      } else {
+        showSubmitError(msg);
       }
     });
+  }
+  /* 36차: 마감으로 되돌아온 고객 — 시트를 닫고 시간표로 안내(입력한 값은 그대로 남아 다음 선택 때 4단계로 복귀) */
+  function pickAnotherTime() {
+    hideSubmitError();
+    closeSheet();
+    toast("다른 시간을 선택해 주세요");
+    setTimeout(function () {
+      /* 달력과 시간 칸이 같이 보이도록 날짜·시간 격자 맨 위로 */
+      var el = document.querySelector(".book-grid") || $("#slotTitle");
+      if (el) { try { el.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { el.scrollIntoView(); } }
+    }, 80);
+  }
+  /* 36차: 이미 같은 시간 예약이 있을 때 — 시트를 닫고 지금 입력값으로 예약 조회를 바로 연다 */
+  function openLookupForCurrentForm() {
+    var nm = state.form.name.trim();
+    var ph = formatPhone(phoneDigits());
+    hideSubmitError();
+    closeSheet();
+    openLookup({ name: nm, phone: ph }, true);
   }
   function completeBooking(res) {
     var s = bySlug(res.subjectSlug || state.subject) || bySlug(state.subject);
@@ -1984,6 +2029,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     state.submitting = false;
     state.doneBooking = booking;
     $("#submitBtn").classList.remove("loading");
+    $("#submitBtn").removeAttribute("aria-busy");
     $("#submitBtn").disabled = false;
 
     renderSuccess(booking);
@@ -2264,7 +2310,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     lookupState.cancelBusy = true;
     lookupState.cancelError = "";
     renderLookupBody();
-    apiPost("cancel", { key: key, name: String(lookupState.name || "").trim(), phone: String(lookupState.phone || "").replace(/\D/g, "") }).then(function (data) {
+    apiPost("cancel", { key: key, name: String(lookupState.name || "").trim(), phone: String(lookupState.phone || "").replace(/\D/g, "") }, CANCEL_TIMEOUT_MS).then(function (data) {
       if (!data || data.ok !== true) throw new Error((data && data.error) || "예약을 취소하지 못했어요.");
       lookupState.cancelBusy = false;
       lookupState.confirmId = null;
@@ -2569,13 +2615,15 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
     }
   }
 
+  function formComplete() { return validName() && validPhone() && validBirth() && validGender() && validPurpose(); }
   function pickSlot(t) {
     if (!t) return;
     if (state.entry && state.entry.direct && t !== state.time) dropPresetEntry();
     state.time = t;
     renderSlots();
     renderCta();
-    openSheet(0);
+    /* 36차: 마감으로 다른 시간을 고를 때처럼 1~4단계를 이미 다 채웠으면 4페이지(신청)로 바로 연다 */
+    openSheet(formComplete() ? LAST_STEP : 0);
   }
 
   function pickPurpose(key) {

@@ -1,8 +1,20 @@
-# 몽크실용음악학원 · 1:1 무료체험 간편예약 (35차 · 시간표 불러오는 중 줄이기)
+# 몽크실용음악학원 · 1:1 무료체험 간편예약 (36차 · 예약 저장 실연동 점검·실패 대응)
 
 - 공개 주소: https://monk-music.github.io/trial/
 - 과목별 직접 링크: `https://monk-music.github.io/trial/?subject=vocal` (지원 slug: `vocal`, `vocal-f`, `jazz-piano`, `guitar`, `bass`, `drum`, `saxophone`, `compose`, `midi`, `singer-songwriter`, `admission`)
 - 관리자 시간표 `체험 등록` 링크: `https://monk-music.github.io/trial/?subject=vocal&date=2026-12-23&time=19:00&teacherId=t01&from=admin` — `subject`·`date`·`time`이 모두 유효하면 2페이지를 건너뛰고 3페이지(성함 입력 시트)가 바로 열림
+
+## 36차에서 바뀐 점 (예약 저장 API 실연동 점검 · 실패 대응 · 타임아웃)
+
+> 32차에서 이미 프론트↔GAS 실연동(`GET ?api=slots`·`GET ?api=lookup`·`POST ?api=book`·`POST ?api=cancel`, `Content-Type: text/plain` JSON)이 들어가 있었고, 36차는 `Code.gs`(V6.9.x) 스펙과 대조해 실연동을 라이브에서 다시 검증하고 저장 실패 대응을 보강했다.
+
+- **예약 저장(book) 타임아웃 15초 → 60초, 취소(cancel) 30초**: 서버 `trialWebBook_`는 `체험관리_예약DB` 저장 뒤 `monk620Register`(학생·체험 수강·시간표 생성)와 알림 메일까지 한 요청에서 처리해 15초를 넘길 수 있다. `apiFetch(url, opts, timeoutMs)`·`apiPost(api, payload, timeoutMs)`로 타임아웃을 따로 넘긴다(`BOOK_TIMEOUT_MS = 60000`, `CANCEL_TIMEOUT_MS = 30000`). GET slots/lookup은 기존 15초 그대로.
+- **저장 중 시트 닫힘 보호**: `state.submitting`인 동안 `×`·배경·ESC·뒤로가기(`requestCloseSheet`/`closeSheet`)를 막고 토스트 `예약을 저장하고 있어요. 잠시만 기다려 주세요`. 신청 버튼에는 `aria-busy="true"`(로딩 스피너는 기존 `.loading` 그대로).
+- **마감·지난 시간 → `다른 시간 선택` 버튼**: 서버가 `선택한 시간은 마감되었습니다…` / `지난 시간…` / `첫 수업 전 시간은 4시간(6시간) 전까지만…` 오류를 돌려주면 선택을 풀고 `#submitError` 안에 `다른 시간 선택` 버튼을 붙인다. 누르면 시트를 닫고 `다른 시간을 선택해 주세요` 토스트와 함께 날짜·시간 격자(`.book-grid`)로 스크롤. 입력한 성함·연락처·출생연도·성별·목적은 그대로 남아, 다른 시간 칸을 누르면 **4페이지(신청)로 바로** 열려 다시 신청만 누르면 된다(`formComplete()` → `pickSlot`에서 `openSheet(3)`).
+- **중복 예약 → `예약 조회` 버튼**: `이미 같은 시간에 예약이 있습니다…` 오류면 `#submitError` 안 `예약 조회` 버튼으로 시트를 닫고 지금 입력한 성함·연락처로 예약 조회를 바로 실행한다(`openLookupForCurrentForm`).
+- 두 버튼은 `.submit-error-btn`(빨간 오류 박스 안 흰 버튼) — 모바일 390px에서는 줄바꿈되어 아래줄, PC 시트 540px에서는 오류 문장 오른쪽에 붙는다.
+- 캐시 버전 `v=20261222e → f`(index.html 두 곳: style.css · app.js).
+- 유지: 디자인·34차 `예약가능` 서브텍스트·33차 강사명 숨김·35차 SWR localStorage 캐시·admin `체험 등록` 직행(`teacherId` 전달)·예약조회/취소 흐름.
 
 ## 35차에서 바뀐 점 (시간표 불러오는 중 줄이기 — 즉시 그리기 + 조기 요청)
 - **즉시 그리기(stale-while-revalidate)**: 마지막으로 성공한 `?api=slots` 응답을 `localStorage`의 `monkTrial.slots.v1:{오늘 날짜(KST)}` 키에 저장해 두고, 다음 방문에는 캐시로 바로 달력·시간 칸·가장 빠른 체험을 그리고 최신 응답은 뒤에서 받아 조용히 갱신한다. 갱신 중에는 스켈레톤 대신 달력 아래·시간 칸 아래에 작은 점 표시 `최신 시간표 확인 중…`만 보여 준다. 새 응답에서 칸이 사라지면 바로 반영(선택한 날짜·시간 재계산), 날짜가 바뀌면 키가 달라져 자동 무효화하고 이전 날짜 키는 삭제한다. 예약 제출은 서버가 최종 검증하므로 그대로 유지.
