@@ -1,8 +1,15 @@
-# 몽크실용음악학원 · 1:1 무료체험 간편예약 (34차 · 시간 아래 예약가능 복원)
+# 몽크실용음악학원 · 1:1 무료체험 간편예약 (35차 · 시간표 불러오는 중 줄이기)
 
 - 공개 주소: https://monk-music.github.io/trial/
 - 과목별 직접 링크: `https://monk-music.github.io/trial/?subject=vocal` (지원 slug: `vocal`, `vocal-f`, `jazz-piano`, `guitar`, `bass`, `drum`, `saxophone`, `compose`, `midi`, `singer-songwriter`, `admission`)
 - 관리자 시간표 `체험 등록` 링크: `https://monk-music.github.io/trial/?subject=vocal&date=2026-12-23&time=19:00&teacherId=t01&from=admin` — `subject`·`date`·`time`이 모두 유효하면 2페이지를 건너뛰고 3페이지(성함 입력 시트)가 바로 열림
+
+## 35차에서 바뀐 점 (시간표 불러오는 중 줄이기 — 즉시 그리기 + 조기 요청)
+- **즉시 그리기(stale-while-revalidate)**: 마지막으로 성공한 `?api=slots` 응답을 `localStorage`의 `monkTrial.slots.v1:{오늘 날짜(KST)}` 키에 저장해 두고, 다음 방문에는 캐시로 바로 달력·시간 칸·가장 빠른 체험을 그리고 최신 응답은 뒤에서 받아 조용히 갱신한다. 갱신 중에는 스켈레톤 대신 달력 아래·시간 칸 아래에 작은 점 표시 `최신 시간표 확인 중…`만 보여 준다. 새 응답에서 칸이 사라지면 바로 반영(선택한 날짜·시간 재계산), 날짜가 바뀌면 키가 달라져 자동 무효화하고 이전 날짜 키는 삭제한다. 예약 제출은 서버가 최종 검증하므로 그대로 유지.
+- 캐시가 없을 때(첫 방문)·캐시를 못 쓸 때만 기존 스켈레톤 `예약 시간표를 불러오는 중이에요…`를 보여 준다.
+- **조기 요청**: `<head>`에 `script.google.com`·`script.googleusercontent.com` `preconnect`+`dns-prefetch`를 넣고, 인라인 스크립트가 `?api=slots&days=30` 요청을 CSS·`app.js` 로딩 전에 먼저 칠한다. `app.js`의 `takeBootSlotsFetch()`가 이 요청을 한 번만 이어받아 중복 요청이 없다(실패 시 일반 `apiFetch`로 한 번 재시도). 강제 새로고침(예약·취소 직후)은 진행 중인 응답이 끝난 뒤 새로 한 번 더 받는다.
+- 캐시 버전 `v=20261222d → e`(index.html 두 곳: style.css · app.js).
+- 유지: 33차 강사명 숨김 · 34차 `예약가능` 서브텍스트 · book/cancel/lookup 흐름 그대로.
 
 ## 34차에서 바뀐 점 (시간 아래 '예약가능' 서브텍스트 복원)
 - **시간 슬롯 버튼**: 빈 시간 버튼(`.slot.open`) 아래 줄에 `<span class="s">예약가능</span>`(선택 시 `선택됨`) 서브텍스트를 복원(33차에서 강사명을 빼며 함께 빠졌던 것). 강사 이름은 그대로 노출하지 않는다. `aria-label`은 기존 `15:30 예약가능, 이 시간으로 신청하기` 유지.

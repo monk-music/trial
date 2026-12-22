@@ -5,6 +5,7 @@
      · GET ?api=lookup → 이름·연락처로 웹 예약 조회
      · POST ?api=book / ?api=cancel (text/plain JSON) → 체험관리_예약DB 저장·취소
    - 더미 시간표·localStorage 예약 없음 — API 실패 시 오류 안내 + 다시 시도
+     (35차: 마지막 성공 slots 응답만 'monkTrial.slots.v1:오늘' 키에 캐시해 두고 즉시 그린 뒤 뒤에서 갱신 — 예약 데이터 아님)
    ═══════════════════════════════════════════════════════════════════════ */
 (function () {
   "use strict";
@@ -389,7 +390,76 @@
   var SLOT_DAYS = 30;
   var SLOT_FRESH_MS = 60000;
   var API_TIMEOUT_MS = 15000;
-  var live = { slots: null, at: 0, loading: false, error: "", promise: null };
+  var live = { slots: null, at: 0, loading: false, error: "", promise: null, fromCache: false };
+  /* 35차 · 마지막 성공 slots 응답을 오늘 날짜 키로 저장 — 다음 방문에 0초대 바로 그리고 뒤에서 조용히 갱신(SWR) */
+  var SLOT_CACHE_PREFIX = "monkTrial.slots.v1:";
+  function slotCacheKey() { return SLOT_CACHE_PREFIX + kstTodayKey(); }
+  function slotsUrl() { return API_BASE + "?api=slots&days=" + SLOT_DAYS + "&_=" + Date.now(); }
+  function readSlotCache() {
+    try {
+      var raw = null;
+      try { raw = window.localStorage.getItem(slotCacheKey()); } catch (e0) { return null; }
+      if (!raw) return null;
+      var data = JSON.parse(raw);
+      if (!data || data.ok !== true || !data.slots || typeof data.slots !== "object") return null;
+      return data;
+    } catch (e) { return null; }
+  }
+  function writeSlotCache(data) {
+    try {
+      var key = slotCacheKey();
+      window.localStorage.setItem(key, JSON.stringify(data));
+      /* 날짜가 바뀌어 더 이상 쓰지 않는 이전 키 삭제 */
+      for (var i = window.localStorage.length - 1; i >= 0; i--) {
+        var k = window.localStorage.key(i);
+        if (k && k.indexOf(SLOT_CACHE_PREFIX) === 0 && k !== key) window.localStorage.removeItem(k);
+      }
+    } catch (e) {}
+  }
+  function hydrateSlotCache() {
+    var d = readSlotCache();
+    if (!d) return;
+    live.slots = d;
+    live.at = 0; /* 캐시는 즉시 보여 주고, 최신 응답은 항상 뒤에서 다시 받는다 */
+    live.fromCache = true;
+  }
+  function isRefreshingFromCache() { return !!(live.loading && live.fromCache && live.slots); }
+  function refreshDotHTML() { return '<i aria-hidden="true"></i>최신 시간표 확인 중…'; }
+  /* index.html <head> 인라인 스크립트가 먼저 시작한 slots 요청을 한 번만 이어받는다 */
+  function takeBootSlotsFetch() {
+    var b = window.__monkTrialSlotsBoot;
+    if (!b || b.taken || !b.p) return null;
+    b.taken = true;
+    return Promise.resolve(b.p).then(function (res) {
+      if (!res || !res.ok) throw new Error("http " + (res && res.status));
+      return res.text();
+    }).then(function (txt) {
+      var data;
+      try { data = JSON.parse(txt); } catch (e) { throw new Error("bad_json"); }
+      return data;
+    });
+  }
+  function withTimeout(promise, ms) {
+    return new Promise(function (resolve, reject) {
+      var done = false;
+      var timer = setTimeout(function () {
+        if (done) return;
+        done = true;
+        reject(new Error("timeout"));
+      }, ms);
+      Promise.resolve(promise).then(function (v) {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        resolve(v);
+      }, function (err) {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        reject(err || new Error("network"));
+      });
+    });
+  }
 
   function apiFetch(url, opts) {
     return new Promise(function (resolve, reject) {
@@ -444,17 +514,28 @@
 
   /* 실시간 시간표 불러오기 — 실패해도 더미로 대체하지 않고 오류 안내 + 다시 시도 버튼을 보여 준다 */
   function loadSlots(force) {
-    if (live.loading && live.promise) return live.promise;
+    if (live.loading && live.promise) {
+      if (!force) return live.promise;
+      /* 강제 새로고침(예약·취소 직후)은 진행 중인 응답이 아니라 그다음 새 응답을 받아야 한다 */
+      return live.promise.then(function () { return loadSlots(true); });
+    }
     if (!force && live.slots && (Date.now() - live.at) < SLOT_FRESH_MS) return Promise.resolve(live.slots);
     live.loading = true;
     live.error = "";
-    live.promise = apiFetch(API_BASE + "?api=slots&days=" + SLOT_DAYS + "&_=" + Date.now(), { method: "GET", cache: "no-store" }).then(function (data) {
+    var boot = takeBootSlotsFetch();
+    var req = boot ? withTimeout(boot, API_TIMEOUT_MS).catch(function () {
+      /* 조기 요청이 실패하면 일반 요청으로 한 번 더 시도 */
+      return apiFetch(slotsUrl(), { method: "GET", cache: "no-store" });
+    }) : apiFetch(slotsUrl(), { method: "GET", cache: "no-store" });
+    live.promise = req.then(function (data) {
       if (!data || data.ok !== true || !data.slots || typeof data.slots !== "object") throw new Error((data && data.error) || "bad_response");
       live.slots = data;
       live.at = Date.now();
       live.loading = false;
       live.promise = null;
       live.error = "";
+      live.fromCache = false;
+      writeSlotCache(data);
       onSlotsChanged();
       return data;
     }).catch(function (err) {
@@ -1477,7 +1558,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
         (open ? "" : " disabled") + ' aria-pressed="' + sel + '"' + (isToday ? ' aria-current="date"' : '') + ' aria-label="' + esc(fmtLong(k2) + (isToday ? " 오늘" : "") + (open ? " 예약가능" : inRange ? " 예약불가" : " 예약기간 밖")) + '">' +
         '<span class="cd">' + day + '</span>' + (isToday ? '<span class="ctoday" aria-hidden="true">오늘</span>' : (open ? '<span class="cdot" aria-hidden="true"></span>' : '')) + '</button>';
     }
-    var stale = live.error ? '<div class="cal-stale">최신 시간표를 다시 불러오지 못했어요 · <button type="button" class="retry-link" data-retry-slots>다시 시도</button></div>' : '';
+    var stale = live.error ? '<div class="cal-stale">최신 시간표를 다시 불러오지 못했어요 · <button type="button" class="retry-link" data-retry-slots>다시 시도</button></div>' : (isRefreshingFromCache() ? '<div class="cal-refresh" role="status" aria-live="polite">' + refreshDotHTML() + '</div>' : '');
     box.innerHTML =
       '<div class="cal-head">' +
         '<button class="cal-nav" type="button" data-cal="-1" aria-label="이전 달"' + (canPrev ? "" : " disabled") + '>‹</button>' +
@@ -1556,6 +1637,8 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
       note.innerHTML = '<span class="slot-warn">관리자 링크로 선택한 시간이 지금 예약 가능한 목록에 없어요. 시간이 바뀌었으면 다른 시간을 선택해 주세요.</span><br>' + footNote;
     } else if (live.error) {
       note.innerHTML = '<span class="slot-warn">최신 시간표를 다시 불러오지 못했어요.</span> <button type="button" class="retry-link" data-retry-slots>다시 시도</button><br>' + footNote;
+    } else if (isRefreshingFromCache()) {
+      note.innerHTML = '<span class="slot-refreshing" role="status" aria-live="polite">' + refreshDotHTML() + '</span><br>' + footNote;
     } else {
       note.innerHTML = footNote;
     }
@@ -2513,6 +2596,7 @@ function tPosterArt(id,p,season,decor=0){const[bg,fg,soft,accent,base]=p,motif=i
 
   /* ── 시작 ─────────────────────────────────────────────────────── */
   function init() {
+    hydrateSlotCache();
     renderHome();
     tInitHero();
     tApplyMonthTheme();
